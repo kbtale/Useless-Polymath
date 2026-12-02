@@ -16,7 +16,6 @@ export const StorageUnitsPractice: React.FC = () => {
 
   const [userAnswer, setUserAnswer] = useState('');
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'incorrect'>('idle');
-  const [showAnswer, setShowAnswer] = useState(false);
   const timerRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -36,7 +35,6 @@ export const StorageUnitsPractice: React.FC = () => {
     setProblem(generatePracticeProblem());
     setUserAnswer('');
     setFeedback('idle');
-    setShowAnswer(false);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
@@ -68,70 +66,76 @@ export const StorageUnitsPractice: React.FC = () => {
     } else {
       setFeedback('incorrect');
       recordIncorrect();
-      setShowAnswer(true);
     }
   };
 
   return (
-    <div className={styles.toolContainer}>
-      <FUIGlassPanel className={styles.panel}>
-        <div className={styles.container}>
-          <div className={styles.headerRow}>
-            <h2 className={styles.title}>{t('practice_title')}</h2>
-            <span className={styles.streakDisplay}>
-              {t('streak', { ns: 'common' })}: {streak}
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
+      </div>
+
+      <div className={styles.container}>
+        <div className={styles.questionBlock}>
+          <p className={styles.label}>{t('practice_question_convert')}</p>
+          <div className={styles.problemDisplay}>
+            <span className={styles.problemAmount}>{problem.amount}</span>
+            <span className={styles.problemUnit}>{problem.fromSymbol}</span>
+            <span className={styles.problemArrow} aria-hidden="true">
+              →
             </span>
+            <span className={styles.problemUnit}>{problem.toSymbol}</span>
           </div>
+        </div>
 
-          <div className={styles.questionBlock}>
-            <p className={styles.label}>{t('practice_question_convert')}</p>
-            <div className={styles.problemDisplay}>
-              <span className={styles.problemAmount}>{problem.amount}</span>
-              <span className={styles.problemUnit}>{problem.fromSymbol}</span>
-              <span className={styles.problemArrow}>→</span>
-              <span className={styles.problemUnit}>{problem.toSymbol}</span>
-            </div>
-          </div>
+        <div className={styles.inputWrap}>
+          <CoreBaseInput
+            ref={inputRef}
+            aria-label={t('practice_question_convert')}
+            value={userAnswer}
+            onChangeValue={setUserAnswer}
+            onEnter={handleSubmit}
+            placeholder="?"
+            allowedChars={/^[0-9.eE+-]*$/}
+            disabled={feedback === 'correct'}
+            autoFocus
+            className={clsx(
+              styles.practiceInput,
+              feedback === 'correct' && styles.correct,
+              feedback === 'incorrect' && styles.incorrect,
+            )}
+          />
+        </div>
 
-          <div className={styles.inputWrap}>
-            <CoreBaseInput
-              ref={inputRef}
-              aria-label={t('practice_question_convert')}
-              value={userAnswer}
-              onChangeValue={setUserAnswer}
-              onEnter={handleSubmit}
-              placeholder="?"
-              allowedChars={/^[0-9.eE+-]*$/}
-              disabled={feedback === 'correct'}
-              autoFocus
-              className={clsx(
-                styles.practiceInput,
-                feedback === 'correct' && styles.correct,
-                feedback === 'incorrect' && styles.incorrect,
-              )}
-            />
-          </div>
-
+        <div className={styles.actionRow}>
           {feedback === 'incorrect' ? (
-            <FUIButton onClick={newProblem}>{t('next', { ns: 'common' })}</FUIButton>
+            <FUIButton onClick={newProblem} variant="solid">
+              {t('next', { ns: 'common' })}
+            </FUIButton>
           ) : (
             <FUIButton
               onClick={handleSubmit}
+              variant="solid"
               disabled={!userAnswer.trim() || feedback === 'correct'}
             >
               {t('submit', { ns: 'common' })}
             </FUIButton>
           )}
-
-          {showAnswer && (
-            <p className={clsx(styles.label, styles.answerDisplay)}>
-              {t('practice_answer')}: {formatValue(correctAnswer)}
-            </p>
-          )}
-
-          <p className={clsx(styles.label, styles.hintDisplay)}>{t('practice_hint_convert')}</p>
         </div>
-      </FUIGlassPanel>
-    </div>
+
+        {feedback !== 'idle' && (
+          <div className={clsx(styles.feedbackPanel, styles[feedback])}>
+            {feedback === 'correct'
+              ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+              : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${formatValue(correctAnswer)} ${problem.toSymbol})`}
+          </div>
+        )}
+
+        <p className={clsx(styles.label, styles.hintDisplay)}>{t('practice_hint_convert')}</p>
+      </div>
+    </FUIGlassPanel>
   );
 };

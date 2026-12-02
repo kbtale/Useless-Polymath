@@ -1,62 +1,92 @@
 @use '../../../styles/variables' as *;
 
 .panel {
-  max-width: 800px;
+  width: 100%;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
 }
 
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .title {
-  font-family: $font-mono;
-  font-size: $text-xl;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: $spacing-lg;
-  color: $text-main;
-  position: relative;
-  
-  &::after {
-    content: '';
-    display: block;
-    width: 60px;
-    height: 2px;
-    background: $text-main;
-    margin: $spacing-xs auto 0;
-  }
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 1.15rem;
 }
 
 .ioSection {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 0.45rem;
 }
 
 .label {
-  font-family: $font-mono;
-  font-size: $text-sm;
-  color: $text-dim;
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-dim);
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.actionGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
 }
 
 .visualOutput {
   display: flex;
   flex-wrap: wrap;
-  gap: $spacing-xs;
-  padding: $spacing-md;
+  gap: 0.35rem;
+  padding: 1rem;
   min-height: 60px;
-  background: rgba(0,0,0,0.02);
-  border: $border-thin;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   align-items: center;
 }
 
-.dot, .dash, .space {
+.dot,
+.dash,
+.space {
   display: inline-block;
-  background: $text-main;
+  background: var(--text-main);
 }
 
 .dot {
@@ -72,7 +102,7 @@
 }
 
 .space {
-  width: 20px;
+  width: 18px;
   height: 0;
   background: transparent;
 }
@@ -81,46 +111,68 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-xl;
-  padding: $spacing-lg 0;
+  gap: 1.15rem;
 }
 
 .flashcard {
-  font-family: $font-mono;
-  font-size: 3rem;
-  font-weight: bold;
-  color: $text-main;
-  padding: $spacing-xl;
-  border: 2px solid $text-main;
-  min-width: 200px;
+  font-family: var(--font-mono);
+  font-size: clamp(2.1rem, 6vw, 3rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-main);
+  padding: 1.35rem 1.25rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  width: 100%;
   text-align: center;
 }
 
-.feedback {
-    font-family: $font-mono;
-    font-weight: bold;
-    font-size: 1.2rem;
-    padding: $spacing-sm $spacing-md;
-    border: $border-thin;
-    
-    &.correct {
-        color: #2ecc71;
-        border-color: #2ecc71;
-        background: rgba(46, 204, 113, 0.1);
-    }
-    
-    &.incorrect {
-        color: $color-error;
-        border-color: $color-error;
-        background: rgba(255, 51, 51, 0.1);
-    }
+.answerRow {
+  display: flex;
+  gap: 0.65rem;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  max-width: 280px;
+
+  @media (max-width: 420px) {
+    flex-direction: column;
+  }
 }
 
 .inputWrap {
-  width: 100px;
+  width: 110px;
+
+  @media (max-width: 420px) {
+    width: 100%;
+  }
 }
 
 .answerInput {
   text-align: center;
-  font-size: 2rem;
+  font-size: 1.65rem;
+}
+
+.feedback {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+
+  &.correct {
+    color: var(--color-success);
+    border-color: var(--color-success);
+    background: var(--success-soft);
+  }
+
+  &.incorrect {
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background: var(--error-soft);
+  }
 }

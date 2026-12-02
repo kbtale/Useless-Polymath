@@ -1,152 +1,240 @@
 @use '../../../styles/variables' as *;
 
-.panel {
-  width: 100%;
-}
-
 .toolContainer {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 1.5rem;
   width: 100%;
 }
 
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  margin-top: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  border-bottom: 2px solid $line-color;
-  padding-bottom: $spacing-md;
-  margin-bottom: $spacing-md;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.panel,
+.detailCard {
   width: 100%;
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title,
+.detailTitle {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.atomicBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .scrollContainer {
   overflow-x: auto;
   width: 100%;
-  padding-bottom: $spacing-md;
+  padding: 0.75rem 0.5rem 0.9rem;
 }
 
 .gridWrapper {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
-  min-width: 800px;
+  gap: 1rem;
+  min-width: 780px;
   align-items: center;
 }
 
 .mainGrid {
   display: grid;
   grid-template-columns: repeat(18, 1fr);
-  gap: 2px;
+  gap: 3px;
   width: 100%;
 }
 
 .fBlockGrid {
   display: grid;
   grid-template-columns: repeat(18, 1fr);
-  gap: 2px;
+  gap: 3px;
   width: 100%;
-  margin-top: $spacing-sm;
 }
 
 .elementCell {
   aspect-ratio: 1;
-  border: 1px solid rgba($line-color, 0.5);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
   background: none;
-  color: inherit;
+  color: var(--text-main);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: $font-mono;
+  transition:
+    transform 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+  font-family: var(--font-mono);
   position: relative;
-  min-width: 32px;
+  min-width: 34px;
   padding: 0;
 
   &:hover {
-    transform: scale(1.2);
+    transform: scale(1.16);
     z-index: 10;
-    border-color: $text-main;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    border-color: var(--text-main);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text-highlight);
+    outline-offset: 2px;
+    z-index: 12;
+  }
+
+  &.active {
+    border-color: var(--text-highlight);
+    box-shadow: 0 0 0 2px var(--text-highlight);
+    z-index: 8;
   }
 
   .atomicNumber {
-    font-size: 0.5rem;
+    font-size: 0.52rem;
+    font-variant-numeric: tabular-nums;
     position: absolute;
     top: 2px;
-    left: 2px;
-    opacity: 0.7;
+    left: 3px;
+    opacity: 0.75;
   }
 
   .symbol {
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 }
 
-.alkali { background: rgba(255, 100, 100, 0.1); border-color: rgba(255, 100, 100, 0.3); }
-.alkaline { background: rgba(255, 150, 100, 0.1); border-color: rgba(255, 150, 100, 0.3); }
-.transition { background: rgba(255, 200, 100, 0.1); border-color: rgba(255, 200, 100, 0.3); }
-.lanthanide { background: rgba(255, 150, 255, 0.1); border-color: rgba(255, 150, 255, 0.3); }
-.actinide { background: rgba(255, 100, 200, 0.1); border-color: rgba(255, 100, 200, 0.3); }
-.metalloid { background: rgba(100, 255, 150, 0.1); border-color: rgba(100, 255, 150, 0.3); }
-.nonmetal { background: rgba(100, 200, 255, 0.1); border-color: rgba(100, 200, 255, 0.3); }
-.halogen { background: rgba(200, 100, 255, 0.1); border-color: rgba(200, 100, 255, 0.3); }
-.noble { background: rgba(150, 100, 255, 0.1); border-color: rgba(150, 100, 255, 0.3); }
-.unknown { background: rgba(150, 150, 150, 0.1); border-color: rgba(150, 150, 150, 0.3); }
+.alkali {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.alkaline {
+  background: rgba(249, 115, 22, 0.14);
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+.transition {
+  background: rgba(234, 179, 8, 0.14);
+  border-color: rgba(234, 179, 8, 0.35);
+}
+
+.lanthanide {
+  background: rgba(217, 70, 239, 0.14);
+  border-color: rgba(217, 70, 239, 0.35);
+}
+
+.actinide {
+  background: rgba(236, 72, 153, 0.14);
+  border-color: rgba(236, 72, 153, 0.35);
+}
+
+.metalloid {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.nonmetal {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.halogen {
+  background: rgba(168, 85, 247, 0.14);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.noble {
+  background: rgba(99, 102, 241, 0.14);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+.unknown {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.35);
+}
 
 .detailPanel {
-  margin-top: $spacing-md;
-  padding: $spacing-md;
-  border: 1px solid $line-color;
   display: flex;
-  gap: $spacing-lg;
+  gap: 1.25rem;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.largeSymbol {
+  font-size: 2.75rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  width: 96px;
+  min-height: 96px;
+  border-radius: var(--radius-inner-card);
+  border-width: 1px;
+  border-style: solid;
+  display: flex;
   align-items: center;
-  min-height: 100px;
-  background: rgba(0,0,0,0.02);
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-main);
+}
 
-  .largeSymbol {
-    font-size: 3rem;
-    font-weight: 700;
-    font-family: $font-mono;
-    width: 80px;
-    text-align: center;
-    border-right: 1px dashed $line-color;
-    padding-right: $spacing-md;
-  }
+.info {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  font-family: var(--font-mono);
+}
 
-  .info {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-    font-family: $font-mono;
-    
-    .name {
-      font-weight: 700;
-      font-size: 1.2rem;
-      text-transform: uppercase;
-    }
+.prop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.4rem;
 
-    .prop {
-      font-size: 0.85rem;
-      color: $text-dim;
-      
-      strong {
-        color: $text-main;
-      }
-    }
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
   }
 }
 
-.placeholderHint {
-  font-style: italic;
-  opacity: 0.5;
+.propKey {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.propVal {
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }

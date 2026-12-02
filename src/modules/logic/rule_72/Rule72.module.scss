@@ -1,59 +1,98 @@
 @use '../../../styles/variables' as *;
 
 .panel {
-  max-width: 600px;
+  width: 100%;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
 }
 
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .title {
-  font-family: $font-mono;
-  font-size: $text-xl;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: $spacing-lg;
-  color: $text-main;
-  position: relative;
-  
-  &::after {
-    content: '';
-    display: block;
-    width: 60px;
-    height: 2px;
-    background: $text-main;
-    margin: $spacing-xs auto 0;
-  }
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.badgeGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.scoreBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-dim);
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
-  padding: $spacing-md;
+  gap: 1.15rem;
 }
 
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: $spacing-sm;
+  gap: 0.45rem;
 }
 
 .label {
-  font-family: $font-mono;
-  font-size: $text-sm;
-  color: $text-dim;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-dim);
   text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .results {
-  border: $border-thin;
-  background: rgba(0, 0, 0, 0.02);
-  padding: $spacing-md;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  background: var(--surface-subtle);
+  padding: 1.1rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: $spacing-md;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
   text-align: center;
 
-  @media (max-width: 600px) {
+  @media (max-width: 520px) {
     grid-template-columns: 1fr;
   }
 }
@@ -61,95 +100,115 @@
 .resultBox {
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.5rem;
 }
 
 .resultLabel {
-  font-family: $font-mono;
-  font-size: 0.8rem;
-  color: $text-dim;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-dim);
   text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .resultValue {
-  font-family: $font-mono;
-  font-size: 2rem;
-  color: $text-main;
-  font-weight: bold;
-}
-
-.difference {
-  font-family: $font-mono;
-  font-size: 0.8rem;
-  color: $text-dim;
-  margin-top: $spacing-xs;
-}
-
-.practiceContainer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $spacing-xl;
-    padding: $spacing-lg 0;
-}
-
-.scoreBoard {
-    display: flex;
-    gap: $spacing-xl;
-    font-family: $font-mono;
-    font-size: $text-sm;
-    color: $text-dim;
-    text-transform: uppercase;
-    
-    span {
-        color: $text-main;
-        font-weight: bold;
-    }
-}
-
-.question {
-    text-align: center;
-}
-
-.questionLabel {
-    font-family: $font-mono;
-    font-size: $text-sm;
-    color: $text-dim;
-    text-transform: uppercase;
-    margin-bottom: $spacing-sm;
-}
-
-.questionValue {
-    font-family: $font-mono;
-    font-size: 3rem;
-    color: $text-main;
-}
-
-.feedback {
-    font-family: $font-mono;
-    font-weight: bold;
-    font-size: 1.2rem;
-    padding: $spacing-sm $spacing-md;
-    border: $border-thin;
-    
-    &.correct {
-        color: #2ecc71;
-        border-color: #2ecc71;
-        background: rgba(46, 204, 113, 0.1);
-    }
-    
-    &.incorrect {
-        color: $color-error;
-        border-color: $color-error;
-        background: rgba(255, 51, 51, 0.1);
-    }
-}
-
-.inputWrap {
-  width: 200px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  color: var(--text-main);
+  font-weight: 700;
 }
 
 .resultValueDetail {
-  font-size: 1.5rem;
-  margin-top: 0.4rem;
+  font-size: clamp(1.45rem, 3.5vw, 1.8rem);
+}
+
+.difference {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 0.15rem;
+}
+
+.practiceContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.15rem;
+}
+
+.question {
+  text-align: center;
+  padding: 1.35rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+}
+
+.questionLabel {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.45rem;
+}
+
+.questionValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.inputRow {
+  display: flex;
+  gap: 0.65rem;
+  align-items: stretch;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+}
+
+.practiceInput {
+  flex: 1;
+  text-align: center;
+}
+
+.feedbackActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.feedback {
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+
+  &.correct {
+    color: var(--color-success);
+    border-color: var(--color-success);
+    background: var(--success-soft);
+  }
+
+  &.incorrect {
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background: var(--error-soft);
+  }
 }

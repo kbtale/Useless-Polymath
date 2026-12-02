@@ -54,84 +54,95 @@ export const ColorTheoryPractice: React.FC = () => {
   const userHex = rgbToHex(userR, userG, userB);
 
   return (
-    <div className={styles.toolContainer}>
-      <FUIGlassPanel className={styles.panel}>
-        <div className={styles.container}>
-          <div className={styles.headerRow}>
-            <h2 className={styles.title}>{t('practice_title')}</h2>
-            <span className={styles.streakValue}>
-              {t('streak', { ns: 'common' })}: {streak}
-            </span>
-          </div>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
+      </div>
 
-          <div className={clsx(styles.flexRow, styles.flexRowCentered)}>
-            <div className={styles.centerCol}>
-              <div
-                className={clsx(styles.colorPreview, styles.colorPreviewSpacing)}
-                style={{ backgroundColor: targetHex }}
-              >
-                <span className={styles.hexDisplay}>
-                  {matchScore !== null
-                    ? `${targetHex} (${targetR}, ${targetG}, ${targetB})`
-                    : t('target', { ns: 'common' })}
-                </span>
-              </div>
-            </div>
-
-            <div className={styles.centerCol}>
-              <div
-                className={clsx(styles.colorPreview, styles.colorPreviewSpacing)}
-                style={{ backgroundColor: userHex }}
-              >
-                <span className={styles.hexDisplay}>
-                  {matchScore !== null
-                    ? `${userHex} (${userR}, ${userG}, ${userB})`
-                    : t('result', { ns: 'common' })}
-                </span>
-              </div>
+      <div className={styles.container}>
+        <div className={clsx(styles.flexRow, styles.flexRowCentered)}>
+          <div className={styles.centerCol}>
+            <div className={styles.colorPreview} style={{ backgroundColor: targetHex }}>
+              <span className={styles.hexDisplay}>
+                {matchScore !== null ? (
+                  <>
+                    <span>{targetHex}</span>
+                    <span className={styles.rgbSubtext}>
+                      {targetR}, {targetG}, {targetB}
+                    </span>
+                  </>
+                ) : (
+                  t('target', { ns: 'common' })
+                )}
+              </span>
             </div>
           </div>
 
-          <div className={styles.controls}>
-            <div className={styles.sliderGroup}>
-              <label htmlFor="color-r-slider" className={styles.labelRed}>
-                {t('label_red')} ({userR})
-              </label>
-              <CoreSlider id="color-r-slider" min={0} max={255} value={userR} onChange={setUserR} />
-            </div>
-            <div className={styles.sliderGroup}>
-              <label htmlFor="color-g-slider" className={styles.labelGreen}>
-                {t('label_green')} ({userG})
-              </label>
-              <CoreSlider id="color-g-slider" min={0} max={255} value={userG} onChange={setUserG} />
-            </div>
-            <div className={styles.sliderGroup}>
-              <label htmlFor="color-b-slider" className={styles.labelBlue}>
-                {t('label_blue')} ({userB})
-              </label>
-              <CoreSlider id="color-b-slider" min={0} max={255} value={userB} onChange={setUserB} />
+          <div className={styles.centerCol}>
+            <div className={styles.colorPreview} style={{ backgroundColor: userHex }}>
+              <span className={styles.hexDisplay}>
+                {matchScore !== null ? (
+                  <>
+                    <span>{userHex}</span>
+                    <span className={styles.rgbSubtext}>
+                      {userR}, {userG}, {userB}
+                    </span>
+                  </>
+                ) : (
+                  t('result', { ns: 'common' })
+                )}
+              </span>
             </div>
           </div>
-
-          <div className={styles.actionRow}>
-            <FUIButton onClick={handleSubmit} disabled={matchScore !== null}>
-              {t('submit', { ns: 'common' })}
-            </FUIButton>
-            <FUIButton onClick={generateColor} variant="outline">
-              {t('next', { ns: 'common' })}
-            </FUIButton>
-          </div>
-
-          {matchScore !== null && (
-            <h3
-              className={styles.scoreValue}
-              style={{ color: matchScore >= 90 ? 'var(--text-highlight)' : 'var(--color-error)' }}
-            >
-              {matchScore}%
-            </h3>
-          )}
         </div>
-      </FUIGlassPanel>
-    </div>
+
+        <div className={styles.controlsFull}>
+          <div className={styles.sliderGroup}>
+            <label htmlFor="color-r-slider" className={styles.labelRed}>
+              {t('label_red')} ({userR})
+            </label>
+            <CoreSlider id="color-r-slider" min={0} max={255} value={userR} onChange={setUserR} />
+          </div>
+          <div className={styles.sliderGroup}>
+            <label htmlFor="color-g-slider" className={styles.labelGreen}>
+              {t('label_green')} ({userG})
+            </label>
+            <CoreSlider id="color-g-slider" min={0} max={255} value={userG} onChange={setUserG} />
+          </div>
+          <div className={styles.sliderGroup}>
+            <label htmlFor="color-b-slider" className={styles.labelBlue}>
+              {t('label_blue')} ({userB})
+            </label>
+            <CoreSlider id="color-b-slider" min={0} max={255} value={userB} onChange={setUserB} />
+          </div>
+        </div>
+
+        <div className={styles.actionRow}>
+          <FUIButton onClick={handleSubmit} variant="solid" disabled={matchScore !== null}>
+            {t('submit', { ns: 'common' })}
+          </FUIButton>
+          <FUIButton onClick={generateColor} variant="outline">
+            {t('next', { ns: 'common' })}
+          </FUIButton>
+        </div>
+
+        {matchScore !== null && (
+          <div
+            className={clsx(
+              styles.feedbackPanel,
+              matchScore >= 90 ? styles.correct : styles.incorrect,
+            )}
+          >
+            {matchScore >= 90
+              ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+              : t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })}{' '}
+            ({matchScore}%)
+          </div>
+        )}
+      </div>
+    </FUIGlassPanel>
   );
 };

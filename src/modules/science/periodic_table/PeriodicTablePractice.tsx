@@ -61,12 +61,12 @@ export const PeriodicTablePractice: React.FC = () => {
   };
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <div className={styles.header}>
-        <h2 className={styles.practiceTitle}>{t('practice_title')}</h2>
-        <div className={styles.streak}>
-          {t('streak')}: {streak}
-        </div>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
       </div>
 
       <div className={styles.grid}>
@@ -111,8 +111,10 @@ export const PeriodicTablePractice: React.FC = () => {
       </div>
 
       {feedback && (
-        <div className={clsx(styles.feedback, styles[feedback])}>
-          {feedback === 'correct' ? t('confirmed') : `${t('access_denied')}: ${target.symbol}`}
+        <div className={clsx(styles.feedbackPanel, styles[feedback])}>
+          {feedback === 'correct'
+            ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+            : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${target.symbol})`}
         </div>
       )}
     </FUIGlassPanel>

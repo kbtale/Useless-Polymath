@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
 import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import { usePracticeStreak } from '@/hooks/usePracticeStreak';
@@ -37,7 +38,7 @@ export const CalendarOrdinalPractice: React.FC = () => {
     if (parseInt(input, 10) === ordinal) {
       setFeedback('correct');
       setStreak((s) => s + 1);
-      setTimeout(generateProblem, 1500);
+      setTimeout(generateProblem, 1400);
     } else {
       setFeedback('incorrect');
       setStreak(0);
@@ -47,57 +48,43 @@ export const CalendarOrdinalPractice: React.FC = () => {
   if (!targetDate) return null;
 
   return (
-    <div className={styles.toolLayout}>
-      <FUIGlassPanel className={styles.panel}>
-        <div className={styles.headerRow}>
-          <span className={styles.key}>{t('practice_mode', { ns: 'common' })}</span>
-          <span className={styles.key}>
-            {t('streak', { ns: 'common' })}: {streak}
-          </span>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_mode', { ns: 'common' })}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
+      </div>
+
+      <div className={styles.questionBlock}>
+        <div className={styles.targetLabel}>{t('target_date', { ns: 'common' })}</div>
+        <div className={styles.targetValue}>
+          {targetDate.y}-{targetDate.m.toString().padStart(2, '0')}-
+          {targetDate.d.toString().padStart(2, '0')}
         </div>
+      </div>
 
-        <h2 className={styles.title}>
-          {t('tool_title', { ns: 'ordinal', defaultValue: 'CALENDAR ORDINAL' })}
-        </h2>
+      <div className={styles.practiceInputRow}>
+        <CoreBaseInput
+          value={input}
+          onChangeValue={setInput}
+          placeholder="1 - 366"
+          allowedChars={/[0-9]/}
+          onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+          className={styles.practiceInput}
+        />
+        <FUIButton onClick={handleSubmit} variant="solid">
+          {t('check', { ns: 'common' })}
+        </FUIButton>
+      </div>
 
-        <div className={styles.questionBlock}>
-          <div className={styles.targetLabel}>{t('target_date', { ns: 'common' })}</div>
-          <div className={styles.targetValue}>
-            {targetDate.y}-{targetDate.m.toString().padStart(2, '0')}-
-            {targetDate.d.toString().padStart(2, '0')}
-          </div>
+      {feedback && (
+        <div className={clsx(styles.feedbackPanel, styles[feedback])}>
+          {feedback === 'correct'
+            ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+            : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${t('correct_answer', { ns: 'common', defaultValue: 'Answer' })}: ${getOrdinalDate(targetDate.d, targetDate.m, targetDate.y).ordinal})`}
         </div>
-
-        <div className={styles.dateInputContainer}>
-          <input
-            className={clsx(styles.dateBlock, styles.fullWidthInput)}
-            placeholder="???"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-          />
-        </div>
-
-        <div className={styles.buttonGroup}>
-          <FUIButton onClick={handleSubmit} variant="solid">
-            &lt; {t('check', { ns: 'common' })} &gt;
-          </FUIButton>
-        </div>
-
-        {feedback && (
-          <div
-            className={styles.feedbackPanel}
-            style={{
-              background: feedback === 'correct' ? 'var(--text-main)' : 'var(--bg-canvas)',
-              color: feedback === 'correct' ? 'var(--bg-canvas)' : 'var(--text-main)',
-            }}
-          >
-            {feedback === 'correct'
-              ? t('correct', 'Correct!')
-              : `${t('incorrect', 'Incorrect!')} ${t('correct_answer', 'Correct answer')}: ${getOrdinalDate(targetDate.d, targetDate.m, targetDate.y).ordinal}`}
-          </div>
-        )}
-      </FUIGlassPanel>
-    </div>
+      )}
+    </FUIGlassPanel>
   );
 };

@@ -10,7 +10,7 @@ import styles from './TimeZones.module.scss';
 
 export const TimeZonesPractice: React.FC = () => {
   const { streak, setStreak } = usePracticeStreak('time_zones');
-  const { t } = useTranslation(['common']);
+  const { t } = useTranslation(['time_zones', 'common']);
   const getRandomRound = () => {
     const originIdx = Math.floor(Math.random() * COMMON_ZONES.length);
     let destIdx = Math.floor(Math.random() * COMMON_ZONES.length);
@@ -66,7 +66,7 @@ export const TimeZonesPractice: React.FC = () => {
   const dest = COMMON_ZONES[question.destIdx];
 
   return (
-    <FUIGlassPanel className={styles.panel}>
+    <FUIGlassPanel className={styles.practicePanel}>
       <div className={styles.header}>
         <h2 className={styles.practiceTitle}>{t('practice_mode', { ns: 'common' })}</h2>
         <div className={styles.streak}>
@@ -75,13 +75,19 @@ export const TimeZonesPractice: React.FC = () => {
       </div>
 
       <div className={styles.problemDisplay}>
-        <div>
-          If it's <span className={styles.highlight}>{question.hour}:00</span> in <br />
-          <span className={styles.locationName}>{origin.name}</span>
+        <div className={styles.promptLine}>
+          <span className={styles.highlight}>{String(question.hour).padStart(2, '0')}:00</span>
+          <span className={styles.locationName}>
+            {origin.name} (UTC{origin.offset >= 0 ? '+' : ''}
+            {origin.offset})
+          </span>
         </div>
         <div className={styles.questionBlock}>
-          What time is it in <br />
-          <span className={styles.locationName}>{dest.name}</span>?
+          <span className={styles.arrowLabel}>→</span>
+          <span className={styles.locationName}>
+            {dest.name} (UTC{dest.offset >= 0 ? '+' : ''}
+            {dest.offset})
+          </span>
         </div>
       </div>
 
@@ -93,14 +99,16 @@ export const TimeZonesPractice: React.FC = () => {
             onClick={() => handleGuess(opt)}
             className={styles.optionBtn}
           >
-            {opt}:00
+            {String(opt).padStart(2, '0')}:00
           </FUIButton>
         ))}
       </div>
 
       {feedback && (
         <div className={clsx(styles.feedback, styles[feedback])}>
-          {feedback === 'correct' ? 'SYNC ESTABLISHED' : 'SYNC FAILED'}
+          {feedback === 'correct'
+            ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+            : t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })}
         </div>
       )}
     </FUIGlassPanel>

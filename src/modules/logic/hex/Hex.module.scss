@@ -2,115 +2,135 @@
 
 .panel {
   width: 100%;
-  max-width: $container-sm;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
+}
+
+.panelHeader,
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title,
+.practiceTitle {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
-}
-
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  margin-top: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border-bottom: 1px solid $line-color;
-  padding-bottom: $spacing-sm;
-  text-align: center;
+  gap: 1rem;
 }
 
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
-  text-align: center;
+  gap: 0.45rem;
 }
 
 .label {
-  font-family: $font-mono;
-  color: $text-dim;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.binGroup {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-main);
+  letter-spacing: 0.08em;
   text-align: center;
-}
-
-.input {
-  background: transparent;
-  border: 1px solid $line-color;
-  color: $text-main;
-  padding: $spacing-sm;
-  font-family: $font-mono;
-  font-size: 0.9rem;
-  width: 100%;
-  outline: none;
-  text-align: center;
-  margin: 0;
-  appearance: none;
-  border-radius: 0;
-
-  &:focus {
-    box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
-  }
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: $spacing-lg;
-}
-
-.streak {
-  font-family: $font-mono;
-  color: $text-main;
-  font-weight: 700;
+  padding: 0.85rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  overflow-wrap: anywhere;
 }
 
 .targetDisplay {
   text-align: center;
-  margin-bottom: $spacing-lg;
-  
+  padding: 1.35rem 1rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+
   .targetValue {
-    font-size: 3rem;
-    font-family: $font-mono;
-    color: $text-main;
+    font-size: clamp(2.1rem, 5vw, 2.85rem);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
     font-weight: 700;
+    margin-top: 0.35rem;
   }
 }
 
 .optionsGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: $spacing-md;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.optionBtn {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 0.85rem 1rem;
 }
 
 .feedback {
-  margin-top: $spacing-lg;
+  margin-top: 1.15rem;
   text-align: center;
-  padding: $spacing-md;
-  border: 1px solid $line-color;
-  font-family: $font-mono;
-  font-weight: 700;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
 
   &.correct {
-    background: rgba(0, 0, 0, 0.05);
-    color: $text-main;
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   &.incorrect {
-    background: rgba(0, 0, 0, 0.1);
-    color: $text-main;
-    text-decoration: line-through;
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
   }
-}
-
-.binGroup {
-  font-family: $font-mono;
-  font-size: 1rem;
-  color: $text-dim;
-  letter-spacing: 0.1em;
 }

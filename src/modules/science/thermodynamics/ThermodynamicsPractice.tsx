@@ -66,26 +66,25 @@ export const ThermodynamicsPractice: React.FC = () => {
   };
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <h2 className={styles.title}>{t('practice_title')}</h2>
-
-      <div className={styles.streakDisplay}>
-        {t('streak')}: {streak}
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
       </div>
 
       <div className={styles.practiceLayout}>
-        <div className={styles.targetTemp}>{targetC}°C</div>
+        <div className={styles.questionBlock}>
+          <span className={styles.label}>{t('practice_convert')}</span>
+          <div className={styles.targetTemp}>{targetC}°C</div>
+        </div>
 
         <div className={styles.section}>
-          <label
-            htmlFor="thermo-practice-input"
-            className={clsx(styles.label, styles.sectionLabel)}
-          >
-            {t('practice_convert')}
-          </label>
           <CoreBaseInput
             ref={inputRef}
             id="thermo-practice-input"
+            aria-label={t('practice_convert')}
             value={input}
             onChangeValue={setInput}
             onEnter={checkAnswer}
@@ -113,10 +112,10 @@ export const ThermodynamicsPractice: React.FC = () => {
         )}
 
         {feedback && (
-          <div className={clsx(styles.feedbackBox, styles[feedback])}>
+          <div className={clsx(styles.feedbackPanel, styles[feedback])}>
             {feedback === 'correct'
-              ? t('feedback_correct')
-              : `${t('feedback_incorrect')} (${exactExpected}°F / ~${mentalExpected}°F)`}
+              ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+              : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${exactExpected}°F / ~${mentalExpected}°F)`}
           </div>
         )}
       </div>

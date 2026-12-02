@@ -1,9 +1,9 @@
 {
   "title": "Moon Phases",
-  "lunar_age": "LUNAR AGE: {{age}} / 29.5",
+  "lunar_age": "Lunar age: {{age}} / 29.5 days",
   "predict_phase": "Predict the phase for:",
-  "phase_aligned": "PHASE ALIGNED",
-  "orbit_decay": "ORBIT DECAY",
+  "phase_aligned": "Correct!",
+  "orbit_decay": "Incorrect. Try again.",
   "phases": {
     "new_moon": "New Moon",
     "waxing_crescent": "Waxing Crescent",

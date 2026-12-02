@@ -1,134 +1,198 @@
 @use '../../../styles/variables' as *;
 
-.toolLayout {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-lg;
-  width: 100%;
-}
-
 .panel {
   width: 100%;
 }
 
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  margin-top: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  border-bottom: 2px solid $line-color;
-  padding-bottom: $spacing-md;
-  margin-bottom: $spacing-xl;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.practicePanel {
   width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .label {
   display: block;
-  color: $text-dim;
-  font-family: $font-mono;
-  font-size: 0.875rem;
-  margin-bottom: $spacing-md;
-  font-weight: 700;
-  text-align: center;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  margin-bottom: 0.55rem;
+  font-weight: 600;
   text-transform: uppercase;
-  width: 100%;
-  display: flex;
-  gap: $spacing-md;
-  justify-content: center;
-  margin-top: $spacing-md;
+  letter-spacing: 0.06em;
 }
 
+.dateInputContainer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+}
+
+.buttonGroup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
 
 .resultContainer {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
-  margin-top: $spacing-lg;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
+  padding: 1.1rem 1.2rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
 }
 
 .resultRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px dashed $line-color;
-  padding-bottom: $spacing-sm;
-  font-family: $font-mono;
-  
-  .key {
-    color: $text-dim;
-    font-weight: 700;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.55rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+
+  &:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
   }
-  
+
+  .key {
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
   .value {
-    font-size: 1.25rem;
+    font-size: 1.08rem;
     font-weight: 700;
+    color: var(--text-main);
   }
 }
 
 .progressBar {
-  height: 2rem;
-  border: 2px solid $line-color;
+  height: 1.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-button);
+  background: var(--surface-elevated);
+  overflow: hidden;
   position: relative;
-  margin-top: $spacing-md;
-  
+  margin-top: 0.25rem;
+
   .fill {
     height: 100%;
-    background: $line-color;
-    transition: width 0.5s ease;
+    background: var(--text-highlight);
+    opacity: 0.22;
+    transition: width 260ms var(--ease-out);
   }
-  
+
   .text {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $text-main;
+    color: var(--text-main);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
-    font-size: 0.875rem;
-    mix-blend-mode: difference;
-    color: white;
+    font-size: 0.78rem;
   }
-}
-
-.headerRow {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 1rem;
 }
 
 .questionBlock {
   text-align: center;
-  margin: 2rem 0;
+  padding: 1.35rem 1rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
 }
 
 .targetLabel {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 0.45rem;
 }
 
 .targetValue {
-  font-size: 3rem;
-  font-family: $font-mono;
-  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 2.65rem);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--text-main);
 }
 
-.fullWidthInput {
-  width: 100%;
+.practiceInputRow {
+  display: flex;
+  gap: 0.65rem;
+  align-items: stretch;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+}
+
+.practiceInput {
+  flex: 1;
+  text-align: center;
 }
 
 .feedbackPanel {
-  margin-top: 1rem;
-  padding: 1rem;
+  margin-top: 1.15rem;
+  padding: 0.85rem 1rem;
   text-align: center;
-  border: 2px solid $line-color;
-  font-weight: 700;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+
+  &.correct {
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
+  }
+
+  &.incorrect {
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
 }

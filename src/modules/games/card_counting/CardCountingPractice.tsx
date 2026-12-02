@@ -25,7 +25,7 @@ const CardDisplay: React.FC<{ card: Card }> = memo(({ card }) => {
         <span>{suitSymbol}</span>
       </div>
       <div className={styles.center}>{suitSymbol}</div>
-      <div className={styles.cornerFlipped}>
+      <div className={clsx(styles.corner, styles.cornerFlipped)}>
         <span>{card.rank}</span>
         <span>{suitSymbol}</span>
       </div>
@@ -113,10 +113,10 @@ export const CardCountingPractice: React.FC = () => {
   }, [feedback, input, recordCorrect, recordIncorrect, startDrill, trueRunningCount]);
 
   return (
-    <FUIGlassPanel className={styles.panel}>
+    <FUIGlassPanel className={styles.practicePanel}>
       <div className={styles.headerRow}>
         <h2 className={styles.title}>{t('practice_title')}</h2>
-        <span className={styles.streakValue}>
+        <span className={styles.streakBadge}>
           {t('streak', { ns: 'common' })}: {streak}
         </span>
       </div>
@@ -177,27 +177,15 @@ export const CardCountingPractice: React.FC = () => {
             )}
 
             {feedback && (
-              <div
-                className={styles.feedbackBox}
-                style={{
-                  color: feedback === 'correct' ? 'var(--text-highlight)' : 'var(--color-error)',
-                  border: `1px solid ${
-                    feedback === 'correct' ? 'var(--text-highlight)' : 'var(--color-error)'
-                  }`,
-                }}
-              >
-                {t(feedback === 'correct' ? 'feedback_correct' : 'feedback_incorrect', {
-                  count: trueRunningCount,
-                })}
+              <div className={clsx(styles.feedbackPanel, styles[feedback])}>
+                {feedback === 'correct'
+                  ? `${t('correct', { ns: 'common', defaultValue: 'Correct!' })} (${trueRunningCount})`
+                  : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${trueRunningCount})`}
               </div>
             )}
 
             {feedback && (
-              <FUIButton
-                onClick={startDrill}
-                variant="outline"
-                className={clsx(styles.wideButton, styles.retryButton)}
-              >
+              <FUIButton onClick={startDrill} variant="outline" className={styles.wideButton}>
                 {t('retry', { ns: 'common' })}
               </FUIButton>
             )}

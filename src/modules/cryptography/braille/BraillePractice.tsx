@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -9,48 +9,71 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import styles from './Braille.module.scss';
 import { ALPHABET, getBraillePattern } from './logic';
 
-export const BraillePractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('braille');
-  const getRandomChar = () => {
-    return ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
-  };
+const getRandomChar = () => {
+  return ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+};
 
+export const BraillePractice: React.FC = () => {
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('braille');
   const { t } = useTranslation(['braille', 'common']);
 
   const [targetChar, setTargetChar] = useState(getRandomChar);
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateQuestion = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setTargetChar(getRandomChar());
     setInput('');
     setFeedback(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const checkAnswer = () => {
-    if (!targetChar) return;
+    if (feedback !== null) {
+      if (feedback === 'incorrect') {
+        generateQuestion();
+      }
+      return;
+    }
+    const trimmed = input.trim();
+    if (!targetChar || !trimmed) return;
 
-    if (input.toUpperCase() === targetChar) {
+    if (trimmed.toUpperCase() === targetChar) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(generateQuestion, 1000);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateQuestion, 1000);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
   const pattern = targetChar ? getBraillePattern(targetChar) : [];
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <h2 className={styles.title}>{t('practice_title')}</h2>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
+      </div>
 
       <div className={styles.practiceContainer}>
-        <div>
-          {t('streak', { ns: 'common' })}: {streak}
-        </div>
-
         {targetChar && (
           <div className={styles.flashcard}>
             <div className={styles.dotsGrid}>
@@ -61,29 +84,48 @@ export const BraillePractice: React.FC = () => {
           </div>
         )}
 
-        <div className={styles.inputWrap}>
-          <CoreBaseInput
-            value={input}
-            onChangeValue={setInput}
-            placeholder="?"
-            maxLength={1}
-            transformToUpper={true}
-            onEnter={checkAnswer}
-            className={styles.answerInput}
-          />
+        <div className={styles.answerRow}>
+          <div className={styles.inputWrap}>
+            <CoreBaseInput
+              ref={inputRef}
+              aria-label={t('text_input', { defaultValue: 'Text to Convert' })}
+              value={input}
+              onChangeValue={setInput}
+              placeholder="?"
+              maxLength={1}
+              allowedChars={/^[a-zA-Z]*$/}
+              transformToUpper={true}
+              onEnter={checkAnswer}
+              disabled={feedback === 'correct'}
+              className={styles.answerInput}
+              autoFocus
+            />
+          </div>
+
+          {feedback === 'incorrect' ? (
+            <FUIButton onClick={generateQuestion} variant="solid">
+              {t('next', { ns: 'common', defaultValue: 'Next' })}
+            </FUIButton>
+          ) : (
+            <FUIButton
+              onClick={checkAnswer}
+              variant="solid"
+              disabled={!input.trim() || feedback === 'correct'}
+            >
+              {t('submit', { ns: 'common', defaultValue: 'Submit' })}
+            </FUIButton>
+          )}
         </div>
 
-        <FUIButton onClick={checkAnswer}>{t('submit', { ns: 'common' })}</FUIButton>
-
         {feedback === 'correct' && (
-          <div className={`${styles.feedback} ${styles.correct}`}>
-            {t('correct', { ns: 'common' })}
+          <div className={clsx(styles.feedback, styles.correct)}>
+            {t('correct', { ns: 'common', defaultValue: 'Correct!' })}
           </div>
         )}
 
         {feedback === 'incorrect' && (
-          <div className={`${styles.feedback} ${styles.incorrect}`}>
-            {t('incorrect', { ns: 'common' })} -&gt; {targetChar}
+          <div className={clsx(styles.feedback, styles.incorrect)}>
+            {t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} -&gt; {targetChar}
           </div>
         )}
       </div>

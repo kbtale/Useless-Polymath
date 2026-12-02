@@ -3,7 +3,7 @@
 .sliderContainer {
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
+  gap: 0.4rem;
   width: 100%;
 }
 
@@ -11,39 +11,43 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: $font-mono;
+  font-family: var(--font-mono);
 }
 
 .label {
-  font-weight: 700;
-  color: $text-dim;
-  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
 }
 
 .value {
-  color: $text-main;
+  color: var(--text-main);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .unit {
-  font-size: 0.8rem;
-  color: $text-dim;
+  font-size: 0.76rem;
+  color: var(--text-dim);
   margin-left: 0.25rem;
 }
 
 .trackWrapper {
   position: relative;
-  height: 24px;
+  height: 26px;
   display: flex;
   align-items: center;
 }
 
 .rangeInput {
   -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  height: 4px;
-  background: rgba($line-color, 0.3);
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
   outline: none;
   margin: 0;
   z-index: 2;
@@ -52,30 +56,38 @@
 
   &::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
-    background: $bg-canvas;
-    border: 2px solid $text-main;
-    border-radius: $radius-input;
+    width: 18px;
+    height: 18px;
+    background: var(--surface-elevated);
+    border: 2px solid var(--text-highlight);
+    border-radius: 50%;
     cursor: pointer;
-    transition: transform 0.1s;
-    margin-top: -6px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 150ms var(--ease-out);
 
     &:hover {
-      background: $text-main;
+      transform: scale(1.1);
+      background: var(--text-highlight);
     }
   }
 
   &::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
-    background: $bg-canvas;
-    border: 2px solid $text-main;
-    border-radius: $radius-input;
+    width: 18px;
+    height: 18px;
+    background: var(--surface-elevated);
+    border: 2px solid var(--text-highlight);
+    border-radius: 50%;
     cursor: pointer;
-    
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+
     &:hover {
-      background: $text-main;
+      transform: scale(1.1);
+      background: var(--text-highlight);
     }
   }
 }
@@ -85,8 +97,9 @@
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  height: 4px;
-  background: $text-main;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--text-highlight);
   pointer-events: none;
   z-index: 1;
 }

@@ -1,37 +1,38 @@
 @use '../../styles/variables' as *;
 
 .fuiButton {
-  border: 1px solid $line-color;
-  background: transparent;
-  color: $text-main;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-elevated);
+  color: var(--text-main);
   transition:
-    background-color 160ms var(--ease-out, ease-out),
-    color 160ms var(--ease-out, ease-out),
-    border-color 160ms var(--ease-out, ease-out),
-    box-shadow 160ms var(--ease-out, ease-out),
-    transform 120ms var(--ease-out, ease-out);
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    transform 110ms var(--ease-out),
+    opacity 150ms var(--ease-out);
   position: relative;
-  text-transform: uppercase;
-  font-family: $font-mono;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 0.55rem 1.05rem;
+  font-family: var(--font-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  padding: 0.5rem 1rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: $spacing-sm;
-  min-height: 40px;
-  border-radius: var(--radius-button, 0px);
-  box-shadow: var(--shadow-button, none);
+  gap: 0.45rem;
+  min-height: 38px;
+  border-radius: var(--radius-button);
+  box-shadow: var(--shadow-button);
   user-select: none;
+  white-space: nowrap;
 
   &:hover:not(:disabled) {
-    background: var(--btn-hover-bg, $line-color);
-    color: var(--btn-hover-text, $bg-canvas);
-    border-color: var(--btn-hover-border, $line-color);
-    box-shadow: var(--shadow-button-hover, none);
+    background: var(--hover-bg);
+    color: var(--text-main);
+    border-color: var(--line-color);
+    box-shadow: var(--shadow-button-hover);
   }
 
   &:active:not(:disabled) {
@@ -39,19 +40,21 @@
   }
 
   &:disabled {
-    opacity: 0.42;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 
   &.solid {
-    background: var(--btn-solid-bg, $line-color);
-    color: var(--btn-solid-text, $bg-canvas);
-    border-color: var(--btn-solid-bg, $line-color);
+    background: var(--btn-solid-bg);
+    color: var(--btn-solid-text);
+    border-color: var(--btn-solid-bg);
 
     &:hover:not(:disabled) {
-      background: transparent;
-      color: $text-main;
-      border-color: $text-main;
+      background: var(--btn-solid-bg);
+      color: var(--btn-solid-text);
+      border-color: var(--btn-solid-bg);
+      opacity: 0.88;
+      box-shadow: var(--shadow-button-hover);
     }
   }
 }

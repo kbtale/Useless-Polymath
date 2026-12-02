@@ -2,124 +2,162 @@
 
 .panel {
   width: 100%;
-  max-width: $container-md;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
+}
+
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.badgeGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.scoreBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-dim);
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
-}
-
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  margin-top: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border-bottom: $border-thin;
-  padding-bottom: $spacing-sm;
-  text-align: center;
+  gap: 1.15rem;
 }
 
 .toolLayout {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 0.85rem;
   width: 100%;
 }
 
 .controlRow {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  gap: $spacing-md;
+  gap: 0.75rem;
+}
+
+.controlField {
+  width: 100%;
+  max-width: 260px;
 }
 
 .sectionTitle {
-  font-family: $font-mono;
-  font-size: $text-sm;
-  color: $text-dim;
-  font-weight: 700;
-  margin-bottom: $spacing-xs;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+  font-weight: 600;
+  margin-bottom: 0.35rem;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .bitRowWrapper {
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
-  padding: $spacing-md;
-  border: $border-thin;
-  background: rgba($line-color, 0.02);
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  background: var(--surface-subtle);
+  overflow-x: auto;
 }
 
 .operatorDisplay {
   text-align: center;
-  font-family: $font-mono;
-  font-size: $text-xl;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
   font-weight: 700;
-  color: $text-main;
-  padding: $spacing-sm 0;
+  color: var(--text-highlight);
+  padding: 0.15rem 0;
+  letter-spacing: 0.04em;
 }
 
 .resultWrapper {
   @extend .bitRowWrapper;
-  border: 2px solid $text-main;
-  background: transparent;
+  border: 2px solid var(--text-highlight);
+  background: var(--surface-elevated);
 }
 
 .practiceContainer {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 1.15rem;
   align-items: center;
-  margin-top: $spacing-lg;
 }
 
-.scoreBoard {
+.feedbackActions {
   display: flex;
-  gap: $spacing-lg;
-  font-size: 0.9rem;
-  color: $text-dim;
-  
-  span {
-    color: $text-main;
-    font-weight: 700;
-  }
-}
-
-.question {
-  text-align: center;
-}
-
-.questionText {
-  font-family: $font-mono;
-  font-size: $text-lg;
-  margin-bottom: $spacing-md;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
 }
 
 .feedback {
-  margin-top: $spacing-md;
+  width: 100%;
   text-align: center;
-  padding: $spacing-md;
-  border: $border-thin;
-  font-family: $font-mono;
-  font-weight: 700;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
 
   &.correct {
-    background: rgba(0, 0, 0, 0.05);
-    color: $text-main;
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   &.incorrect {
-    background: rgba($color-error, 0.1);
-    color: $color-error;
-    text-decoration: line-through;
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
   }
-}
-
-.controlField {
-  width: 200px;
 }

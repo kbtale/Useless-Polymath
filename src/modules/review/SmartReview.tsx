@@ -164,7 +164,9 @@ export const SmartReview: React.FC = () => {
               onClick={() => switchDifficulty(diff)}
               disabled={blitzActive}
             >
-              {t(`difficulty_${diff}`, { defaultValue: diff.toUpperCase() })}
+              {t(`difficulty_${diff}`, {
+                defaultValue: `${diff.charAt(0).toUpperCase()}${diff.slice(1)}`,
+              })}
             </FUIButton>
           ))}
         </div>

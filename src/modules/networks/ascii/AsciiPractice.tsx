@@ -82,62 +82,70 @@ export const AsciiPractice: React.FC = () => {
   };
 
   return (
-    <div className={styles.toolContainer}>
-      <FUIGlassPanel className={styles.panel}>
-        <div className={styles.container}>
-          <div className={styles.headerRow}>
-            <h2 className={styles.title}>{t('practice_title')}</h2>
-            <span className={styles.streakDisplay}>
-              {t('streak', { ns: 'common' })}: {streak}
-            </span>
-          </div>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
+      </div>
 
-          <div className={styles.questionBlock}>
-            <p className={styles.label}>
-              {mode === 'charToCode' ? t('label_convert_to_dec') : t('label_convert_to_char')}
-            </p>
-            <div className={styles.targetDisplay}>
-              {mode === 'charToCode' ? targetChar : targetCode}
-            </div>
+      <div className={styles.container}>
+        <div className={styles.questionBlock}>
+          <p className={styles.label}>
+            {mode === 'charToCode' ? t('label_convert_to_dec') : t('label_convert_to_char')}
+          </p>
+          <div className={styles.targetDisplay}>
+            {mode === 'charToCode' ? targetChar : targetCode}
           </div>
+        </div>
 
-          <div className={styles.inputWrap}>
-            <CoreBaseInput
-              ref={inputRef}
-              aria-label={
-                mode === 'charToCode' ? t('label_convert_to_dec') : t('label_convert_to_char')
-              }
-              value={userAnswer}
-              onChangeValue={setUserAnswer}
-              onEnter={handleSubmit}
-              maxLength={mode === 'charToCode' ? 3 : 1}
-              allowedChars={mode === 'charToCode' ? /^[0-9]*$/ : undefined}
-              disabled={feedback === 'correct'}
-              placeholder="?"
-              autoFocus
-              className={clsx(
-                styles.practiceInput,
-                feedback === 'correct' && styles.correct,
-                feedback === 'incorrect' && styles.incorrect,
-              )}
-            />
-          </div>
+        <div className={styles.inputWrap}>
+          <CoreBaseInput
+            ref={inputRef}
+            aria-label={
+              mode === 'charToCode' ? t('label_convert_to_dec') : t('label_convert_to_char')
+            }
+            value={userAnswer}
+            onChangeValue={setUserAnswer}
+            onEnter={handleSubmit}
+            maxLength={mode === 'charToCode' ? 3 : 1}
+            allowedChars={mode === 'charToCode' ? /^[0-9]*$/ : undefined}
+            disabled={feedback === 'correct'}
+            placeholder="?"
+            autoFocus
+            className={clsx(
+              styles.practiceInput,
+              feedback === 'correct' && styles.correct,
+              feedback === 'incorrect' && styles.incorrect,
+            )}
+          />
+        </div>
 
+        <div className={styles.actionRow}>
           {feedback === 'incorrect' ? (
-            <FUIButton onClick={generateProblem}>{t('next', { ns: 'common' })}</FUIButton>
+            <FUIButton onClick={generateProblem} variant="solid">
+              {t('next', { ns: 'common' })}
+            </FUIButton>
           ) : (
-            <FUIButton onClick={handleSubmit} disabled={!userAnswer || feedback === 'correct'}>
+            <FUIButton
+              onClick={handleSubmit}
+              variant="solid"
+              disabled={!userAnswer || feedback === 'correct'}
+            >
               {t('submit', { ns: 'common' })}
             </FUIButton>
           )}
-
-          {feedback === 'incorrect' && (
-            <p className={styles.label}>
-              {t('incorrect', { ns: 'common' })} -&gt; {expectedAnswer}
-            </p>
-          )}
         </div>
-      </FUIGlassPanel>
-    </div>
+
+        {feedback !== 'idle' && (
+          <div className={clsx(styles.feedbackPanel, styles[feedback])}>
+            {feedback === 'correct'
+              ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+              : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${expectedAnswer})`}
+          </div>
+        )}
+      </div>
+    </FUIGlassPanel>
   );
 };

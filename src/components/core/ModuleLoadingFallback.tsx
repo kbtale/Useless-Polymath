@@ -19,7 +19,7 @@ export const ModuleLoadingFallback: React.FC = () => {
         opacity: 0.85,
       }}
     >
-      <span>[{t('loading_system', { defaultValue: 'LOADING MODULE DATA...' })}]</span>
+      <span>{t('loading_system', { defaultValue: 'Loading...' })}</span>
     </div>
   );
 };

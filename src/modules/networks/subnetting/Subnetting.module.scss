@@ -2,129 +2,212 @@
 
 .panel {
   width: 100%;
-  max-width: 800px;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
+}
+
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+  white-space: nowrap;
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 1.25rem;
   align-items: center;
   width: 100%;
-}
-
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  text-transform: uppercase;
-  font-size: 1.25rem;
-  border-bottom: 2px solid $line-color;
-  padding-bottom: $spacing-sm;
-  width: 100%;
-  text-align: center;
 }
 
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 0.5rem;
   width: 100%;
-  max-width: 400px;
+  max-width: 440px;
 }
 
 .label {
-  font-family: $font-mono;
-  color: $text-dim;
-  font-size: $text-sm;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
-}
-
-.results {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: $spacing-lg;
-  width: 100%;
-  max-width: 600px;
-}
-
-.resultItem {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-xs;
-  padding: $spacing-md;
-  border: 1px solid $line-color;
-  background: rgba($bg-canvas, 0.5);
-
-  .resLabel {
-    font-size: 0.75rem;
-    color: $text-dim;
-    text-transform: uppercase;
-  }
-
-  .resValue {
-    font-family: $font-mono;
-    font-size: 1.1rem;
-    color: $text-main;
-  }
-}
-
-.headerRow {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.streakValue {
-  font-family: $font-mono;
-  color: $text-highlight;
-}
-
-.questionBlock {
-  text-align: center;
-  margin: 2rem 0;
-}
-
-.questionTitle {
-  font-size: 1.5rem;
-  margin: 0.5rem 0;
-  color: $text-main;
-}
-
-.ipDisplay {
-  font-size: 2rem;
-  font-family: $font-mono;
-  margin-top: 1rem;
-}
-
-.practiceInput {
-}
-
-.correct {
-  border-color: $text-highlight;
-  color: $text-highlight;
-}
-
-.incorrect {
-  border-color: $color-error;
-  color: $color-error;
-}
-
-.errorText {
-  color: $color-error;
-  font-family: $font-mono;
+  letter-spacing: 0.06em;
+  margin: 0;
 }
 
 .sliderHeader {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+}
+
+.cidrValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-highlight);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  width: 100%;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.resultItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  background: var(--surface-subtle);
+  min-width: 0;
+
+  .resLabel {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .resValue {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+  }
 }
 
 .spanTwo {
   grid-column: span 2;
+
+  @media (max-width: 520px) {
+    grid-column: auto;
+  }
 }
 
 .invalidResult {
   text-align: center;
-  color: $color-error;
+  color: var(--color-error);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.questionBlock {
+  width: 100%;
+  text-align: center;
+  padding: 1.35rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.questionTitle {
+  font-family: var(--font-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.15rem 0;
+  color: var(--text-main);
+}
+
+.ipDisplay {
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.practiceInput {
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.correct {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.incorrect {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.actionRow {
+  display: flex;
+  justify-content: center;
+}
+
+.feedbackPanel {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+
+  &.correct {
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
+  }
+
+  &.incorrect {
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
 }

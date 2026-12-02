@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,19 +71,20 @@ export const NatoPractice: React.FC = () => {
   };
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <h2 className={styles.title}>{t('practice_mode', { ns: 'common' })}</h2>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_mode', { ns: 'common' })}</h2>
+        <div className={styles.badgeGroup}>
+          <span className={styles.scoreBadge}>
+            {t('score', { ns: 'common' })}: {score}
+          </span>
+          <span className={styles.streakBadge}>
+            {t('streak', { ns: 'common' })}: {streak}
+          </span>
+        </div>
+      </div>
 
       <div className={styles.practiceContainer}>
-        <div className={styles.scoreBoard}>
-          <div>
-            {t('score', { ns: 'common' })}: <span>{score}</span>
-          </div>
-          <div>
-            {t('streak', { ns: 'common' })}: <span>{streak}</span>
-          </div>
-        </div>
-
         <div className={styles.flashcard}>
           <span className={styles.flashLabel}>{t('what_is_nato')}</span>
           <span className={styles.flashContent}>{questionChar}</span>
@@ -95,10 +97,10 @@ export const NatoPractice: React.FC = () => {
               onClick={() => handleSelect(opt)}
               variant="outline"
               disabled={feedback !== null}
-              style={{
-                borderColor:
-                  feedback !== null && opt === correctAnswer ? 'var(--text-highlight)' : undefined,
-              }}
+              className={clsx(
+                styles.optionButton,
+                feedback !== null && opt === correctAnswer && styles.correctOption,
+              )}
             >
               {opt}
             </FUIButton>
@@ -106,14 +108,14 @@ export const NatoPractice: React.FC = () => {
         </div>
 
         {feedback === 'correct' && (
-          <div className={`${styles.feedback} ${styles.correct}`}>
-            {t('correct', { ns: 'common' })}
+          <div className={clsx(styles.feedback, styles.correct)}>
+            {t('correct', { ns: 'common', defaultValue: 'Correct!' })}
           </div>
         )}
 
         {feedback === 'incorrect' && (
-          <div className={`${styles.feedback} ${styles.incorrect}`}>
-            {t('incorrect', { ns: 'common' })} -&gt; {correctAnswer}
+          <div className={clsx(styles.feedback, styles.incorrect)}>
+            {t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} -&gt; {correctAnswer}
           </div>
         )}
       </div>

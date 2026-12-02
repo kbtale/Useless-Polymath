@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -62,19 +63,20 @@ export const BitwisePractice: React.FC = () => {
   };
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <h2 className={styles.title}>{t('practice_mode', { ns: 'common' })}</h2>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_mode', { ns: 'common' })}</h2>
+        <div className={styles.badgeGroup}>
+          <span className={styles.scoreBadge}>
+            {t('score', { ns: 'common' })}: {score}
+          </span>
+          <span className={styles.streakBadge}>
+            {t('streak', { ns: 'common' })}: {streak}
+          </span>
+        </div>
+      </div>
 
       <div className={styles.practiceContainer}>
-        <div className={styles.scoreBoard}>
-          <div>
-            {t('score', { ns: 'common' })}: <span>{score}</span>
-          </div>
-          <div>
-            {t('streak', { ns: 'common' })}: <span>{streak}</span>
-          </div>
-        </div>
-
         <div className={styles.toolLayout}>
           <div className={styles.bitRowWrapper}>
             <div className={styles.sectionTitle}>A ({question.a})</div>
@@ -102,18 +104,23 @@ export const BitwisePractice: React.FC = () => {
         </div>
 
         {feedback === 'correct' ? (
-          <div className={`${styles.feedback} ${styles.correct}`}>
+          <div className={clsx(styles.feedback, styles.correct)}>
             {t('correct', { ns: 'common' })}
           </div>
         ) : feedback === 'incorrect' ? (
-          <>
-            <div className={`${styles.feedback} ${styles.incorrect}`}>
-              {t('incorrect', { ns: 'common' })} ({expected} / {expected.toString(2).padStart(8, '0')})
+          <div className={styles.feedbackActions}>
+            <div className={clsx(styles.feedback, styles.incorrect)}>
+              {t('incorrect', { ns: 'common' })} ({expected} /{' '}
+              {expected.toString(2).padStart(8, '0')})
             </div>
-            <FUIButton onClick={generateQuestion}>{t('next', { ns: 'common' })}</FUIButton>
-          </>
+            <FUIButton onClick={generateQuestion} variant="outline">
+              {t('next', { ns: 'common' })}
+            </FUIButton>
+          </div>
         ) : (
-          <FUIButton onClick={checkAnswer}>{t('check', { ns: 'common' })}</FUIButton>
+          <FUIButton onClick={checkAnswer} variant="solid">
+            {t('check', { ns: 'common' })}
+          </FUIButton>
         )}
       </div>
     </FUIGlassPanel>

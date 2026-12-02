@@ -1,101 +1,109 @@
 @use '../../../styles/variables' as *;
 
-.toolContainer {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-lg;
-  align-items: center;
-  max-width: 800px;
+.panel {
+  width: 100%;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
 }
 
-.panel {
+.panelHeader,
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   width: 100%;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-lg;
+  gap: 1.15rem;
   width: 100%;
 }
 
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  text-transform: uppercase;
-  font-size: 1.25rem;
-  border-bottom: 2px solid $line-color;
-  padding-bottom: $spacing-sm;
-  width: 100%;
-  text-align: center;
-}
-
-.headerRow {
+.inputGroup {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.45rem;
   width: 100%;
-  border-bottom: 2px solid $line-color;
-  padding-bottom: $spacing-sm;
-  margin-bottom: $spacing-md;
-
-  .title {
-    border-bottom: none;
-    padding-bottom: 0;
-    margin-bottom: 0;
-    width: auto;
-    text-align: left;
-  }
-}
-
-.streakValue {
-  font-family: $font-mono;
-  font-size: $text-sm;
-  color: var(--text-highlight, #fbbf24);
 }
 
 .label {
-  font-family: $font-mono;
-  color: $text-dim;
-  font-size: $text-sm;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 0.74rem;
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
 }
 
 .numberInput {
-  font-family: $font-mono;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   text-align: center;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
 }
 
 .checkDigitInput {
   text-align: center;
-  font-family: $font-mono;
-  font-size: 1.5rem;
-  width: 4rem;
-  max-width: 4rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.4rem;
+  width: 4.25rem;
+  max-width: 4.25rem;
 }
 
 .statusIndicator {
-  font-family: $font-mono;
+  font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 1.5rem;
-  padding: $spacing-sm $spacing-xl;
-  border-radius: 8px;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-button);
   text-transform: uppercase;
-  transition: all 0.3s ease;
+  transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out);
 
   &.valid {
-    background: rgba(74, 222, 128, 0.2);
-    color: var(--color-success, #4ade80);
-    border: 2px solid var(--color-success, #4ade80);
+    background: var(--success-soft);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
   }
 
   &.invalid {
-    background: rgba(248, 113, 113, 0.2);
-    color: var(--color-error, #f87171);
-    border: 2px solid var(--color-error, #f87171);
+    background: var(--error-soft);
+    color: var(--color-error);
+    border: 1px solid var(--color-error);
   }
 }
 
@@ -103,32 +111,34 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-md;
-  margin-top: $spacing-md;
-  padding: $spacing-md;
-  background: white;
-  border-radius: 8px;
-  border: 1px solid $line-color;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  max-width: 100%;
 
   &.practiceBarcode {
-    padding: $spacing-xl;
+    padding: 1.15rem 1.4rem;
+    width: 100%;
   }
 }
 
 .bars {
   display: flex;
-  height: 60px;
+  height: 56px;
   align-items: flex-end;
   gap: 2px;
 }
 
 .bar {
   width: 4px;
-  background-color: black;
+  background-color: #111113;
 
   &.thin {
     height: 100%;
   }
+
   &.short {
     height: 85%;
   }
@@ -136,58 +146,66 @@
 
 .digits {
   display: flex;
-  gap: 12px;
-  font-family: 'Courier New', monospace;
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: black;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(0.45rem, 2.5vw, 0.85rem);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+  font-weight: 700;
+  color: #111113;
+}
+
+.missing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5ch;
+  padding: 0 0.2rem;
+  color: #c81e2b;
+  background: rgba(200, 30, 43, 0.1);
+  border-bottom: 2px solid #c81e2b;
+  border-radius: 4px 4px 0 0;
+  font-weight: 700;
 }
 
 .practiceContainer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-lg;
-  max-width: 400px;
-  margin: 0 auto;
-}
-
-.quizNumber {
-  display: flex;
-  gap: 12px;
-  font-size: 2rem;
-  font-family: $font-mono;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-
-  .missing {
-    color: var(--color-error, #f87171);
-    border-bottom: 2px solid var(--color-error, #f87171);
-    min-width: 1em;
-    text-align: center;
-  }
+  gap: 1.15rem;
+  width: 100%;
 }
 
 .feedbackBox {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 0.75rem;
   align-items: center;
   width: 100%;
 }
 
 .feedbackMessage {
-  padding: $spacing-md;
+  width: 100%;
+  padding: 0.85rem 1rem;
   text-align: center;
-  font-family: $font-mono;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
 
   &.correct {
-    color: var(--color-success, #4ade80);
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   &.incorrect {
-    color: var(--color-error, #f87171);
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
   }
 }
 

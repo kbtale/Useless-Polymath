@@ -1,9 +1,9 @@
 {
   "title": "Fases Lunares",
-  "lunar_age": "EDAD LUNAR: {{age}} / 29.5",
+  "lunar_age": "Edad lunar: {{age}} / 29.5 días",
   "predict_phase": "Predice la fase para:",
-  "phase_aligned": "FASE ALINEADA",
-  "orbit_decay": "DECAIMIENTO ORBITAL",
+  "phase_aligned": "¡Correcto!",
+  "orbit_decay": "Incorrecto. Inténtalo de nuevo.",
   "phases": {
     "new_moon": "Luna Nueva",
     "waxing_crescent": "Luna Creciente",

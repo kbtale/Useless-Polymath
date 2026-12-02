@@ -69,7 +69,7 @@ export const DoomsdayPractice: React.FC = () => {
             onClick={() => handleGuess(i)}
             className={styles.dayBtn}
           >
-            {t(`days.${dayKey}`, { ns: 'doomsday' }).substring(0, 3).toUpperCase()}
+            {t(`days.${dayKey}`, { ns: 'doomsday' }).substring(0, 3)}
           </FUIButton>
         ))}
       </div>

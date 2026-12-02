@@ -64,7 +64,7 @@ export const MoonPractice: React.FC = () => {
   if (!targetDate) return null;
 
   return (
-    <FUIGlassPanel className={styles.panel}>
+    <FUIGlassPanel className={styles.practicePanel}>
       <div className={styles.header}>
         <h2 className={styles.practiceTitle}>{t('practice_mode', { ns: 'common' })}</h2>
         <div className={styles.streak}>
@@ -74,10 +74,11 @@ export const MoonPractice: React.FC = () => {
 
       <div className={styles.targetDisplay}>
         <div className={styles.label}>
-          {t('predict_phase', { defaultValue: 'Predict the phase for:' })}
+          {t('predict_phase', { defaultValue: 'Predict the moon phase for:' })}
         </div>
         <div className={styles.date}>
-          {targetDate.d}/{targetDate.m}/{targetDate.y}
+          {targetDate.y}-{String(targetDate.m).padStart(2, '0')}-
+          {String(targetDate.d).padStart(2, '0')}
         </div>
       </div>
 
@@ -91,7 +92,7 @@ export const MoonPractice: React.FC = () => {
               onClick={() => handleGuess(opt)}
               className={styles.optionBtn}
             >
-              {t(`phases.${optKey}`, { defaultValue: opt }).toUpperCase()}
+              {t(`phases.${optKey}`, { defaultValue: opt })}
             </FUIButton>
           );
         })}
@@ -100,8 +101,8 @@ export const MoonPractice: React.FC = () => {
       {feedback && (
         <div className={clsx(styles.feedback, styles[feedback])}>
           {feedback === 'correct'
-            ? t('phase_aligned', { defaultValue: 'PHASE ALIGNED' })
-            : t('orbit_decay', { defaultValue: 'ORBIT DECAY' })}
+            ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+            : t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })}
         </div>
       )}
     </FUIGlassPanel>

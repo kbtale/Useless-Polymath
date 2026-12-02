@@ -156,7 +156,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
                 {t('tab_overview', { defaultValue: 'Overview' })}
               </TabsTab>
               <TabsTab value="telemetry" className={styles.navTab}>
-                {t('tab_telemetry', { defaultValue: 'Telemetry' })}
+                {t('tab_telemetry', { defaultValue: 'By Module' })}
               </TabsTab>
               <TabsTab value="achievements" className={styles.navTab}>
                 {t('tab_achievements', { defaultValue: 'Achievements' })}
@@ -406,7 +406,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-dim)', margin: 0 }}>
                       {t('danger_zone_desc', {
                         defaultValue:
-                          'Permanently reset all practice telemetry, streaks, heatmap activity, and achievements.',
+                          'Permanently reset all practice history, streaks, activity heatmap, and achievements.',
                       })}
                     </p>
                     <div style={{ marginTop: '0.5rem' }}>

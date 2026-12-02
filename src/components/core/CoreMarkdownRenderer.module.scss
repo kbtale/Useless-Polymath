@@ -3,8 +3,8 @@
 .markdownContainer {
   font-family: var(--font-primary);
   line-height: 1.72;
-  color: $text-main;
-  max-width: 74ch;
+  color: var(--text-main);
+  max-width: 72ch;
   margin: 0 auto;
 
   > *:first-child {
@@ -17,12 +17,13 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-mono);
-    letter-spacing: -0.01em;
-    margin-top: 1.6em;
-    margin-bottom: 0.55em;
-    border-bottom: 1px solid var(--line-color);
-    padding-bottom: 0.3em;
+    font-family: var(--font-primary);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 1.75em;
+    margin-bottom: 0.6em;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: 0.35em;
 
     &:first-child {
       margin-top: 0;
@@ -36,29 +37,29 @@
   ul,
   ol {
     margin-bottom: 1.1em;
-    padding-left: 1.6em;
+    padding-left: 1.5em;
   }
 
   li {
-    margin-bottom: 0.35em;
+    margin-bottom: 0.4em;
   }
 
   code {
     font-family: var(--font-mono);
     background: var(--surface-subtle);
-    border: 1px solid var(--line-color);
-    padding: 0.12em 0.38em;
+    border: 1px solid var(--border-subtle);
+    padding: 0.14em 0.42em;
     border-radius: var(--radius-input);
-    font-size: 0.88em;
+    font-size: 0.86em;
   }
 
   pre {
     background: var(--surface-subtle);
-    padding: $spacing-md;
+    padding: 1rem 1.15rem;
     overflow-x: auto;
-    border: 1px solid var(--line-color);
-    margin-bottom: 1.15em;
-    border-radius: var(--radius-inner-card, 4px);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 1.2em;
+    border-radius: var(--radius-inner-card);
 
     code {
       background: none;
@@ -71,8 +72,9 @@
   blockquote {
     border-left: 3px solid var(--text-highlight);
     background: var(--surface-subtle);
-    margin: 1.15em 0;
-    padding: 0.65em 1em;
+    border-radius: 0 var(--radius-inner-card) var(--radius-inner-card) 0;
+    margin: 1.2em 0;
+    padding: 0.75em 1.1em;
     color: var(--text-dim);
   }
 
@@ -81,7 +83,7 @@
     width: 100%;
     overflow-x: auto;
     border-collapse: collapse;
-    margin-bottom: 1.25em;
+    margin-bottom: 1.3em;
     font-family: var(--font-mono);
     font-size: 0.84rem;
     font-variant-numeric: tabular-nums;
@@ -89,8 +91,8 @@
 
     th,
     td {
-      border: 1px solid var(--line-color);
-      padding: 0.55em 0.75em;
+      border: 1px solid var(--border-subtle);
+      padding: 0.6em 0.85em;
       text-align: left;
       min-width: 90px;
     }
@@ -99,8 +101,9 @@
       background: var(--surface-subtle);
       font-weight: 700;
       text-transform: uppercase;
-      font-size: 0.75rem;
-      letter-spacing: 0.04em;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
     }
   }
 }
