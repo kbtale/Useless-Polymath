@@ -15,6 +15,7 @@ import { formatDefaultTitle, toTitleCase } from '@/utils/text';
 import { FUIButton } from '../core/FUIButton';
 import { StatsModal } from '../stats/StatsModal';
 import styles from './AppShell.module.scss';
+import { CommandPalette } from './CommandPalette';
 import { SettingsModal } from './SettingsModal';
 
 interface Module {
@@ -61,6 +62,7 @@ interface AppShellProps {
   onModuleChange: (id: string) => void;
   mode: 'tool' | 'practice' | 'guide';
   onModeChange: (mode: 'tool' | 'practice' | 'guide') => void;
+  onNavigate?: (id: string, mode?: 'tool' | 'practice' | 'guide') => void;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -69,12 +71,25 @@ export const AppShell: React.FC<AppShellProps> = ({
   onModuleChange,
   mode,
   onModeChange,
+  onNavigate,
 }) => {
   const { t, i18n } = useTranslation(['common', 'navigation']);
   const [showSettings, setShowSettings] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showMasterResetConfirm, setShowMasterResetConfirm] = useState(false);
   const [scoresVersion, setScoresVersion] = useState(0);
+
+  useEffect(() => {
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowCommandPalette((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, []);
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     return storageService.getSidebarCollapsed();
@@ -168,18 +183,24 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const currentModule = MODULES.find((m) => m.id === activeModule);
 
-  const categoryName = currentModule
-    ? toTitleCase(t(currentModule.categoryKey, { ns: 'common' }))
-    : 'UNKNOWN';
+  const categoryName =
+    activeModule === 'daily'
+      ? t('daily_label', { defaultValue: 'Daily' })
+      : currentModule
+        ? toTitleCase(t(currentModule.categoryKey, { ns: 'common' }))
+        : 'UNKNOWN';
 
-  const moduleName = currentModule
-    ? toTitleCase(
-        t(currentModule.id, {
-          ns: 'navigation',
-          defaultValue: formatDefaultTitle(currentModule.id),
-        }),
-      )
-    : 'UNKNOWN';
+  const moduleName =
+    activeModule === 'daily'
+      ? t('daily_gauntlet_title', { defaultValue: 'Daily Polymath Gauntlet' })
+      : currentModule
+        ? toTitleCase(
+            t(currentModule.id, {
+              ns: 'navigation',
+              defaultValue: formatDefaultTitle(currentModule.id),
+            }),
+          )
+        : 'UNKNOWN';
 
   return (
     <div className={styles.appShell}>
@@ -266,6 +287,15 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
 
           <FUIButton
+            id="command-open-btn"
+            aria-label={t('command_palette', { defaultValue: 'Command Palette' })}
+            onClick={() => setShowCommandPalette(true)}
+            variant="outline"
+          >
+            ⌘K
+          </FUIButton>
+
+          <FUIButton
             id="stats-open-btn"
             aria-haspopup="dialog"
             aria-expanded={showStats}
@@ -298,6 +328,19 @@ export const AppShell: React.FC<AppShellProps> = ({
           )}
         >
           <div className={styles.scrollArea}>
+            <div className={styles.categorySection}>
+              <button
+                type="button"
+                aria-current={activeModule === 'daily' ? 'page' : undefined}
+                className={clsx(styles.menuItem, activeModule === 'daily' && styles.active)}
+                onClick={() => {
+                  onModuleChange('daily');
+                  setIsMobileMenuOpen(false);
+                }}
+              >
+                {t('daily_gauntlet_title', { defaultValue: 'Daily Gauntlet' })}
+              </button>
+            </div>
             {categories
               .filter((catKey) => {
                 if (hiddenCategories.includes(catKey)) return false;
@@ -378,40 +421,42 @@ export const AppShell: React.FC<AppShellProps> = ({
             {`${t('home')} > ${categoryName} > ${moduleName}`}
           </div>
 
-          <div className={styles.tabs} role="tablist" aria-label="Module Views">
-            <div className={styles.tabGroup}>
+          {activeModule !== 'daily' && (
+            <div className={styles.tabs} role="tablist" aria-label="Module Views">
+              <div className={styles.tabGroup}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'tool'}
+                  aria-controls="tab-content-panel"
+                  className={clsx(styles.tabBtn, mode === 'tool' && styles.active)}
+                  onClick={() => onModeChange('tool')}
+                >
+                  {t('visualizer')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'practice'}
+                  aria-controls="tab-content-panel"
+                  className={clsx(styles.tabBtn, mode === 'practice' && styles.active)}
+                  onClick={() => onModeChange('practice')}
+                >
+                  {t('practice')}
+                </button>
+              </div>
               <button
                 type="button"
                 role="tab"
-                aria-selected={mode === 'tool'}
+                aria-selected={mode === 'guide'}
                 aria-controls="tab-content-panel"
-                className={clsx(styles.tabBtn, mode === 'tool' && styles.active)}
-                onClick={() => onModeChange('tool')}
+                className={clsx(styles.tabBtn, mode === 'guide' && styles.active, styles.helpTab)}
+                onClick={() => onModeChange('guide')}
               >
-                {t('visualizer')}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'practice'}
-                aria-controls="tab-content-panel"
-                className={clsx(styles.tabBtn, mode === 'practice' && styles.active)}
-                onClick={() => onModeChange('practice')}
-              >
-                {t('practice')}
+                {t('guide')}
               </button>
             </div>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'guide'}
-              aria-controls="tab-content-panel"
-              className={clsx(styles.tabBtn, mode === 'guide' && styles.active, styles.helpTab)}
-              onClick={() => onModeChange('guide')}
-            >
-              {t('guide')}
-            </button>
-          </div>
+          )}
 
           <div id="tab-content-panel" role="tabpanel" className={styles.workspace}>
             {children}
@@ -436,6 +481,25 @@ export const AppShell: React.FC<AppShellProps> = ({
       />
 
       <StatsModal isOpen={showStats} onClose={() => setShowStats(false)} />
+
+      <CommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        modules={MODULES}
+        stylesList={STYLES}
+        onSelectModule={(id, targetMode) => {
+          if (onNavigate) {
+            onNavigate(id, targetMode ?? 'tool');
+          } else {
+            onModuleChange(id);
+            if (targetMode) onModeChange(targetMode);
+          }
+        }}
+        onSelectStyle={setActiveStyle}
+        onSelectLanguage={changeLanguage}
+        onOpenStats={() => setShowStats(true)}
+        onOpenSettings={() => setShowSettings(true)}
+      />
 
       <AlertDialog open={showMasterResetConfirm} onOpenChange={setShowMasterResetConfirm}>
         <AlertDialogBackdrop className={styles.modalOverlay} />

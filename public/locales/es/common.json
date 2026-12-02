@@ -60,5 +60,15 @@
   "high_score_header": "Récord",
   "actions_header": "Acciones",
   "reset": "Reiniciar",
+  "command_palette": "Paleta de Comandos",
+  "command_placeholder": "Ir a un módulo, práctica, tema o idioma...",
+  "no_results": "Sin comandos coincidentes.",
+  "daily_label": "Diario",
+  "daily_gauntlet_title": "Desafío Polímata Diario",
+  "daily_gauntlet_subtitle": "5 preguntas deterministas en 5 dominios. Se reinicia cada día.",
+  "daily_streak": "Racha Diaria",
+  "daily_share": "Compartir Resultado",
+  "daily_copied": "¡Resultado diario copiado al portapapeles!",
+  "daily_finish": "Ver Resumen",
   "confirm_reset_all": "¿Estás seguro de que quieres restablecer todas las rachas y puntuaciones máximas? Esta acción no se puede deshacer."
 }

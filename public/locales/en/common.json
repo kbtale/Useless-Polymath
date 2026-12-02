@@ -60,5 +60,15 @@
   "high_score_header": "High Score",
   "actions_header": "Actions",
   "reset": "Reset",
+  "command_palette": "Command Palette",
+  "command_placeholder": "Jump to module, practice drill, theme, or language...",
+  "no_results": "No matching commands.",
+  "daily_label": "Daily",
+  "daily_gauntlet_title": "Daily Polymath Gauntlet",
+  "daily_gauntlet_subtitle": "5 deterministic questions across 5 domains. Resets every day.",
+  "daily_streak": "Daily Streak",
+  "daily_share": "Share Score Grid",
+  "daily_copied": "Daily score copied to clipboard!",
+  "daily_finish": "View Summary",
   "confirm_reset_all": "Are you sure you want to reset all practice streaks and high scores? This action cannot be undone."
 }

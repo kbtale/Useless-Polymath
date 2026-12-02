@@ -60,5 +60,15 @@
   "high_score_header": "Record",
   "actions_header": "Azioni",
   "reset": "Ripristina",
+  "command_palette": "Tavolozza Comandi",
+  "command_placeholder": "Vai a un modulo, pratica, tema o lingua...",
+  "no_results": "Nessun comando trovato.",
+  "daily_label": "Giornaliero",
+  "daily_gauntlet_title": "Sfida Polimata Giornaliera",
+  "daily_gauntlet_subtitle": "5 domande deterministiche in 5 domini. Si rinnova ogni giorno.",
+  "daily_streak": "Serie Giornaliera",
+  "daily_share": "Condividi Risultato",
+  "daily_copied": "Risultato giornaliero copiato negli appunti!",
+  "daily_finish": "Vedi Riepilogo",
   "confirm_reset_all": "Sei sicuro di voler reimpostare tutte le serie e i punteggi più alti? Questa azione non può essere annullata."
 }
