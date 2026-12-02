@@ -60,6 +60,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         onSelect: () => onSelectModule('daily', 'tool'),
       },
       {
+        id: 'action-review',
+        label: `${t('smart_review_tab', { defaultValue: 'Smart Review' })} / ${t('blitz_tab', { defaultValue: '60s Blitz' })}`,
+        group: t('practice', { defaultValue: 'Practice' }),
+        keywords: 'review weakest skills spaced blitz sprint 60s timer difficulty',
+        onSelect: () => onSelectModule('review', 'tool'),
+      },
+      {
         id: 'action-stats',
         label: t('stats', { defaultValue: 'Stats' }),
         group: t('actions_header', { defaultValue: 'Actions' }),

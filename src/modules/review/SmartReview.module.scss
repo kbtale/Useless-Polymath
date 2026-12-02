@@ -1,0 +1,137 @@
+@use '../../styles/variables' as *;
+
+.panel {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  padding-bottom: $spacing-sm;
+  margin-bottom: $spacing-md;
+  border-bottom: 1px solid var(--line-color);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+}
+
+.controlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+}
+
+.pillGroup {
+  display: flex;
+  gap: $spacing-xs;
+}
+
+.statsBar {
+  display: flex;
+  gap: $spacing-md;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  margin-bottom: $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  border: 1px solid var(--line-color);
+  background: var(--hover-bg);
+}
+
+.timerUrgent {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.queueChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-md;
+}
+
+.chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line-color);
+  color: var(--text-dim);
+
+  &.activeChip {
+    border-color: var(--text-highlight);
+    color: var(--text-main);
+    font-weight: 700;
+  }
+}
+
+.questionCard {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.prompt {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.inputRow {
+  display: flex;
+  gap: $spacing-sm;
+
+  @media (max-width: 520px) {
+    flex-direction: column;
+  }
+}
+
+.answerInput {
+  flex: 1;
+}
+
+.feedbackBox {
+  padding: $spacing-md;
+  border: 1px solid var(--line-color);
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+
+  &.pass {
+    border-color: var(--text-highlight);
+  }
+
+  &.fail {
+    border-color: var(--color-error);
+  }
+}
+
+.explanation {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-dim);
+}
+
+.blitzSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-lg 0;
+  text-align: center;
+}
+
+.scoreBig {
+  font-family: var(--font-mono);
+  font-size: 2.5rem;
+  font-weight: 700;
+}

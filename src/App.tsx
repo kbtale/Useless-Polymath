@@ -13,10 +13,15 @@ const DailyGauntlet = lazy(() =>
   import('@/modules/daily/DailyGauntlet').then((m) => ({ default: m.DailyGauntlet })),
 );
 
+const SmartReview = lazy(() =>
+  import('@/modules/review/SmartReview').then((m) => ({ default: m.SmartReview })),
+);
+
 function AppContent() {
   const { activeModuleId, mode, setActiveModuleId, setMode, navigate } =
     useModuleNavigation('doomsday');
-  const { t } = useTranslation([activeModuleId === 'daily' ? 'common' : activeModuleId, 'common']);
+  const isSpecialRoute = activeModuleId === 'daily' || activeModuleId === 'review';
+  const { t } = useTranslation([isSpecialRoute ? 'common' : activeModuleId, 'common']);
 
   const renderModule = () => {
     if (activeModuleId === 'daily') {
@@ -24,6 +29,16 @@ function AppContent() {
         <ErrorBoundary key="daily">
           <Suspense fallback={<ModuleLoadingFallback />}>
             <DailyGauntlet onOpenModule={(id, nextMode) => navigate(id, nextMode)} />
+          </Suspense>
+        </ErrorBoundary>
+      );
+    }
+
+    if (activeModuleId === 'review') {
+      return (
+        <ErrorBoundary key="review">
+          <Suspense fallback={<ModuleLoadingFallback />}>
+            <SmartReview />
           </Suspense>
         </ErrorBoundary>
       );

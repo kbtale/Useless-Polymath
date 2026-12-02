@@ -70,5 +70,13 @@
   "daily_share": "Compartir Resultado",
   "daily_copied": "¡Resultado diario copiado al portapapeles!",
   "daily_finish": "Ver Resumen",
+  "smart_review_title": "Repaso de Habilidades Débiles",
+  "smart_review_tab": "Repaso Inteligente",
+  "blitz_title": "Blitz Polímata 60s",
+  "blitz_tab": "Blitz 60s",
+  "blitz_desc": "Responde tantas preguntas multidominio como puedas en 60 segundos.",
+  "difficulty_easy": "Fácil",
+  "difficulty_normal": "Normal",
+  "difficulty_hard": "Difícil",
   "confirm_reset_all": "¿Estás seguro de que quieres restablecer todas las rachas y puntuaciones máximas? Esta acción no se puede deshacer."
 }
