@@ -26,55 +26,69 @@ export const CaesarTool: React.FC = () => {
   const output = encrypt(input, shift);
   const inverseShift = (26 - (shift % 26)) % 26;
   const alphaChars = input.toUpperCase().match(/[A-Z]/g) || [];
-  const sampleChars = alphaChars.slice(0, 5);
+  const sampleChars = alphaChars.slice(0, 2);
 
   const breakdownSteps: BreakdownStep[] = [];
   let summaryFormula = '';
   let summaryValue = '';
 
   if (input.trim().length > 0) {
-    const indexPairs = sampleChars.map((char) => `${char}=${char.charCodeAt(0) - 65}`).join(', ');
+    const wrappedChar =
+      shift > 0 ? alphaChars.find((char) => char.charCodeAt(0) - 65 + shift >= 26) : undefined;
+    const spotsWord = shift === 1 ? 'spot' : 'spots';
+    const lettersWord = shift === 1 ? 'letter' : 'letters';
 
-    const shiftTraces = sampleChars
-      .map((char) => {
-        const p = char.charCodeAt(0) - 65;
-        const raw = p + shift;
-        const mod = raw % 26;
-        const outChar = String.fromCharCode(mod + 65);
-        return raw >= 26
-          ? `${char}(${p}) + ${shift} = ${raw} mod 26 = ${mod} -> ${outChar}`
-          : `${char}(${p}) + ${shift} = ${mod} -> ${outChar}`;
-      })
-      .join('; ');
+    let shiftDetail: string;
+    if (shift === 0) {
+      shiftDetail =
+        'With a shift of 0, every letter stays right where it is and the message does not change.';
+    } else if (sampleChars.length >= 2) {
+      const first = sampleChars[0];
+      const second = sampleChars[1];
+      shiftDetail = `Move each letter forward by ${shift} ${spotsWord} in the alphabet. For example, ${first} moves ${shift} ${lettersWord} forward to ${encrypt(first, shift)}, and ${second} moves to ${encrypt(second, shift)}.`;
+    } else if (sampleChars.length === 1) {
+      const first = sampleChars[0];
+      shiftDetail = `Move each letter forward by ${shift} ${spotsWord} in the alphabet. Here, ${first} moves ${shift} ${lettersWord} forward to ${encrypt(first, shift)}.`;
+    } else {
+      shiftDetail = `Only letters from A to Z get moved forward by ${shift} ${spotsWord}. Numbers, spaces, and punctuation stay as they are.`;
+    }
+
+    let wrapDetail: string;
+    if (shift === 0) {
+      wrapDetail =
+        'Because no letters move, nothing passes Z and any spaces or punctuation stay untouched.';
+    } else if (wrappedChar) {
+      wrapDetail = `If shifting pushes past Z, wrap straight back around to A. Here, ${wrappedChar} passes Z and lands on ${encrypt(wrappedChar, shift)}.`;
+    } else {
+      wrapDetail =
+        'If shifting pushes past Z, wrap straight back around to A. None of your letters pass Z with this shift, and spaces or punctuation stay untouched.';
+    }
 
     breakdownSteps.push(
       {
-        label: 'Alphabet indexing (A=0..Z=25)',
-        input: sampleChars.length > 0 ? sampleChars.join(', ') : 'No A-Z letters',
-        result: `${alphaChars.length} ${alphaChars.length === 1 ? 'letter' : 'letters'}`,
-        detail:
-          sampleChars.length > 0
-            ? `${indexPairs}${alphaChars.length > sampleChars.length ? ', ...' : ''}. Non-letters stay unchanged.`
-            : 'Only letters A-Z are shifted; digits, spaces, and punctuation pass through unchanged.',
+        label: 'Shift each letter forward',
+        result: shift === 0 ? 'No shift' : `${shift} ${spotsWord} forward`,
+        detail: shiftDetail,
       },
       {
-        label: 'Modular shift (P + k) mod 26',
-        input: `k = +${shift}`,
-        result: `A -> ${encrypt('A', shift)}`,
-        detail:
-          sampleChars.length > 0
-            ? `${shiftTraces}${alphaChars.length > sampleChars.length ? '; ...' : ''}`
-            : `Rule: E(P) = (P + ${shift}) mod 26 (ROT${shift}).`,
+        label: 'Wrap past Z back to A',
+        result: wrappedChar
+          ? `${wrappedChar} wraps to ${encrypt(wrappedChar, shift)}`
+          : 'Loops A to Z',
+        detail: wrapDetail,
       },
       {
-        label: 'Inverse decryption shift (26 - k)',
-        input: `k = ${shift}`,
-        result: `+${inverseShift} (ROT${inverseShift})`,
-        detail: `(26 - ${shift}) mod 26 = ${inverseShift}. Shifting "${truncatePreview(output, 14)}" forward by ${inverseShift} recovers "${truncatePreview(input, 14)}".`,
+        label: 'How to decode it back',
+        result: shift === 0 ? 'Already plain' : `Back ${shift} (or forward ${inverseShift})`,
+        detail:
+          shift === 0
+            ? 'Since the shift is 0, no decoding is needed to read the original message.'
+            : `To decode "${truncatePreview(output, 16)}" back to "${truncatePreview(input, 16)}", shift each letter backward by ${shift} ${spotsWord} (or forward by ${inverseShift}).`,
       },
     );
 
-    summaryFormula = `E(P) = (P + ${shift}) mod 26`;
+    summaryFormula =
+      shift === 0 ? 'No alphabet shift applied' : `Every letter shifted forward by ${shift}`;
     summaryValue = truncatePreview(output, 22);
   }
 

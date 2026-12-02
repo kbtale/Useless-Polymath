@@ -11,18 +11,33 @@ import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import styles from './Hex.module.scss';
 import { decimalToHex, hexToDecimal } from './logic';
 
-const buildDivisionSteps = (n: number): string[] => {
-  if (n === 0) return ['0 / 16 = 0 rem 0 (0)'];
-  const steps: string[] = [];
-  let current = n;
-  while (current > 0) {
-    const q = Math.floor(current / 16);
-    const r = current % 16;
-    const hexDigit = r.toString(16).toUpperCase();
-    steps.push(`${current} / 16 = ${q} rem ${r} (${hexDigit})`);
-    current = q;
+const describeHexConversion = (num: number, canonicalHex: string): string => {
+  const intro = 'Base 16 groups numbers into sixteens (0-9, then A=10 through F=15).';
+  if (num === 0) {
+    return `${intro} Zero stays 0 in base 16.`;
   }
-  return steps;
+  if (num < 16) {
+    return `${intro} Since ${num} is less than 16, it fits into a single base-16 digit: ${canonicalHex}.`;
+  }
+  if (num < 256) {
+    const sixteens = Math.floor(num / 16);
+    const ones = num % 16;
+    const sixteensHex = sixteens.toString(16).toUpperCase();
+    const onesHex = ones.toString(16).toUpperCase();
+    const unit = sixteens === 1 ? 'sixteen' : 'sixteens';
+    return `${intro} Divide ${num} by 16 to get ${sixteens} ${unit} (${sixteensHex}) with ${ones} left over (${onesHex}), giving ${canonicalHex}.`;
+  }
+
+  const steps: string[] = [];
+  let current = num;
+  while (current > 0) {
+    const quotient = Math.floor(current / 16);
+    const remainder = current % 16;
+    const hexDigit = remainder.toString(16).toUpperCase();
+    steps.push(`${current} ÷ 16 = ${quotient} with ${remainder} left over (${hexDigit})`);
+    current = quotient;
+  }
+  return `${intro} Divide by 16 repeatedly and read the remainders from last to first: ${steps.join('; ')}.`;
 };
 
 export const HexTool: React.FC = () => {
@@ -73,19 +88,22 @@ export const HexTool: React.FC = () => {
   const hasValidValue = dec !== '' && hex !== '' && !Number.isNaN(parsedDec) && parsedDec >= 0;
 
   const breakdownSteps: BreakdownStep[] = [];
+  let canonicalHex = '';
   if (hasValidValue) {
-    const canonicalHex = decimalToHex(parsedDec);
-    const divisionSteps = buildDivisionSteps(parsedDec);
+    canonicalHex = decimalToHex(parsedDec);
     const hexChars = canonicalHex.split('');
     const positionalTerms = hexChars.map((ch, idx) => {
       const power = hexChars.length - 1 - idx;
+      const placeValue = 16 ** power;
       const digitVal = parseInt(ch, 16);
-      const contribution = digitVal * 16 ** power;
-      return `${ch}(${digitVal})*16^${power} = ${contribution}`;
+      const contribution = digitVal * placeValue;
+      return digitVal >= 10
+        ? `${ch} (${digitVal}) × ${placeValue} = ${contribution}`
+        : `${digitVal} × ${placeValue} = ${contribution}`;
     });
     const nibblePairs = hexChars.map((ch) => {
       const nibble = parseInt(ch, 16).toString(2).padStart(4, '0');
-      return `${ch} -> ${nibble}`;
+      return `${ch} is ${nibble}`;
     });
     const exactNibbles = hexChars
       .map((ch) => parseInt(ch, 16).toString(2).padStart(4, '0'))
@@ -93,22 +111,22 @@ export const HexTool: React.FC = () => {
 
     breakdownSteps.push(
       {
-        label: 'Repeated division by 16',
-        input: `Decimal ${parsedDec}`,
-        result: `0x${canonicalHex}`,
-        detail: `${divisionSteps.join(' | ')} (read remainders bottom to top)`,
+        label: 'Group into sixteens (base 16)',
+        result: canonicalHex,
+        detail: describeHexConversion(parsedDec, canonicalHex),
       },
       {
-        label: 'Positional 16^k expansion',
-        input: `0x${canonicalHex}`,
+        label: 'Check each column value',
         result: String(parsedDec),
-        detail: `${positionalTerms.join(' + ')} = ${parsedDec}`,
+        detail:
+          hexChars.length === 1
+            ? `A single base-16 digit simply counts ones: ${positionalTerms[0]}.`
+            : `Each column is worth 16 times the column to its right: ${positionalTerms.join(', ')}, adding up to ${parsedDec}.`,
       },
       {
-        label: '4-bit binary nibbles',
-        input: `${hexChars.length} hex digit(s)`,
+        label: 'Match each digit to 4 binary switches',
         result: exactNibbles,
-        detail: nibblePairs.join(', '),
+        detail: `Every base-16 digit maps cleanly to its own group of 4 binary switches: ${nibblePairs.join(', ')}.`,
       },
     );
   }
@@ -119,8 +137,8 @@ export const HexTool: React.FC = () => {
         hasValidValue ? (
           <CalculationBreakdown
             steps={breakdownSteps}
-            summaryFormula={`${parsedDec} (base 10) = 0x${decimalToHex(parsedDec)} (base 16)`}
-            summaryValue={`0x${decimalToHex(parsedDec)}`}
+            summaryFormula={`${parsedDec} in everyday decimal is written as ${canonicalHex} in base 16`}
+            summaryValue={canonicalHex}
           />
         ) : undefined
       }

@@ -47,33 +47,36 @@ export const TimeZonesTool: React.FC = () => {
         ? t('next_day')
         : t('prev_day');
 
-  const utcHour = hour - origin.offset;
   const delta = dest.offset - origin.offset;
+  const absDelta = Math.abs(delta);
   const rawDest = hour + delta;
 
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: 'Convert origin to UTC',
-      input: `${formatHour(hour)} at ${origin.name} (${formatOffset(origin.offset)})`,
-      result: `${formatHour(utcHour)} UTC`,
-      detail: `${hour} - (${origin.offset}) = ${utcHour}h UTC`,
+      label: 'Find the hour difference',
+      result: delta === 0 ? 'Same zone' : `${delta > 0 ? '+' : ''}${delta} hours`,
+      detail:
+        delta === 0
+          ? `${origin.name} and ${dest.name} share the same time zone (${formatOffset(origin.offset)}).`
+          : `${dest.name} (${formatOffset(dest.offset)}) is ${absDelta} ${absDelta === 1 ? 'hour' : 'hours'} ${delta > 0 ? 'ahead of' : 'behind'} ${origin.name} (${formatOffset(origin.offset)}).`,
     },
     {
-      label: 'Apply net offset difference',
-      input: `${formatOffset(dest.offset)} - (${formatOffset(origin.offset)})`,
-      result: `${delta >= 0 ? '+' : ''}${delta}h`,
-      detail: `${hour} + (${delta >= 0 ? '+' : ''}${delta}) = ${rawDest}h raw`,
+      label: 'Shift the starting time',
+      result: `${rawDest}:00`,
+      detail:
+        delta === 0
+          ? `Start at ${formatHour(hour)} with no shift needed.`
+          : `Start at ${formatHour(hour)} and ${delta > 0 ? 'add' : 'subtract'} ${absDelta} ${absDelta === 1 ? 'hour' : 'hours'} to reach ${rawDest}:00.`,
     },
     {
-      label: 'Wrap 24-hour clock',
-      input: `${rawDest}h mod 24`,
-      result: formatHour(result.hour),
+      label: 'Check if it crosses midnight',
+      result: `${formatHour(result.hour)} (${dayLabel})`,
       detail:
         result.dayOffset === 0
-          ? 'Stays within 0..23h (same day)'
+          ? `${formatHour(result.hour)} stays between 00:00 and 23:00, so it is still the same calendar day.`
           : result.dayOffset > 0
-            ? `${rawDest} >= 24, subtract 24h (+1 day)`
-            : `${rawDest} < 0, add 24h (-1 day)`,
+            ? `${rawDest}:00 goes past midnight (24:00). Subtract 24 hours to get ${formatHour(result.hour)} on the next day.`
+            : `${rawDest}:00 falls before midnight (00:00). Add 24 hours to get ${formatHour(result.hour)} on the previous day.`,
     },
   ];
 
@@ -82,7 +85,7 @@ export const TimeZonesTool: React.FC = () => {
       breakdown={
         <CalculationBreakdown
           steps={breakdownSteps}
-          summaryFormula={`${formatHour(hour)} ${delta >= 0 ? '+' : ''}${delta}h = ${formatHour(result.hour)}`}
+          summaryFormula={`${formatHour(hour)} in ${origin.name} is`}
           summaryValue={`${formatHour(result.hour)} (${dayLabel})`}
         />
       }

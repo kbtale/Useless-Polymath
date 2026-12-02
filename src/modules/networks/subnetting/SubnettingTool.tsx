@@ -23,40 +23,36 @@ export const SubnettingTool: React.FC = () => {
   const breakdownSteps: BreakdownStep[] = [];
   if (result) {
     const hostBits = 32 - cidr;
-    const interestingOctetIdx = cidr === 32 ? 3 : Math.floor(cidr / 8);
-    const maskOctets = result.mask.split('.').map(Number);
-    const magicOctet = maskOctets[interestingOctetIdx] ?? 0;
-    const blockSize = cidr === 32 ? 1 : 256 - magicOctet;
     const totalAddresses = 2 ** hostBits;
 
     breakdownSteps.push(
       {
-        label: 'Host bits & block size',
-        input: `/${cidr} (${cidr} network bits)`,
-        result: `${hostBits} host bits (block ${blockSize})`,
+        label: 'Split the 32 bits',
+        result: `${hostBits} ${hostBits === 1 ? 'bit' : 'bits'} for devices`,
         detail:
           cidr === 32
-            ? '32 - 32 = 0 host bits; single-host /32 route with block size 1'
+            ? 'Every IPv4 address has 32 bits. With /32, all 32 bits point to this exact address, leaving 0 bits for extra devices.'
             : cidr === 0
-              ? '32 - 0 = 32 host bits; magic number 256 - 0 = 256 in octet 1'
-              : `32 - ${cidr} = ${hostBits} host bits; magic number in octet ${interestingOctetIdx + 1}: 256 - ${magicOctet} = ${blockSize}`,
+              ? 'Every IPv4 address has 32 bits. With /0, no bits are locked to one network, leaving all 32 bits open for devices.'
+              : `Every IPv4 address has 32 bits. With /${cidr}, the first ${cidr} ${cidr === 1 ? 'bit identifies' : 'bits identify'} the network, leaving ${hostBits} ${hostBits === 1 ? 'bit' : 'bits'} for devices (${totalAddresses.toLocaleString()} total addresses).`,
       },
       {
-        label: 'Bitwise mask & network ID',
-        input: `${ip} & ${result.mask}`,
+        label: 'Find the starting network address',
         result: result.network,
-        detail: `Bitwise AND clears the ${hostBits} host bit${hostBits === 1 ? '' : 's'} to anchor the network address`,
+        detail:
+          cidr === 32
+            ? `Subnet mask ${result.mask} keeps every number in ${ip} fixed in place, so the network address is ${result.network}.`
+            : `Subnet mask ${result.mask} keeps the network part of ${ip} and clears the device part to zero, landing on ${result.network}.`,
       },
       {
-        label: 'Broadcast & usable hosts',
-        input: `${result.network} | ~mask`,
+        label: 'Count usable device addresses',
         result: `${result.hosts.toLocaleString()} usable`,
         detail:
           cidr === 32
-            ? `Broadcast: ${result.broadcast}; 2^0 = 1 single host address`
+            ? `A /32 subnet holds 1 single device address (${result.network}), so no addresses are set aside.`
             : cidr === 31
-              ? `Broadcast: ${result.broadcast}; 2^1 = 2 point-to-point addresses`
-              : `Broadcast: ${result.broadcast}; 2^${hostBits} - 2 = ${totalAddresses.toLocaleString()} - 2 = ${result.hosts.toLocaleString()} usable hosts`,
+              ? `A /31 subnet is a special 2-address link between two routers (${result.network} and ${result.broadcast}), so both addresses are usable.`
+              : `Out of ${totalAddresses.toLocaleString()} total addresses, 2 are reserved: the first (${result.network}) names the network and the last (${result.broadcast}) broadcasts to everyone. That leaves ${result.hosts.toLocaleString()} usable device addresses.`,
       },
     );
   }
@@ -67,7 +63,7 @@ export const SubnettingTool: React.FC = () => {
         result ? (
           <CalculationBreakdown
             steps={breakdownSteps}
-            summaryFormula={`${result.network}/${cidr} (${result.hosts.toLocaleString()} hosts)`}
+            summaryFormula={`${result.network}/${cidr} with ${result.hosts.toLocaleString()} usable ${result.hosts === 1 ? 'device' : 'devices'}`}
             summaryValue={result.range}
           />
         ) : undefined

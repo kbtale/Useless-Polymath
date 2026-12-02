@@ -38,6 +38,32 @@ const CardDisplay: React.FC<{ card: Card }> = ({ card }) => {
   );
 };
 
+const SUIT_NAMES: Record<Card['suit'], string> = {
+  hearts: 'Hearts',
+  diamonds: 'Diamonds',
+  clubs: 'Clubs',
+  spades: 'Spades',
+};
+
+const RANK_NAMES: Record<Card['rank'], string> = {
+  A: 'Ace',
+  K: 'King',
+  Q: 'Queen',
+  J: 'Jack',
+  '10': '10',
+  '9': '9',
+  '8': '8',
+  '7': '7',
+  '6': '6',
+  '5': '5',
+  '4': '4',
+  '3': '3',
+  '2': '2',
+};
+
+const formatCardName = (card: Card): string =>
+  `${RANK_NAMES[card.rank]} of ${SUIT_NAMES[card.suit]}`;
+
 const formatSigned = (value: number): string => (value > 0 ? `+${value}` : String(value));
 
 const getInitialShoeState = () => {
@@ -74,34 +100,32 @@ export const CardCountingTool: React.FC = () => {
   };
 
   const cardTag = currentCard ? getHiLoValue(currentCard.rank) : 0;
-  const tagGroup =
-    cardTag === 1 ? 'Low card (2-6)' : cardTag === 0 ? 'Neutral card (7-9)' : 'High card (10-A)';
+  const cardGroup = cardTag === 1 ? 'a low card' : cardTag === 0 ? 'a middle card' : 'a high card';
   const decksRemaining = Math.max(deck.length / 52, 0.25);
   const trueCount = deck.length > 0 ? runningCount / decksRemaining : runningCount;
   const trueCountStr = `${trueCount > 0 ? '+' : ''}${trueCount.toFixed(1)}`;
-  const cardLabel = currentCard ? `${currentCard.rank}${SUIT_SYMBOLS[currentCard.suit]}` : 'None';
+  const cardName = currentCard ? formatCardName(currentCard) : null;
 
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: 'Hi-Lo card tag',
-      input: currentCard ? `Dealt ${cardLabel}` : 'No card dealt',
+      label: 'Find the card value',
       result: formatSigned(cardTag),
-      detail: `${tagGroup}: 2-6 -> +1, 7-9 -> 0, 10/J/Q/K/A -> -1`,
+      detail: cardName
+        ? `Low cards (2 to 6) count as +1, middle cards (7 to 9) count as 0, and high cards (10 through Ace) count as -1. ${cardName} is ${cardGroup}, so it counts as ${formatSigned(cardTag)}.`
+        : 'Low cards (2 to 6) count as +1, middle cards (7 to 9) count as 0, and high cards (10 through Ace) count as -1.',
     },
     {
-      label: 'Running count update',
-      input: `${formatSigned(previousCount)} + (${formatSigned(cardTag)})`,
+      label: 'Update the running count',
       result: formatSigned(runningCount),
-      detail: `Add the card tag to the prior running count (${formatSigned(previousCount)}) to get ${formatSigned(runningCount)}`,
+      detail: `Add ${formatSigned(cardTag)} to your previous running count (${formatSigned(previousCount)}) to get ${formatSigned(runningCount)}.`,
     },
     {
-      label: 'True count estimate',
-      input: `${formatSigned(runningCount)} / ${decksRemaining.toFixed(2)} decks`,
+      label: 'Adjust for decks remaining',
       result: trueCountStr,
       detail:
         deck.length > 0
-          ? `${deck.length} cards left (~${decksRemaining.toFixed(2)} decks remaining in a 52-card deck)`
-          : 'Deck complete (0 cards left); final running count balances to 0',
+          ? `Divide your running count (${formatSigned(runningCount)}) by the decks remaining (about ${decksRemaining.toFixed(2)} decks left, or ${deck.length} ${deck.length === 1 ? 'card' : 'cards'}) for a true count of ${trueCountStr}.`
+          : 'All 52 cards have been dealt. A full standard deck always balances back to a running count of 0.',
     },
   ];
 
@@ -110,8 +134,12 @@ export const CardCountingTool: React.FC = () => {
       breakdown={
         <CalculationBreakdown
           steps={breakdownSteps}
-          summaryFormula={`Running ${formatSigned(runningCount)} / ${decksRemaining.toFixed(2)} decks`}
-          summaryValue={`TC ${trueCountStr}`}
+          summaryFormula={
+            deck.length > 0
+              ? `Running count ${formatSigned(runningCount)} across ${decksRemaining.toFixed(2)} decks left`
+              : 'Full 52-card deck finished'
+          }
+          summaryValue={`True count ${trueCountStr}`}
         />
       }
     >

@@ -60,28 +60,33 @@ export const ResistorTool: React.FC = () => {
       : digitValues[0] * 100 + digitValues[1] * 10 + digitValues[2];
   const multiplierColor = bands[digitCount];
   const toleranceColor = bands[digitCount + 1];
-  const exponent = Math.round(Math.log10(multiplier));
   const minOhms = value * (1 - tolerance / 100);
   const maxOhms = value * (1 + tolerance / 100);
 
+  const digitPairs = digitBands.map((c, idx) => `${t(`color_${c}`)} (${digitValues[idx]})`);
+  const digitListText =
+    digitPairs.length === 2
+      ? `${digitPairs[0]} and ${digitPairs[1]}`
+      : `${digitPairs[0]}, ${digitPairs[1]}, and ${digitPairs[2]}`;
+  const multiplierText = multiplier >= 1 ? multiplier.toLocaleString() : String(multiplier);
+  const ohmsDetail =
+    value >= 1000 ? `${value.toLocaleString()} ohms (${formatOhms(value)})` : formatOhms(value);
+
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: `Significant digits (${digitCount} bands)`,
-      input: digitBands.map((c, idx) => `${t(`color_${c}`)} (${digitValues[idx]})`).join(' + '),
+      label: 'Read the digit bands',
       result: String(significantDigits),
-      detail: `Combine the first ${digitCount} color digits into the base value: ${digitValues.join('')} = ${significantDigits}`,
+      detail: `Read the first ${digitCount} colored bands as digits side by side: ${digitListText} form ${significantDigits}.`,
     },
     {
-      label: 'Multiplier band',
-      input: `${t(`color_${multiplierColor}`)} (x10^${exponent})`,
+      label: 'Apply the multiplier band',
       result: formatOhms(value),
-      detail: `${significantDigits} * ${multiplier >= 1 ? multiplier.toLocaleString() : multiplier} = ${formatOhms(value)}`,
+      detail: `Multiply by the multiplier band: ${t(`color_${multiplierColor}`)} means multiply by ${multiplierText}, turning ${significantDigits} into ${ohmsDetail}.`,
     },
     {
-      label: 'Tolerance band',
-      input: `${t(`color_${toleranceColor}`)} (±${tolerance}%)`,
+      label: 'Check the tolerance band',
       result: `±${tolerance}%`,
-      detail: `Allowed range: ${formatOhms(minOhms)} to ${formatOhms(maxOhms)}`,
+      detail: `The ${t(`color_${toleranceColor}`)} tolerance band means the real resistance can vary by ±${tolerance}% (between ${formatOhms(minOhms)} and ${formatOhms(maxOhms)}).`,
     },
   ];
 
@@ -90,7 +95,7 @@ export const ResistorTool: React.FC = () => {
       breakdown={
         <CalculationBreakdown
           steps={breakdownSteps}
-          summaryFormula={`${significantDigits} * 10^${exponent} Ω ±${tolerance}%`}
+          summaryFormula={`${significantDigits} × ${multiplierText} ohms (±${tolerance}%)`}
           summaryValue={`${formatOhms(value)} ±${tolerance}%`}
         />
       }

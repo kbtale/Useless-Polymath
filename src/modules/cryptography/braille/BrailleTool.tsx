@@ -22,6 +22,13 @@ const classifyBrailleDecade = (
   return null;
 };
 
+const formatDotList = (dots: readonly number[]): string => {
+  if (dots.length === 0) return 'no raised dots';
+  if (dots.length === 1) return `dot ${dots[0]}`;
+  if (dots.length === 2) return `dots ${dots[0]} and ${dots[1]}`;
+  return `dots ${dots.slice(0, -1).join(', ')}, and ${dots[dots.length - 1]}`;
+};
+
 export const BrailleTool: React.FC = () => {
   const { t } = useTranslation(['braille', 'common']);
   const [input, setInput] = useState('HELLO');
@@ -36,10 +43,8 @@ export const BrailleTool: React.FC = () => {
     let totalRaisedDots = 0;
     let leftTotal = 0;
     let rightTotal = 0;
-    const decade1: string[] = [];
-    const decade2: string[] = [];
-    const decade3: string[] = [];
-    const digits: string[] = [];
+    const activeGroups = new Set<string>();
+    const uniqueChars: string[] = [];
 
     for (const char of activeChars) {
       const dots = BRAILLE_MAP[char] || [];
@@ -48,65 +53,43 @@ export const BrailleTool: React.FC = () => {
         if (dot <= 3) leftTotal += 1;
         else rightTotal += 1;
       }
+      if (!uniqueChars.includes(char)) {
+        uniqueChars.push(char);
+      }
       const group = classifyBrailleDecade(char);
-      if (group === 'decade1') decade1.push(char);
-      else if (group === 'decade2') decade2.push(char);
-      else if (group === 'decade3') decade3.push(char);
-      else if (group === 'digit') digits.push(char);
+      if (group) activeGroups.add(group);
     }
 
-    const dotPreview = activeChars
-      .slice(0, 6)
+    const dotPreview = uniqueChars
+      .slice(0, 4)
       .map((char) => {
         const dots = BRAILLE_MAP[char] || [];
-        return `${char} -> ${dots.length > 0 ? `dots ${dots.join(', ')}` : 'blank'}`;
+        return `${char} raises ${formatDotList(dots)}`;
       })
       .join('; ');
-
-    const decadeParts: string[] = [];
-    if (decade1.length > 0) decadeParts.push(`A-J (top 4): ${decade1.join(', ')}`);
-    if (decade2.length > 0) decadeParts.push(`K-T (+dot 3): ${decade2.join(', ')}`);
-    if (decade3.length > 0) {
-      const hasW = decade3.includes('W');
-      decadeParts.push(
-        `U-Z (+dots 3, 6${hasW ? '; W uses 2, 4, 5, 6' : ''}): ${decade3.join(', ')}`,
-      );
-    }
-    if (digits.length > 0) decadeParts.push(`0-9 (reuse A-J): ${digits.join(', ')}`);
-
-    const columnPreview = activeChars
-      .slice(0, 5)
-      .map((char) => {
-        const dots = BRAILLE_MAP[char] || [];
-        const left = dots.filter((d) => d <= 3);
-        const right = dots.filter((d) => d >= 4);
-        return `${char}(L:${left.length > 0 ? left.join(',') : '-'} | R:${right.length > 0 ? right.join(',') : '-'})`;
-      })
-      .join(', ');
+    const hasDigits = activeGroups.has('digit');
 
     breakdownSteps.push(
       {
-        label: 'Active dot numbers',
-        input: input.trim().toUpperCase(),
+        label: 'Read the 6-dot cell layout',
+        result: `${activeChars.length} ${activeChars.length === 1 ? 'cell' : 'cells'}`,
+        detail: `Braille cells are arranged in two vertical columns of 3 dots (dots 1 to 3 on the left, dots 4 to 6 on the right). Across your text, ${leftTotal} raised ${leftTotal === 1 ? 'dot sits' : 'dots sit'} on the left and ${rightTotal} on the right.`,
+      },
+      {
+        label: 'Follow the repeating alphabet pattern',
+        result: `${activeGroups.size} ${activeGroups.size === 1 ? 'group' : 'groups'} used`,
+        detail: hasDigits
+          ? 'A through J use only the top four dots, and numbers 0 through 9 borrow those same shapes. K through T reuse them plus bottom-left dot 3, and U through Z add both bottom dots (except W).'
+          : 'A through J use only the top four dots. K through T reuse the same shapes plus bottom-left dot 3, and U through Z add both bottom dots (except W).',
+      },
+      {
+        label: 'Raised dots for your letters',
         result: `${totalRaisedDots} raised ${totalRaisedDots === 1 ? 'dot' : 'dots'}`,
-        detail: `${dotPreview}${activeChars.length > 6 ? '; ...' : ''}`,
-      },
-      {
-        label: 'Braille decade rule',
-        input: 'A-J (1,2,4,5), K-T (+3), U-Z (+3,6)',
-        result: `${decadeParts.length} ${decadeParts.length === 1 ? 'group' : 'groups'} active`,
-        detail:
-          decadeParts.length > 0 ? decadeParts.join('; ') : 'Spaces leave all 6 dots unraised.',
-      },
-      {
-        label: 'Left vs right column split',
-        input: 'Left col (1,2,3) | Right col (4,5,6)',
-        result: `${leftTotal}L / ${rightTotal}R`,
-        detail: `${columnPreview}${activeChars.length > 5 ? ', ...' : ''}. Total: ${leftTotal} left-column, ${rightTotal} right-column dots.`,
+        detail: `${dotPreview}${uniqueChars.length > 4 ? ', and so on' : ''}.`,
       },
     );
 
-    summaryFormula = `${activeChars.length} ${activeChars.length === 1 ? 'cell' : 'cells'} (${leftTotal}L / ${rightTotal}R)`;
+    summaryFormula = `${activeChars.length} Braille ${activeChars.length === 1 ? 'cell' : 'cells'} (${leftTotal} left, ${rightTotal} right)`;
     summaryValue = `${totalRaisedDots} raised ${totalRaisedDots === 1 ? 'dot' : 'dots'}`;
   }
 

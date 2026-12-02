@@ -13,7 +13,7 @@ import styles from './Ascii.module.scss';
 import { charToCode, codeToChar, getPrintableAscii } from './logic';
 
 const ASCII_ANCHORS = [
-  { label: "' ' (Space)", code: 32 },
+  { label: 'Space', code: 32 },
   { label: "'0'", code: 48 },
   { label: "'A'", code: 65 },
   { label: "'a'", code: 97 },
@@ -49,43 +49,48 @@ export const AsciiTool: React.FC = () => {
       Math.abs(parsedCode - candidate.code) < Math.abs(parsedCode - best.code) ? candidate : best,
     );
     const offset = parsedCode - nearest.code;
-    const offsetSign = offset >= 0 ? '+' : '-';
-    const hex = `0x${parsedCode.toString(16).toUpperCase().padStart(2, '0')}`;
+    const absOffset = Math.abs(offset);
+    const hexCode = parsedCode.toString(16).toUpperCase().padStart(2, '0');
     const bin = parsedCode.toString(2).padStart(8, '0');
-    const displayChar = char === ' ' ? 'SPACE' : char || '?';
+    const displayChar = char === ' ' ? 'Space' : char || '?';
+    const quotedChar = char === ' ' ? 'Space' : `'${displayChar}'`;
 
     const isUpper = parsedCode >= 65 && parsedCode <= 90;
     const isLower = parsedCode >= 97 && parsedCode <= 122;
     const toggledCode = isUpper ? parsedCode + 32 : isLower ? parsedCode - 32 : null;
     const toggledChar = toggledCode !== null ? String.fromCharCode(toggledCode) : null;
 
+    const landmarkNote =
+      offset === 0
+        ? `${nearest.label} is one of those landmarks, sitting right at ${parsedCode}.`
+        : offset > 0
+          ? `Starting from ${nearest.label} (${nearest.code}), count ${absOffset} ${absOffset === 1 ? 'step' : 'steps'} forward to reach ${quotedChar} at ${parsedCode}.`
+          : `Starting from ${nearest.label} (${nearest.code}), count ${absOffset} ${absOffset === 1 ? 'step' : 'steps'} backward to reach ${quotedChar} at ${parsedCode}.`;
+
     breakdownSteps.push(
       {
-        label: 'Nearest anchor landmark',
-        input: `'${displayChar}'`,
-        result: `${nearest.code} ${offsetSign} ${Math.abs(offset)}`,
-        detail: `Nearest landmark ${nearest.label} = ${nearest.code}; apply offset ${offset >= 0 ? `+${offset}` : offset} to reach ${parsedCode}`,
+        label: 'Count from a landmark number',
+        result: `Code ${parsedCode}`,
+        detail: `Memorize four landmark numbers: Space is 32, digit '0' is 48, uppercase 'A' is 65, and lowercase 'a' is 97. ${landmarkNote}`,
       },
       {
-        label: 'Multi-base encoding',
-        input: `Dec ${parsedCode}`,
-        result: hex,
-        detail: `Dec: ${parsedCode} | Hex: ${hex} | 8-bit Binary: ${bin}`,
+        label: 'How computers store it',
+        result: `Hex ${hexCode}`,
+        detail: `Computers save ${quotedChar} as the number ${parsedCode}. Written in base-16 (hex) that is ${hexCode}, and as an 8-digit binary byte it is ${bin}.`,
       },
       {
-        label: 'Bit-5 (+/-32) case toggle',
-        input: isUpper ? `${parsedCode} + 32` : isLower ? `${parsedCode} - 32` : 'Non-letter',
-        result: toggledChar ? `'${toggledChar}' (${toggledCode})` : 'N/A',
+        label: 'Switch letter case by 32',
+        result: toggledChar ? `'${toggledChar}' (${toggledCode})` : 'Not a letter',
         detail: isUpper
-          ? `Set bit 5 (+32) to switch uppercase '${char}' to lowercase '${toggledChar}' (${toggledCode})`
+          ? `Adding 32 switches an uppercase letter to lowercase. Here, '${char}' at ${parsedCode} plus 32 becomes '${toggledChar}' at ${toggledCode}.`
           : isLower
-            ? `Clear bit 5 (-32) to switch lowercase '${char}' to uppercase '${toggledChar}' (${toggledCode})`
-            : 'Bit-5 (+/-32) case flipping applies only to A-Z (65-90) and a-z (97-122)',
+            ? `Subtracting 32 switches a lowercase letter to uppercase. Here, '${char}' at ${parsedCode} minus 32 becomes '${toggledChar}' at ${toggledCode}.`
+            : "Adding 32 switches an uppercase letter to lowercase (for example, 'A' at 65 becomes 'a' at 97). This trick applies only to letters A through Z.",
       },
     );
 
-    summaryFormula = `'${displayChar}' = ${hex} / ${bin}`;
-    summaryValue = `Dec ${parsedCode}`;
+    summaryFormula = `${quotedChar} is number ${parsedCode} (hex ${hexCode})`;
+    summaryValue = String(parsedCode);
   }
 
   return (

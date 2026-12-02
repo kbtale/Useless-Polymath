@@ -44,28 +44,28 @@ export const ThermodynamicsTool: React.FC = () => {
   const maxF = 248;
   const percentF = Math.min(100, Math.max(0, ((fExact - minF) / (maxF - minF)) * 100));
 
+  const formatTemp = (val: number): string =>
+    Number.isInteger(val) ? String(val) : val.toFixed(1).replace(/\.0$/, '');
+
   const scaledC = (celsius * 9) / 5;
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: 'Mental shortcut (C * 2 + 30)',
-      input: `${celsius}°C`,
+      label: 'Quick head trick',
       result: `${Math.round(fMental)}°F`,
-      detail: `Double Celsius and add 30: (${celsius} * 2) + 30 = ${celsius * 2} + 30 = ${fMental}°F`,
+      detail: `Double ${celsius}°C to get ${celsius * 2}, then add 30 for a fast estimate of ${Math.round(fMental)}°F.`,
     },
     {
-      label: 'Exact conversion (C * 9 / 5 + 32)',
-      input: `(${celsius} * 9 / 5) + 32`,
-      result: `${fExact.toFixed(1)}°F`,
-      detail: `${celsius} * 1.8 = ${scaledC.toFixed(1)}, then + 32 = ${fExact.toFixed(1)}°F`,
+      label: 'Exact conversion',
+      result: `${formatTemp(fExact)}°F`,
+      detail: `For the exact value, multiply ${celsius}°C by 1.8 (${formatTemp(scaledC)}) and add 32 to get ${formatTemp(fExact)}°F.`,
     },
     {
-      label: 'Deviation check',
-      input: `|${fExact.toFixed(1)} - ${fMental.toFixed(1)}|`,
-      result: diff === 0 ? '0.0°F (Exact)' : `±${deviation}°F`,
+      label: 'How close the shortcut is',
+      result: diff === 0 ? 'Spot-on' : `Off by ${formatTemp(diff)}°F`,
       detail:
         diff === 0
-          ? 'Mental shortcut matches exact Fahrenheit at 10°C = 50°F'
-          : 'Error grows by 0.2°F per °C away from 10°C (where 10°C = 50°F is exact)',
+          ? 'The quick head trick matches the exact temperature here. It is always spot-on at 10°C (50°F).'
+          : `The shortcut is ${diff <= 4 ? 'just ' : ''}${formatTemp(diff)}°F off here. It is spot-on at 10°C (50°F) and drifts slightly farther away from there.`,
     },
   ];
 
@@ -74,8 +74,8 @@ export const ThermodynamicsTool: React.FC = () => {
       breakdown={
         <CalculationBreakdown
           steps={breakdownSteps}
-          summaryFormula={`${celsius}°C = ${fExact.toFixed(1)}°F (mental ~${Math.round(fMental)}°F)`}
-          summaryValue={`${fExact.toFixed(1)}°F`}
+          summaryFormula={`${celsius}°C equals ${formatTemp(fExact)}°F (quick estimate: ${Math.round(fMental)}°F)`}
+          summaryValue={`${formatTemp(fExact)}°F`}
         />
       }
     >

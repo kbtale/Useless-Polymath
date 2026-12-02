@@ -56,11 +56,11 @@
 }
 
 .stepCountBadge {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-primary);
+  font-size: 0.76rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 0.16rem 0.55rem;
+  padding: 0.16rem 0.6rem;
   border-radius: 999px;
   background: var(--surface-subtle);
   border: 1px solid var(--border-subtle);
@@ -70,14 +70,14 @@
 .stepList {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.75rem;
 }
 
 .stepCard {
   display: flex;
   gap: 0.85rem;
   align-items: flex-start;
-  padding: 0.9rem 1rem;
+  padding: 0.95rem 1.05rem;
   background: var(--surface-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-inner-card);
@@ -90,16 +90,16 @@
 
 .stepIndex {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
   background: var(--surface-elevated);
   border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-primary);
+  font-size: 0.76rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-highlight);
@@ -123,18 +123,18 @@
 
 .stepTitle {
   font-family: var(--font-primary);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-main);
 }
 
 .stepResultPill {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  padding: 0.18rem 0.55rem;
-  border-radius: 6px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
   background: var(--accent-soft);
   color: var(--text-highlight);
   max-width: 100%;
@@ -147,39 +147,26 @@
   gap: 0.25rem;
 }
 
-.stepInputRow {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.79rem;
-}
-
-.stepMetaKey {
-  color: var(--text-dim);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.stepMetaVal {
-  color: var(--text-main);
+.stepContext {
+  font-family: var(--font-primary);
+  font-size: 0.82rem;
   font-weight: 500;
+  color: var(--text-main);
   overflow-wrap: anywhere;
 }
 
 .stepDetails {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 0.86rem;
   color: var(--text-dim);
-  line-height: 1.48;
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 
 .finalResult {
   margin-top: 0.3rem;
-  padding: 0.95rem 1.15rem;
+  padding: 1rem 1.15rem;
   background: var(--btn-solid-bg);
   color: var(--btn-solid-text);
   border-radius: var(--radius-inner-card);
@@ -193,33 +180,31 @@
 .finalResultMeta {
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: 0.2rem;
   min-width: 0;
 }
 
 .finalResultLabel {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-primary);
+  font-size: 0.74rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.78;
+  opacity: 0.8;
 }
 
 .finalResultFormula {
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-family: var(--font-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .finalResultValue {
   font-family: var(--font-primary);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  padding: 0.3rem 0.8rem;
+  padding: 0.32rem 0.85rem;
   border-radius: var(--radius-button);
   background: rgba(255, 255, 255, 0.14);
   font-variant-numeric: tabular-nums;

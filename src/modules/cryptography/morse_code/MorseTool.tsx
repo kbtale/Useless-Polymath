@@ -13,6 +13,28 @@ import { audioService } from '@/services/audio';
 import { decodeMorse, encodeMode, REVERSE_MORSE } from './logic';
 import styles from './Morse.module.scss';
 
+const COUNT_WORDS: Record<number, string> = {
+  1: 'one',
+  2: 'two',
+  3: 'three',
+  4: 'four',
+  5: 'five',
+  6: 'six',
+};
+
+const describeMorsePattern = (code: string): string => {
+  const signals = code.split('').filter((c) => c === '.' || c === '-');
+  if (signals.length === 0) return 'no signals';
+  const countWord = COUNT_WORDS[signals.length] || String(signals.length);
+  if (signals.every((c) => c === '.')) {
+    return `${countWord} ${signals.length === 1 ? 'dot' : 'dots'}`;
+  }
+  if (signals.every((c) => c === '-')) {
+    return `${countWord} ${signals.length === 1 ? 'dash' : 'dashes'}`;
+  }
+  return signals.map((c) => (c === '.' ? 'dot' : 'dash')).join('-');
+};
+
 const calculateMorseTiming = (tokens: string[]) => {
   let totalUnits = 0;
   let ditCount = 0;
@@ -121,41 +143,38 @@ export const MorseTool: React.FC = () => {
     const timing = calculateMorseTiming(tokens);
     const totalSignals = timing.ditCount + timing.dahCount;
     const wordCount = Math.max(1, timing.wordGaps + 1);
-    const mappingPreview = tokens
-      .slice(0, 7)
-      .map((tok) => {
-        if (tok === '/') return 'SPACE -> /';
-        const decoded = REVERSE_MORSE[tok] || '?';
-        return `${decoded} -> ${tok}`;
-      })
-      .join(', ');
+    const uniqueValidTokens: string[] = [];
+    for (const tok of letterTokens) {
+      if (REVERSE_MORSE[tok] && !uniqueValidTokens.includes(tok)) {
+        uniqueValidTokens.push(tok);
+      }
+    }
+    const exampleDescriptions = uniqueValidTokens
+      .slice(0, 4)
+      .map((tok) => `${REVERSE_MORSE[tok]} is ${describeMorsePattern(tok)}`);
 
     breakdownSteps.push(
       {
-        label: 'Character-to-code mapping',
-        input: textInput.trim() ? textInput.trim().toUpperCase() : trimmedMorse,
+        label: 'Match each character to its pattern',
         result: `${letterTokens.length} ${letterTokens.length === 1 ? 'character' : 'characters'}`,
-        detail: `${mappingPreview}${tokens.length > 7 ? ', ...' : ''}`,
+        detail:
+          exampleDescriptions.length > 0
+            ? `Each letter becomes a unique pattern of short dots and long dashes: ${exampleDescriptions.join(', ')}${uniqueValidTokens.length > 4 ? ', and so on' : ''}.${timing.wordGaps > 0 ? ' A slash marks the pause between words.' : ''}`
+            : 'Each letter or number becomes its own pattern of short dots and long dashes, separated by spaces.',
       },
       {
-        label: 'Timing units',
-        input: 'dit=1, dah=3, letter gap=3, word gap=7',
-        result: `${timing.totalUnits} units`,
-        detail: `${timing.ditCount} dits (${timing.ditCount}u) + ${timing.dahCount} dahs (${timing.dahCount * 3}u) + ${timing.intraGaps} intra-gaps (${timing.intraGaps}u) + ${timing.letterGaps} letter gaps (${timing.letterGaps * 3}u)${
-          timing.wordGaps > 0
-            ? ` + ${timing.wordGaps} word ${timing.wordGaps === 1 ? 'gap' : 'gaps'} (${timing.wordGaps * 7}u)`
-            : ''
-        } = ${timing.totalUnits} units`,
+        label: 'Keep the timing steady',
+        result: `${timing.totalUnits} timing ${timing.totalUnits === 1 ? 'beat' : 'beats'}`,
+        detail: `A dash lasts 3 times as long as a dot, with a 1-dot gap inside each letter, a 3-dot pause between letters, and a 7-dot pause between words (${timing.totalUnits} timing ${timing.totalUnits === 1 ? 'beat' : 'beats'} total).`,
       },
       {
-        label: 'Signal counts',
-        input: `${totalSignals} keyed ${totalSignals === 1 ? 'signal' : 'signals'}`,
-        result: `${timing.ditCount} dits, ${timing.dahCount} dahs`,
-        detail: `${letterTokens.length} ${letterTokens.length === 1 ? 'symbol group' : 'symbol groups'} across ${wordCount} ${wordCount === 1 ? 'word' : 'words'}. Standard dah duration equals 3 dits.`,
+        label: 'Total signals in your message',
+        result: `${timing.ditCount} ${timing.ditCount === 1 ? 'dot' : 'dots'}, ${timing.dahCount} ${timing.dahCount === 1 ? 'dash' : 'dashes'}`,
+        detail: `Sending this takes ${totalSignals} ${totalSignals === 1 ? 'signal' : 'signals'} in total (${timing.ditCount} short ${timing.ditCount === 1 ? 'dot' : 'dots'} and ${timing.dahCount} long ${timing.dahCount === 1 ? 'dash' : 'dashes'}) across ${wordCount} ${wordCount === 1 ? 'word' : 'words'}.`,
       },
     );
 
-    summaryFormula = `${timing.ditCount} dits, ${timing.dahCount} dahs (${timing.totalUnits} units)`;
+    summaryFormula = `${timing.ditCount} ${timing.ditCount === 1 ? 'dot' : 'dots'}, ${timing.dahCount} ${timing.dahCount === 1 ? 'dash' : 'dashes'} (${timing.totalUnits} ${timing.totalUnits === 1 ? 'beat' : 'beats'})`;
     summaryValue = trimmedMorse.length <= 24 ? trimmedMorse : `${trimmedMorse.slice(0, 24)}...`;
   }
 

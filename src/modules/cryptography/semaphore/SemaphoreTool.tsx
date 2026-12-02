@@ -13,21 +13,20 @@ import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import { getSemaphorePattern } from './logic';
 import styles from './SemaphoreTool.module.scss';
 
-interface CompassClockInfo {
+interface ClockPositionInfo {
   clock: string;
-  compass: string;
-  position: string;
+  phrase: string;
 }
 
-const ANGLE_MAP: Record<number, CompassClockInfo> = {
-  0: { clock: '12:00', compass: 'N', position: 'Straight Up' },
-  45: { clock: '1:30', compass: 'NE', position: 'High Right' },
-  90: { clock: '3:00', compass: 'E', position: 'Horizontal Right' },
-  135: { clock: '4:30', compass: 'SE', position: 'Low Right' },
-  180: { clock: '6:00', compass: 'S', position: 'Straight Down' },
-  225: { clock: '7:30', compass: 'SW', position: 'Low Left' },
-  270: { clock: '9:00', compass: 'W', position: 'Horizontal Left' },
-  315: { clock: '10:30', compass: 'NW', position: 'High Left' },
+const ANGLE_MAP: Record<number, ClockPositionInfo> = {
+  0: { clock: "12 o'clock", phrase: 'straight up' },
+  45: { clock: '1:30', phrase: 'diagonally up-right' },
+  90: { clock: "3 o'clock", phrase: 'straight out to the right' },
+  135: { clock: '4:30', phrase: 'diagonally down-right' },
+  180: { clock: "6 o'clock", phrase: 'straight down' },
+  225: { clock: '7:30', phrase: 'diagonally down-left' },
+  270: { clock: "9 o'clock", phrase: 'straight out to the left' },
+  315: { clock: '10:30', phrase: 'diagonally up-left' },
 };
 
 const getSemaphoreCircleInfo = (char: string) => {
@@ -35,56 +34,63 @@ const getSemaphoreCircleInfo = (char: string) => {
   if (lower === 'rest') {
     return {
       group: 'Rest position',
-      detail: 'Both flags held straight down at 6:00 (S, 180 deg) between words.',
+      detail:
+        "Imagine standing at the center of a clock face. Between words, both flags hang straight down at 6 o'clock.",
     };
   }
   if ('abcdefg'.includes(lower)) {
     return {
-      group: 'Circle 1 (A-G)',
-      detail: 'One flag anchors at 6:00 (S, 180 deg) while the other sweeps clockwise.',
+      group: 'First group (A to G)',
+      detail:
+        "Imagine standing at the center of a clock face. Letters A through G keep one flag pointing straight down at 6 o'clock while the other sweeps around.",
     };
   }
   if ('hiklmn'.includes(lower)) {
     return {
-      group: 'Circle 2 (H-N, skip J)',
-      detail: 'One flag anchors at 7:30 (SW, 225 deg) while the other sweeps clockwise.',
+      group: 'Second group (H to N, skipping J)',
+      detail:
+        'Imagine standing at the center of a clock face. Letters H through N (skipping J) hold one flag diagonally down-left at 7:30 while the other sweeps around.',
     };
   }
   if ('opqrs'.includes(lower)) {
     return {
-      group: 'Circle 3 (O-S)',
-      detail: 'One flag anchors at 9:00 (W, 270 deg) while the other sweeps clockwise.',
+      group: 'Third group (O to S)',
+      detail:
+        "Imagine standing at the center of a clock face. Letters O through S hold one flag straight out to the left at 9 o'clock while the other sweeps around.",
     };
   }
   if ('tuy'.includes(lower)) {
     return {
-      group: 'Circle 4 (T, U, Y)',
+      group: 'Fourth group (T, U, and Y)',
       detail:
-        'One flag anchors at 10:30 (NW, 315 deg) while the other points to 12:00, 1:30, or 3:00.',
+        "Imagine standing at the center of a clock face. Letters T, U, and Y hold one flag diagonally up-left at 10:30 while the other points to 12 o'clock, 1:30, or 3 o'clock.",
     };
   }
   if ('jv'.includes(lower)) {
     return {
-      group: 'Circle 5 (J, V)',
+      group: 'Fifth group (J and V)',
       detail:
-        'One flag anchors straight up at 12:00 (N, 0 deg) with the other at 3:00 (J) or 4:30 (V).',
+        "Imagine standing at the center of a clock face. Letters J and V hold one flag straight up at 12 o'clock while the other points to 3 o'clock for J or 4:30 for V.",
     };
   }
   if ('wx'.includes(lower)) {
     return {
-      group: 'Circle 6 (W, X)',
-      detail: 'One flag anchors at 1:30 (NE, 45 deg) with the other at 3:00 (W) or 4:30 (X).',
+      group: 'Sixth group (W and X)',
+      detail:
+        "Imagine standing at the center of a clock face. Letters W and X hold one flag diagonally up-right at 1:30 while the other points to 3 o'clock for W or 4:30 for X.",
     };
   }
   if (lower === 'z') {
     return {
-      group: 'Circle 7 (Z)',
-      detail: 'Final circle combining 3:00 (E, 90 deg) and 4:30 (SE, 135 deg).',
+      group: 'Final letter (Z)',
+      detail:
+        "Imagine standing at the center of a clock face. Letter Z is the last pair on the dial, combining 3 o'clock and 4:30.",
     };
   }
   return {
     group: 'Rest position',
-    detail: 'Both flags held straight down at 6:00 (S, 180 deg).',
+    detail:
+      "Imagine standing at the center of a clock face. Between words, both flags hang straight down at 6 o'clock.",
   };
 };
 
@@ -101,22 +107,17 @@ export const SemaphoreTool: React.FC = () => {
 
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: 'Semaphore circle mnemonic',
-      input: currentChar === 'rest' ? 'Rest' : `Letter ${displayChar}`,
+      label: 'Picture a clock face',
       result: circleInfo.group,
       detail: circleInfo.detail,
     },
     {
-      label: 'Left flag position',
-      input: `${pattern.left} deg`,
-      result: `${leftInfo.clock} (${leftInfo.compass})`,
-      detail: `${leftInfo.position} on the 8-point semaphore clock.`,
-    },
-    {
-      label: 'Right flag position',
-      input: `${pattern.right} deg`,
-      result: `${rightInfo.clock} (${rightInfo.compass})`,
-      detail: `${rightInfo.position} on the 8-point semaphore clock.`,
+      label: 'Position both flags',
+      result: `${leftInfo.clock} and ${rightInfo.clock}`,
+      detail:
+        currentChar === 'rest'
+          ? "For the rest signal, let both flags hang straight down at 6 o'clock."
+          : `For letter ${displayChar}, hold your left flag ${leftInfo.phrase} at ${leftInfo.clock} and your right flag ${rightInfo.phrase} at ${rightInfo.clock}.`,
     },
   ];
 
@@ -139,8 +140,8 @@ export const SemaphoreTool: React.FC = () => {
       breakdown={
         <CalculationBreakdown
           steps={breakdownSteps}
-          summaryFormula={`L ${leftInfo.clock} (${leftInfo.compass}) + R ${rightInfo.clock} (${rightInfo.compass})`}
-          summaryValue={displayChar}
+          summaryFormula={`Left at ${leftInfo.clock}, right at ${rightInfo.clock}`}
+          summaryValue={currentChar === 'rest' ? 'Rest' : `Letter ${displayChar}`}
         />
       }
     >

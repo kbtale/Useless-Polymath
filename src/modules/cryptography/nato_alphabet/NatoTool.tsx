@@ -23,7 +23,6 @@ export const NatoTool: React.FC = () => {
   const trimmed = input.trim();
   const words = trimmed ? trimmed.split(/\s+/).filter(Boolean) : [];
   const mappedItems = result.filter((item) => item.word !== null);
-  const spaceCount = result.filter((item) => item.char === ' ').length;
   const skippedCount = result.filter((item) => item.word === null && item.char !== ' ').length;
 
   const breakdownSteps: BreakdownStep[] = [];
@@ -31,49 +30,49 @@ export const NatoTool: React.FC = () => {
   let summaryValue = '';
 
   if (mappedItems.length > 0) {
-    const previewMappings = mappedItems
-      .slice(0, 6)
-      .map((item) => `${item.char} -> ${item.word}`)
+    const examplePairs = mappedItems
+      .slice(0, 4)
+      .map((item) => `${item.char} becomes ${item.word}`)
       .join(', ');
     const spokenByWord = words
       .map((word) =>
         toNato(word)
           .map((item) => item.word)
           .filter((w): w is string => Boolean(w))
-          .join(' - '),
+          .join(' '),
       )
       .filter(Boolean)
-      .join(' / ');
+      .join(' (pause) ');
+    const skippedNote =
+      skippedCount > 0
+        ? ` ${skippedCount} unsupported ${skippedCount === 1 ? 'symbol is' : 'symbols are'} skipped.`
+        : '';
 
     breakdownSteps.push(
       {
-        label: 'Character tokenization',
-        input: `"${trimmed.toUpperCase()}"`,
-        result: `${words.length} ${words.length === 1 ? 'word' : 'words'}, ${mappedItems.length} ${mappedItems.length === 1 ? 'char' : 'chars'}`,
-        detail: `Tokens: ${words.map((w) => w.toUpperCase()).join(' | ')}${
-          spaceCount > 0
-            ? ` (${spaceCount} word ${spaceCount === 1 ? 'boundary' : 'boundaries'})`
-            : ''
-        }${skippedCount > 0 ? `, ${skippedCount} unmapped skipped` : ''}`,
+        label: 'Split into individual characters',
+        result: `${mappedItems.length} ${mappedItems.length === 1 ? 'character' : 'characters'}`,
+        detail:
+          words.length === 1
+            ? `Break "${words[0].toUpperCase()}" into ${mappedItems.length} individual ${mappedItems.length === 1 ? 'character' : 'characters'} and replace each one with its standard radio word so it stays clear over noisy lines.${skippedNote}`
+            : `Break your text into ${words.length} words (${mappedItems.length} characters total), leaving a brief pause at each space between words.${skippedNote}`,
       },
       {
-        label: 'Phonetic mapping rules',
-        input: mappedItems
-          .slice(0, 6)
-          .map((item) => item.char)
-          .join(', '),
-        result: `${mappedItems.length} ICAO codewords`,
-        detail: `${previewMappings}${mappedItems.length > 6 ? ', ...' : ''}. Letters A-Z and digits 0-9 map to distinct radio callouts.`,
+        label: 'Swap each for its radio word',
+        result: `${spokenWords.length} radio ${spokenWords.length === 1 ? 'word' : 'words'}`,
+        detail: `Every letter and number has a distinct spoken name that is hard to mishear. Here, ${examplePairs}${mappedItems.length > 4 ? ', and so on' : ''}.`,
       },
       {
-        label: 'Full spoken sequence',
-        input: `${spokenWords.length} callouts`,
-        result: `${spokenWords.length} spoken ${spokenWords.length === 1 ? 'word' : 'words'}`,
-        detail: spokenByWord,
+        label: 'Read the full sequence aloud',
+        result: `${words.length} ${words.length === 1 ? 'word' : 'words'}`,
+        detail:
+          words.length === 1
+            ? `Say the codewords clearly in order: ${spokenByWord}.`
+            : `Say each group in order with a short pause between words: ${spokenByWord}.`,
       },
     );
 
-    summaryFormula = `${words.length} ${words.length === 1 ? 'word' : 'words'}, ${spokenWords.length} callouts`;
+    summaryFormula = `${mappedItems.length} ${mappedItems.length === 1 ? 'character' : 'characters'} spelled out`;
     summaryValue =
       spokenWords.length <= 5 ? spokenWords.join(' ') : `${spokenWords.slice(0, 5).join(' ')} ...`;
   }

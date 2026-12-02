@@ -21,30 +21,36 @@ const formatNibbles = (n: number): string => {
 const formatHex = (n: number): string =>
   `0x${(n & 0xff).toString(16).toUpperCase().padStart(2, '0')}`;
 
-const RULE_DETAILS: Record<BitwiseOperation, { symbol: string; rule: string }> = {
+const RULE_DETAILS: Record<BitwiseOperation, { name: string; stepLabel: string; rule: string }> = {
   AND: {
-    symbol: '&',
-    rule: 'Output bit is 1 only when both A and B bits are 1',
+    name: 'AND',
+    stepLabel: 'Apply the AND rule to each column',
+    rule: 'Compare the two rows column by column: the result is 1 only when both top and bottom switches are 1.',
   },
   OR: {
-    symbol: '|',
-    rule: 'Output bit is 1 when either A or B bit (or both) is 1',
+    name: 'OR',
+    stepLabel: 'Apply the OR rule to each column',
+    rule: 'Compare the two rows column by column: the result is 1 whenever at least one of the two switches is 1.',
   },
   XOR: {
-    symbol: '^',
-    rule: 'Output bit is 1 only when A and B bits differ',
+    name: 'XOR',
+    stepLabel: 'Apply the XOR rule to each column',
+    rule: 'Compare the two rows column by column: the result is 1 only when the two switches are different (one is 1 and the other is 0).',
   },
   NOT: {
-    symbol: '~',
-    rule: 'Flips every bit (0 -> 1, 1 -> 0) and masks to 8 bits (& 0xFF)',
+    name: 'NOT',
+    stepLabel: 'Flip every switch',
+    rule: 'Turn every 0 into a 1 and every 1 into a 0 across all 8 columns.',
   },
   LSHIFT: {
-    symbol: '<<',
-    rule: 'Shifts bits left, fills right with 0, drops overflow past bit 7 (& 0xFF)',
+    name: 'left shift',
+    stepLabel: 'Slide every bit to the left',
+    rule: 'Move each bit to the left, fill the empty spots on the right with 0, and drop any bits that slide past the 8th column.',
   },
   RSHIFT: {
-    symbol: '>>',
-    rule: 'Logical right shift fills vacated left bits with 0',
+    name: 'right shift',
+    stepLabel: 'Slide every bit to the right',
+    rule: 'Move each bit to the right, fill the empty spots on the left with 0, and drop any bits that slide off the right end.',
   },
 };
 
@@ -73,49 +79,46 @@ export const BitwiseTool: React.FC = () => {
   const nibRes = formatNibbles(result);
   const hexRes = formatHex(result);
   const meta = RULE_DETAILS[op];
+  const shiftDirection = op === 'LSHIFT' ? 'left' : 'right';
+  const shiftUnit = effectiveB === 1 ? 'place' : 'places';
 
   const inputStep: BreakdownStep = isUnary
     ? {
-        label: 'Aligned 8-bit input',
-        input: `A = ${valA} (${formatHex(valA)})`,
+        label: 'Line up the 8 switches',
         result: nibA,
-        detail: 'Unary operator ~ acts on all 8 bits of A from MSB (128) to LSB (1)',
+        detail: `Write Input A (${valA}) as 8 switches from 128 on the left down to 1 on the right: ${nibA}.`,
       }
     : isShift
       ? {
-          label: 'Aligned 8-bit input & shift',
-          input: `A = ${valA} (${formatHex(valA)}), shift = ${effectiveB}`,
-          result: `${nibA} ${meta.symbol} ${effectiveB}`,
-          detail: `Shift count is constrained to 4 bits (0..15); shifting ${effectiveB} bit(s)`,
+          label: 'Set the starting bits and shift count',
+          result: `${effectiveB} ${shiftUnit}`,
+          detail: `Start with Input A (${valA}), written in binary as ${nibA}, and slide all bits ${shiftDirection} by ${effectiveB} ${shiftUnit}.`,
         }
       : {
-          label: 'Aligned 8-bit inputs',
-          input: `A = ${valA} (${formatHex(valA)}), B = ${effectiveB} (${formatHex(effectiveB)})`,
-          result: `${nibA} ${meta.symbol} ${nibB}`,
-          detail: `A: ${nibA} | B: ${nibB} (bit 7 = 128 down to bit 0 = 1)`,
+          label: 'Line up both numbers in binary',
+          result: `${valA} and ${effectiveB}`,
+          detail: `Write both numbers as 8 switches from 128 down to 1 so each column lines up: A is ${nibA} (${valA}) and B is ${nibB} (${effectiveB}).`,
         };
 
   const breakdownSteps: BreakdownStep[] = [
     inputStep,
     {
-      label: 'Per-bit operation rule',
-      input: `${op} (${meta.symbol})`,
+      label: meta.stepLabel,
       result: nibRes,
       detail: meta.rule,
     },
     {
-      label: '8-bit masked result',
-      input: 'Mask & 0xFF',
-      result: `${result} (${hexRes})`,
-      detail: `Binary: ${nibRes} | Hex: ${hexRes} | Decimal: ${result}`,
+      label: 'Read the resulting number',
+      result: String(result),
+      detail: `Add up the column values where the final pattern (${nibRes}) has a 1 to get ${result} in everyday decimal.`,
     },
   ];
 
   const summaryFormula = isUnary
-    ? `~${nibA} = ${nibRes} (${hexRes})`
+    ? `Flipping all 8 switches of ${valA} gives ${result}`
     : isShift
-      ? `${nibA} ${meta.symbol} ${effectiveB} = ${nibRes} (${hexRes})`
-      : `${nibA} ${meta.symbol} ${nibB} = ${nibRes} (${hexRes})`;
+      ? `Shifting ${valA} ${shiftDirection} by ${effectiveB} ${shiftUnit} gives ${result}`
+      : `Combining ${valA} and ${effectiveB} with ${meta.name} gives ${result}`;
 
   return (
     <ModuleWorkbench
@@ -123,7 +126,7 @@ export const BitwiseTool: React.FC = () => {
         <CalculationBreakdown
           steps={breakdownSteps}
           summaryFormula={summaryFormula}
-          summaryValue={`${result} (${hexRes})`}
+          summaryValue={String(result)}
         />
       }
     >

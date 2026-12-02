@@ -45,7 +45,7 @@ export const CalculationBreakdown: React.FC<CalculationBreakdownProps> = ({
         {steps.map((step, idx) => (
           <div key={`${step.label}-${step.result}`} className={styles.stepCard}>
             <div className={styles.stepIndex} aria-hidden="true">
-              {String(idx + 1).padStart(2, '0')}
+              {idx + 1}
             </div>
             <div className={styles.stepBody}>
               <div className={styles.stepHeader}>
@@ -54,15 +54,8 @@ export const CalculationBreakdown: React.FC<CalculationBreakdownProps> = ({
               </div>
               {(step.input || step.detail) && (
                 <div className={styles.stepContent}>
-                  {step.input && (
-                    <div className={styles.stepInputRow}>
-                      <span className={styles.stepMetaKey}>
-                        {t('input_label', { defaultValue: 'Input' })}
-                      </span>
-                      <span className={styles.stepMetaVal}>{step.input}</span>
-                    </div>
-                  )}
-                  {step.detail && <div className={styles.stepDetails}>{step.detail}</div>}
+                  {step.input && <div className={styles.stepContext}>{step.input}</div>}
+                  {step.detail && <p className={styles.stepDetails}>{step.detail}</p>}
                 </div>
               )}
             </div>
@@ -73,7 +66,7 @@ export const CalculationBreakdown: React.FC<CalculationBreakdownProps> = ({
           <div className={styles.finalResult}>
             <div className={styles.finalResultMeta}>
               <span className={styles.finalResultLabel}>
-                {summaryLabel || t('result_label', { defaultValue: 'Result' })}
+                {summaryLabel || t('result_label', { defaultValue: 'Final answer' })}
               </span>
               {summaryFormula && (
                 <span className={styles.finalResultFormula}>{summaryFormula}</span>

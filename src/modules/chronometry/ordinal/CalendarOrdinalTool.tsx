@@ -12,6 +12,21 @@ import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import { getDaysInMonth, getOrdinalDate, isLeapYear } from './logic';
 import styles from './Ordinal.module.scss';
 
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
 export const CalendarOrdinalTool: React.FC = () => {
   const { t } = useTranslation(['ordinal', 'common']);
   const [day, setDay] = useState('15');
@@ -46,28 +61,28 @@ export const CalendarOrdinalTool: React.FC = () => {
     }
     const priorSum = priorMonths.reduce((acc, v) => acc + v, 0);
     const safeDay = Math.min(Math.max(1, d), getDaysInMonth(safeMonth, y));
+    const monthName = MONTH_NAMES[safeMonth - 1] ?? `Month ${safeMonth}`;
 
     breakdownSteps.push(
       {
-        label: 'Check leap year',
-        input: `Year ${y}`,
+        label: 'Check if it is a leap year',
         result: leap ? '366 days' : '365 days',
         detail: leap
-          ? 'Divisible by 4 (and leap rules met), so February has 29 days'
-          : 'Common year, so February has 28 days',
+          ? `${y} is a leap year, so February has 29 days and the full year has 366 days.`
+          : `${y} is a regular year, so February has 28 days and the full year has 365 days.`,
       },
       {
-        label: 'Sum completed months',
-        input: safeMonth === 1 ? 'Month 1 (no prior months)' : `Months 1..${safeMonth - 1}`,
+        label: 'Count all finished months before this one',
         result: `${priorSum} days`,
         detail:
-          priorMonths.length > 0 ? `${priorMonths.join(' + ')} = ${priorSum}` : '0 prior days',
+          priorMonths.length > 0
+            ? `Add the days in every full month before ${monthName}: ${priorMonths.join(' + ')} = ${priorSum} days.`
+            : `${monthName} is the first month of the year, so there are 0 earlier days to add.`,
       },
       {
-        label: 'Add day of month',
-        input: `Day ${safeDay}`,
+        label: 'Add the day of the month',
         result: `Day ${result.ordinal}`,
-        detail: `${priorSum} + ${safeDay} = ${result.ordinal} (${result.remaining} remaining, ${result.percentage}%)`,
+        detail: `Add ${safeDay} to ${priorSum} to get day ${result.ordinal} of the year. That leaves ${result.remaining} days remaining (${result.percentage}% through the year).`,
       },
     );
   }
@@ -78,7 +93,7 @@ export const CalendarOrdinalTool: React.FC = () => {
         hasValidNumbers ? (
           <CalculationBreakdown
             steps={breakdownSteps}
-            summaryFormula={`${result.ordinal} / ${result.totalDays} (${result.percentage}%)`}
+            summaryFormula={`${result.percentage}% of ${y} complete (${result.remaining} days left)`}
             summaryValue={`Day ${result.ordinal}`}
           />
         ) : undefined

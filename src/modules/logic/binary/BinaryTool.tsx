@@ -22,8 +22,6 @@ export const BinaryTool: React.FC = () => {
   const highNibble = binaryStr.slice(0, 4);
   const lowNibble = binaryStr.slice(4);
   const nibbleDisplay = `${highNibble} ${lowNibble}`;
-  const highNibbleDec = parseInt(highNibble, 2);
-  const lowNibbleDec = parseInt(lowNibble, 2);
   const hexDisplay = value.toString(16).toUpperCase().padStart(2, '0');
 
   const toggleBit = (bitValue: number) => {
@@ -34,41 +32,52 @@ export const BinaryTool: React.FC = () => {
     }
   };
 
-  const activeWeightTerms = BIT_POWERS.map((power, index) => {
-    const exp = 7 - index;
-    return activePowers.includes(power) ? `1*2^${exp} (${power})` : null;
-  }).filter((term): term is string => term !== null);
+  const activeCountLabel =
+    activePowers.length === 1 ? '1 switch on' : `${activePowers.length} switches on`;
+
+  const switchDetail =
+    activePowers.length === 0
+      ? 'Each switch represents a power of 2 (128, 64, 32, 16, 8, 4, 2, 1). None of the 8 switches are turned on right now.'
+      : activePowers.length === 1
+        ? `Each switch represents a power of 2 (128, 64, 32, 16, 8, 4, 2, 1). Only the ${activePowers[0]} switch is turned on.`
+        : `Each switch represents a power of 2 (128, 64, 32, 16, 8, 4, 2, 1). You have ${activePowers.length} switches turned on: ${activePowers.join(', ')}.`;
+
+  const sumDetail =
+    activePowers.length === 0
+      ? `With all switches off, the total value is 0 (written as ${hexDisplay} in base 16).`
+      : activePowers.length === 1
+        ? `The single active switch gives a total of ${value} (written as ${hexDisplay} in base 16).`
+        : `Add the values of the active switches: ${activePowers.join(' + ')} = ${value} (written as ${hexDisplay} in base 16).`;
 
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: '8-bit binary (nibbles)',
-      input: `Decimal ${value}`,
+      label: 'Count the switched-on columns',
+      result: activeCountLabel,
+      detail: switchDetail,
+    },
+    {
+      label: 'Write the switches as 1s and 0s',
       result: nibbleDisplay,
-      detail: `High nibble ${highNibble} (${highNibbleDec} * 16 = ${highNibbleDec * 16}), low nibble ${lowNibble} (${lowNibbleDec})`,
+      detail: `Write 1 for each switch that is on and 0 for each switch that is off, reading left to right in two groups of 4: ${nibbleDisplay}.`,
     },
     {
-      label: 'Active positional weights',
-      input: 'b_i * 2^i',
-      result: `${activePowers.length} / 8 bits`,
-      detail:
-        activeWeightTerms.length > 0
-          ? activeWeightTerms.join(' + ')
-          : 'All 8 bits are 0 (no active weights)',
-    },
-    {
-      label: 'Sum of active powers',
-      input: activePowers.length > 0 ? activePowers.join(' + ') : '0',
+      label: 'Add the active values',
       result: String(value),
-      detail: `0b${binaryStr} = 0x${hexDisplay} = ${value}`,
+      detail: sumDetail,
     },
   ];
+
+  const summaryFormula =
+    activePowers.length === 0
+      ? 'With all switches off, the total is 0'
+      : `All switched-on column values add up to ${value}`;
 
   return (
     <ModuleWorkbench
       breakdown={
         <CalculationBreakdown
           steps={breakdownSteps}
-          summaryFormula={`0b${nibbleDisplay} = ${activePowers.length > 0 ? activePowers.join(' + ') : '0'}`}
+          summaryFormula={summaryFormula}
           summaryValue={String(value)}
         />
       }

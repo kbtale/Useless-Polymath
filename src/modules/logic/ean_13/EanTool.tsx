@@ -40,7 +40,17 @@ export const EanTool: React.FC = () => {
     const hasThirteenth = cleanInput.length === 13;
     const actualCheck = hasThirteenth ? Number(cleanInput[12]) : null;
 
-    summaryFormula = `${sumOdd} + (${sumEven} * 3) = ${weightedTotal} -> check ${expectedCheck}`;
+    const nextTen = weightedTotal + expectedCheck;
+    const checkPhrase =
+      expectedCheck === 0
+        ? `Add both totals (${sumOdd} + ${weightedEven} = ${weightedTotal}). Since ${weightedTotal} is already a multiple of 10, the check digit is 0`
+        : `Add both totals (${sumOdd} + ${weightedEven} = ${weightedTotal}), then find how much to add to reach the next multiple of 10 (${nextTen}). That gives check digit ${expectedCheck}`;
+
+    summaryFormula = hasThirteenth
+      ? isValid
+        ? `Weighted total ${weightedTotal} gives check digit ${expectedCheck}, matching the final digit`
+        : `Weighted total ${weightedTotal} expects check digit ${expectedCheck}, not ${actualCheck}`
+      : `Weighted total ${weightedTotal} gives check digit ${expectedCheck}`;
     summaryValue = hasThirteenth
       ? isValid
         ? t('label_valid')
@@ -49,24 +59,23 @@ export const EanTool: React.FC = () => {
 
     breakdownSteps.push(
       {
-        label: 'Odd positions (x1)',
-        input: oddDigits.join(' + '),
+        label: 'Add the odd-positioned digits',
         result: String(sumOdd),
-        detail: `Positions 1, 3, 5, 7, 9, 11: ${oddDigits.join(' + ')} = ${sumOdd} * 1 = ${sumOdd}`,
+        detail: `Add the 1st, 3rd, 5th, 7th, 9th, and 11th digits as they are: ${oddDigits.join(' + ')} = ${sumOdd}.`,
       },
       {
-        label: 'Even positions (x3)',
-        input: `(${evenDigits.join(' + ')}) * 3`,
+        label: 'Triple the even-positioned digits',
         result: String(weightedEven),
-        detail: `Positions 2, 4, 6, 8, 10, 12: ${sumEven} * 3 = ${weightedEven}`,
+        detail: `Add the 2nd, 4th, 6th, 8th, 10th, and 12th digits (${evenDigits.join(' + ')} = ${sumEven}), then multiply that sum by 3: ${sumEven} × 3 = ${weightedEven}.`,
       },
       {
-        label: 'Weighted total & check digit',
-        input: `${sumOdd} + ${weightedEven} = ${weightedTotal}`,
+        label: 'Find the final check digit',
         result: `Check digit ${expectedCheck}`,
         detail: hasThirteenth
-          ? `(10 - (${weightedTotal} % 10)) % 10 = ${expectedCheck}; 13th digit is ${actualCheck} (${isValid ? 'match' : 'mismatch'})`
-          : `(10 - (${weightedTotal} % 10)) % 10 = ${expectedCheck}`,
+          ? isValid
+            ? `${checkPhrase}, which matches the final digit (${actualCheck}).`
+            : `${checkPhrase}, which does not match the final digit (${actualCheck}).`
+          : `${checkPhrase}.`,
       },
     );
   }

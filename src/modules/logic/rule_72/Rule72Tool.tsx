@@ -12,6 +12,8 @@ import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import { calculateDoublingTime, preciseDoublingTime } from './logic';
 import styles from './Rule72.module.scss';
 
+const formatCleanNumber = (value: number): string => Number(value.toFixed(2)).toString();
+
 export const Rule72Tool: React.FC = () => {
   const { t } = useTranslation(['rule_72', 'common']);
   const [rate, setRate] = useState('8');
@@ -26,30 +28,36 @@ export const Rule72Tool: React.FC = () => {
   const diff = Math.abs(signedDiff);
   const percentError = preciseResult > 0 ? (diff / preciseResult) * 100 : 0;
 
+  const rule72Display = formatCleanNumber(rule72Result);
+  const preciseDisplay = formatCleanNumber(preciseResult);
+  const diffDisplay = formatCleanNumber(diff);
+  const percentErrorDisplay = formatCleanNumber(percentError);
+  const rule72Years = rule72Display === '1' ? 'year' : 'years';
+  const preciseYears = preciseDisplay === '1' ? 'year' : 'years';
+  const diffYears = diffDisplay === '1' ? 'year' : 'years';
+
   const breakdownSteps: BreakdownStep[] = [];
   if (isValid) {
-    const growthFactor = 1 + rateNum / 100;
-    const ln2 = Math.LN2;
-    const lnFactor = Math.log(growthFactor);
+    const growthFactorDisplay = Number((1 + rateNum / 100).toFixed(4)).toString();
 
     breakdownSteps.push(
       {
-        label: 'Mental shortcut (72 / r)',
-        input: `r = ${rateNum}%`,
-        result: `${rule72Result.toFixed(2)} yrs`,
-        detail: `72 / ${rateNum} = ${rule72Result.toFixed(2)} years to double`,
+        label: 'Divide 72 by the interest rate',
+        result: `${rule72Display} ${rule72Years}`,
+        detail: `Divide 72 by the interest rate (${rateNum}%) to estimate how many years it takes to double your money: 72 ÷ ${rateNum} = ${rule72Display} ${rule72Years}.`,
       },
       {
-        label: 'Exact compound formula',
-        input: `ln(2) / ln(1 + ${rateNum}/100)`,
-        result: `${preciseResult.toFixed(2)} yrs`,
-        detail: `${ln2.toFixed(4)} / ln(${growthFactor.toFixed(4)}) = ${ln2.toFixed(4)} / ${lnFactor.toFixed(4)} = ${preciseResult.toFixed(2)} years`,
+        label: 'Compare with exact compound growth',
+        result: `${preciseDisplay} ${preciseYears}`,
+        detail: `Growing by ${rateNum}% every year (multiplying your balance by ${growthFactorDisplay} each year) actually doubles your money in ${preciseDisplay} ${preciseYears}.`,
       },
       {
-        label: 'Absolute & % deviation',
-        input: `|${rule72Result.toFixed(2)} - ${preciseResult.toFixed(2)}|`,
-        result: `${diff.toFixed(2)} yrs (${percentError.toFixed(2)}%)`,
-        detail: `${signedDiff >= 0 ? 'Overestimates' : 'Underestimates'} exact doubling time by ${diff.toFixed(2)} years (${percentError.toFixed(2)}%)`,
+        label: 'See how close the shortcut is',
+        result: diff < 0.005 ? 'Spot on' : `${percentErrorDisplay}% off`,
+        detail:
+          diff < 0.005
+            ? `At ${rateNum}%, the Rule of 72 matches exact compounding almost to the day.`
+            : `The quick mental estimate is ${diffDisplay} ${diffYears} ${signedDiff >= 0 ? 'longer' : 'shorter'} than exact compounding, a difference of ${percentErrorDisplay}%.`,
       },
     );
   }
@@ -60,8 +68,8 @@ export const Rule72Tool: React.FC = () => {
         isValid ? (
           <CalculationBreakdown
             steps={breakdownSteps}
-            summaryFormula={`72 / ${rateNum} = ${rule72Result.toFixed(2)} vs exact ${preciseResult.toFixed(2)}`}
-            summaryValue={`${rule72Result.toFixed(2)} yrs`}
+            summaryFormula={`At ${rateNum}% interest, money doubles in roughly ${rule72Display} ${rule72Years}`}
+            summaryValue={`${rule72Display} ${rule72Years}`}
           />
         ) : undefined
       }

@@ -42,8 +42,8 @@ export const LuhnTool: React.FC = () => {
     const doubledDetails = doubledRightToLeft.map((item) => {
       const rawDouble = item.original * 2;
       return rawDouble > 9
-        ? `${item.original}*2=${rawDouble}->${item.processed}`
-        : `${item.original}*2=${item.processed}`;
+        ? `${item.original} × 2 = ${rawDouble} (minus 9 gives ${item.processed})`
+        : `${item.original} × 2 = ${item.processed}`;
     });
     const doubledSum = doubledRightToLeft.reduce((acc, item) => acc + item.processed, 0);
     const keptSum = totalSum - doubledSum;
@@ -53,27 +53,28 @@ export const LuhnTool: React.FC = () => {
 
     breakdownSteps.push(
       {
-        label: 'Double every 2nd digit (R to L)',
-        input: `${doubledRightToLeft.length} digit(s) doubled`,
-        result: `Sum ${doubledSum}`,
-        detail: `${doubledDetails.join(', ')} (>9 subtract 9)`,
+        label: 'Double every second digit from the right',
+        result: String(doubledSum),
+        detail: `Moving from right to left, double every second digit. If doubling makes a 2-digit number, subtract 9: ${doubledDetails.join('; ')}.`,
       },
       {
-        label: 'Total Luhn sum',
-        input: `Kept (${keptSum}) + Doubled (${doubledSum})`,
+        label: 'Add all resulting digits together',
         result: String(totalSum),
-        detail: `${visualization.map((v) => v.processed).join(' + ')} = ${totalSum}`,
+        detail: `Combine the doubled results (${doubledSum}) with the untouched digits (${keptSum}): ${visualization.map((v) => v.processed).join(' + ')} = ${totalSum}.`,
       },
       {
-        label: 'Mod 10 validity & check digit',
-        input: `${totalSum} % 10`,
-        result: isValid ? 'Valid (0)' : `Invalid (${remainder})`,
+        label: 'Check if the total divides evenly by 10',
+        result: isValid ? 'Passes check' : 'Fails check',
         detail: isValid
-          ? `Remainder is 0; check digit ${actualCheckDigit} matches expected ${expectedCheckDigit}`
-          : `Remainder is ${remainder}; last digit is ${actualCheckDigit}, expected check digit ${expectedCheckDigit}`,
+          ? `Since ${totalSum} divides evenly by 10 with nothing left over, this number passes the check (final digit ${actualCheckDigit} is right).`
+          : `Dividing ${totalSum} by 10 leaves ${remainder} left over instead of 0. The last digit is ${actualCheckDigit}, while a valid check digit here would be ${expectedCheckDigit}.`,
       },
     );
   }
+
+  const summaryFormula = isValid
+    ? `Total ${totalSum} divides evenly by 10, so the number is valid`
+    : `Total ${totalSum} leaves ${remainder} left over when divided by 10 (expected final digit ${expectedCheckDigit})`;
 
   return (
     <ModuleWorkbench
@@ -81,7 +82,7 @@ export const LuhnTool: React.FC = () => {
         hasEnoughDigits ? (
           <CalculationBreakdown
             steps={breakdownSteps}
-            summaryFormula={`${totalSum} % 10 = ${remainder} (expected check digit: ${expectedCheckDigit})`}
+            summaryFormula={summaryFormula}
             summaryValue={isValid ? t('label_valid') : t('label_invalid')}
           />
         ) : undefined

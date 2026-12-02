@@ -16,24 +16,20 @@ const F_BLOCK_ELEMENTS = ELEMENTS.filter((e) => e.period > 7);
 const DEFAULT_ELEMENT = ELEMENTS.find((e) => e.number === 6) ?? ELEMENTS[0];
 
 const CATEGORY_TRAITS: Record<ElementCategory, string> = {
-  alkali: '1 valence electron; soft, highly reactive metals forming +1 ions',
-  alkaline: '2 valence electrons; reactive metals forming +2 ions',
-  transition: 'Partially filled d-orbitals; variable oxidation states and high conductivity',
-  lanthanide: '4f-block rare-earth metals with strong magnetic and optical properties',
-  actinide: '5f-block heavy radioactive metals; mostly synthetic beyond Uranium',
-  metalloid: 'Semiconductor bridge sharing metallic and nonmetallic traits',
-  nonmetal: 'High electronegativity; gain or share electrons in covalent bonds',
-  halogen: '7 valence electrons; reactive salt-formers needing 1 electron for an octet',
-  noble: 'Complete valence shell; chemically inert monatomic gases',
-  unknown: 'Superheavy synthetic element with predicted chemical behavior',
-};
-
-const getElementBlock = (el: Element): string => {
-  if (el.period > 7) return 'f-block';
-  if (el.number === 2) return 's-block';
-  if (el.group <= 2) return 's-block';
-  if (el.group >= 13) return 'p-block';
-  return 'd-block';
+  alkali: 'Soft, shiny metals with 1 outer electron that react eagerly with water and air.',
+  alkaline: 'Reactive metals with 2 outer electrons, commonly found in rocks and minerals.',
+  transition:
+    'Sturdy everyday metals that conduct heat and electricity well and form colorful compounds.',
+  lanthanide: 'Rare-earth metals prized for strong magnets, lasers, and bright display screens.',
+  actinide: 'Heavy radioactive metals; every element past Uranium is made in laboratories.',
+  metalloid:
+    'In-between elements that act partly like metals and partly like nonmetals, ideal for computer chips.',
+  nonmetal:
+    'Elements that share or attract electrons easily and form the building blocks of air and living things.',
+  halogen: 'Highly reactive salt-forming elements that need just 1 more electron to feel stable.',
+  noble: 'Calm, colorless gases with full outer electron shells that rarely react with anything.',
+  unknown:
+    'Very heavy lab-made elements that exist for fractions of a second before breaking apart.',
 };
 
 export const PeriodicTableTool: React.FC = () => {
@@ -46,27 +42,29 @@ export const PeriodicTableTool: React.FC = () => {
   const neutrons = Math.max(0, roundedMass - protons);
   const actualPeriod =
     selectedElement.period <= 7 ? selectedElement.period : selectedElement.period === 8 ? 6 : 7;
-  const block = getElementBlock(selectedElement);
   const categoryLabel = t(`category_${selectedElement.category}`);
   const elementName = t(`elements.${selectedElement.symbol}`);
+  const familyPlacement =
+    selectedElement.period > 7
+      ? `Row ${actualPeriod} means its electrons sit in ${actualPeriod} shells around the nucleus. It sits in the ${categoryLabel.toLowerCase()} row below the main chart so the table stays compact.`
+      : selectedElement.category === 'unknown'
+        ? `Row ${actualPeriod} means its electrons sit in ${actualPeriod} ${actualPeriod === 1 ? 'shell' : 'shells'} around the nucleus, and column ${selectedElement.group} places it among the superheavy lab-made elements.`
+        : `Row ${actualPeriod} means its electrons sit in ${actualPeriod} ${actualPeriod === 1 ? 'shell' : 'shells'} around the nucleus, and column ${selectedElement.group} places it in the ${categoryLabel.toLowerCase()} family.`;
 
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: 'Subatomic particles',
-      input: `Z = ${protons}, Mass = ${selectedElement.mass}`,
-      result: `${protons}p / ${neutrons}n / ${electrons}e`,
-      detail: `Protons = ${protons}, Electrons = ${electrons}, Neutrons ~ round(${selectedElement.mass}) - ${protons} = ${neutrons}`,
+      label: 'Count the particles inside',
+      result: `${protons} protons, ${neutrons} neutrons`,
+      detail: `${elementName} has atomic number ${protons}, which means ${protons} ${protons === 1 ? 'proton' : 'protons'} and ${electrons} ${electrons === 1 ? 'electron' : 'electrons'}. Subtracting ${protons} from its rounded atomic mass (${roundedMass}) gives about ${neutrons} ${neutrons === 1 ? 'neutron' : 'neutrons'}.`,
     },
     {
-      label: 'Period & orbital block',
-      input: `Period ${actualPeriod}, Group ${selectedElement.group}`,
-      result: `${actualPeriod} ${actualPeriod === 1 ? 'shell' : 'shells'} (${block})`,
-      detail: `Period ${actualPeriod} sets ${actualPeriod} electron shell${actualPeriod === 1 ? '' : 's'}; valence electrons fill the ${block}`,
+      label: 'Find its row and column',
+      result: `Row ${actualPeriod}, Column ${selectedElement.group}`,
+      detail: familyPlacement,
     },
     {
-      label: 'Chemical family traits',
-      input: categoryLabel,
-      result: selectedElement.symbol,
+      label: 'What makes this family special',
+      result: categoryLabel,
       detail: CATEGORY_TRAITS[selectedElement.category],
     },
   ];
@@ -142,7 +140,7 @@ export const PeriodicTableTool: React.FC = () => {
         breakdown={
           <CalculationBreakdown
             steps={breakdownSteps}
-            summaryFormula={`${elementName} (Z=${protons}, A~${roundedMass})`}
+            summaryFormula={`${elementName} (atomic number ${protons}, mass ${selectedElement.mass})`}
             summaryValue={`${selectedElement.symbol} #${protons}`}
           />
         }

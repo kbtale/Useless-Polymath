@@ -18,6 +18,15 @@ import {
 } from './logic';
 import styles from './StorageUnits.module.scss';
 
+const UNIT_NAMES: Record<StorageUnitSymbol, string> = {
+  B: 'bytes',
+  KB: 'kilobytes',
+  MB: 'megabytes',
+  GB: 'gigabytes',
+  TB: 'terabytes',
+  PB: 'petabytes',
+};
+
 export const StorageUnitsTool: React.FC = () => {
   const { t } = useTranslation('storage_units');
   const [amountInput, setAmountInput] = useState('1');
@@ -38,40 +47,44 @@ export const StorageUnitsTool: React.FC = () => {
     const lowerResult = unitIdx > 0 ? conversionResults[unitIdx - 1] : null;
     const higherResult = unitIdx < STORAGE_UNITS.length - 1 ? conversionResults[unitIdx + 1] : null;
 
-    const stepParts: string[] = [];
-    if (lowerResult) {
-      stepParts.push(`Down 1 tier (* 1024): ${lowerResult.formatted} ${lowerResult.unit}`);
-    }
-    if (higherResult) {
-      stepParts.push(`Up 1 tier (/ 1024): ${higherResult.formatted} ${higherResult.unit}`);
-    }
+    const neighborDetail =
+      lowerResult && higherResult
+        ? `Each step down multiplies by 1,024, and each step up divides by 1,024. One step smaller is ${lowerResult.formatted} ${lowerResult.unit}, and one step larger is ${higherResult.formatted} ${higherResult.unit}.`
+        : lowerResult
+          ? `Each step down multiplies by 1,024. Stepping one unit smaller from ${selectedUnit} gives ${lowerResult.formatted} ${lowerResult.unit}.`
+          : higherResult
+            ? `Each step up divides by 1,024. Stepping one unit larger from ${selectedUnit} gives ${higherResult.formatted} ${higherResult.unit}.`
+            : `Total size is ${formatValue(totalBytes)} B.`;
 
     breakdownSteps.push(
       {
-        label: 'Power-of-2 exponent',
-        input: `1 ${selectedUnit} (tier ${unitIdx})`,
-        result: `1024^${unitIdx} = 2^${unitIdx * 10} B`,
-        detail: `Each binary tier scales by 1024 (2^10); 1 ${selectedUnit} = ${unitDef.bytes.toLocaleString()} bytes`,
+        label: 'How each storage step grows',
+        result: unitIdx === 0 ? '1 byte' : `${unitDef.bytes.toLocaleString()} bytes`,
+        detail:
+          unitIdx === 0
+            ? 'Computer memory grows in steps of 1,024 instead of 1,000. A byte is the base unit, so 1 B is simply 1 byte.'
+            : `Computer memory grows in steps of 1,024 instead of 1,000. Going up ${unitIdx} ${unitIdx === 1 ? 'step' : 'steps'} from bytes to ${UNIT_NAMES[selectedUnit]} means 1 ${selectedUnit} holds ${unitDef.bytes.toLocaleString()} bytes.`,
       },
       {
-        label: 'Byte normalization',
-        input: `${parsedAmount} * ${unitDef.bytes.toLocaleString()}`,
+        label: 'Convert to plain bytes first',
         result: `${formatValue(totalBytes)} B`,
-        detail: 'Convert the input amount to raw bytes before dividing into each target unit',
+        detail:
+          unitIdx === 0
+            ? `Your entry is already in bytes (${formatValue(totalBytes)} B), ready to divide by 1,024 for bigger units.`
+            : `Multiply ${parsedAmount.toLocaleString()} by ${unitDef.bytes.toLocaleString()} to get ${formatValue(totalBytes)} total bytes. From bytes, every other unit is just a clean division.`,
       },
       {
-        label: 'Tier step rule (x1024)',
-        input: `Adjacent tiers from ${selectedUnit}`,
+        label: 'Step up or down by 1,024',
         result: lowerResult
           ? `${lowerResult.formatted} ${lowerResult.unit}`
           : higherResult
             ? `${higherResult.formatted} ${higherResult.unit}`
             : `${formatValue(totalBytes)} B`,
-        detail: stepParts.join(' | '),
+        detail: neighborDetail,
       },
     );
 
-    summaryFormula = `${parsedAmount} ${selectedUnit} = ${parsedAmount} * 2^${unitIdx * 10} B`;
+    summaryFormula = `${parsedAmount.toLocaleString()} ${selectedUnit} in bytes`;
     summaryValue = `${formatValue(totalBytes)} B`;
   }
 

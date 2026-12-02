@@ -13,9 +13,9 @@ import { rgbToHex } from './logic';
 
 const getDominantChannel = (r: number, g: number, b: number): string => {
   if (r === g && g === b) {
-    if (r === 0) return 'Black (all channels off)';
-    if (r === 255) return 'White (all channels full)';
-    return 'Neutral grey (balanced RGB)';
+    if (r === 0) return 'Black';
+    if (r === 255) return 'White';
+    return 'Neutral grey';
   }
   const maxVal = Math.max(r, g, b);
   const leaders: string[] = [];
@@ -29,7 +29,7 @@ const getDominantChannel = (r: number, g: number, b: number): string => {
         : leaders.includes('Green') && leaders.includes('Blue')
           ? 'Cyan'
           : 'Magenta';
-    return `${leaders.join(' + ')} (${mix})`;
+    return `${leaders.join(' and ')} (${mix})`;
   }
   return leaders[0];
 };
@@ -41,12 +41,6 @@ export const ColorTheoryTool: React.FC = () => {
   const [b, setB] = useState(237);
 
   const hex = rgbToHex(r, g, b);
-  const rHi = Math.floor(r / 16);
-  const rLo = r % 16;
-  const gHi = Math.floor(g / 16);
-  const gLo = g % 16;
-  const bHi = Math.floor(b / 16);
-  const bLo = b % 16;
 
   const rHex = r.toString(16).toUpperCase().padStart(2, '0');
   const gHex = g.toString(16).toUpperCase().padStart(2, '0');
@@ -58,25 +52,30 @@ export const ColorTheoryTool: React.FC = () => {
 
   const luminance = Math.round(((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * 100);
   const dominant = getDominantChannel(r, g, b);
+  const brightnessDetail =
+    r === g && g === b
+      ? r === 0
+        ? 'All three color sliders are at 0, which gives pure black at 0% brightness.'
+        : r === 255
+          ? 'All three color sliders are at full strength (255), which gives pure white at 100% brightness.'
+          : `All three sliders match equally, creating a neutral grey at ${luminance}% brightness (${luminance >= 50 ? 'a light shade' : 'a dark shade'}).`
+      : `Human eyes notice Green light the most and Blue the least. Weighting the three sliders puts this color at ${luminance}% brightness (${luminance >= 50 ? 'a light swatch' : 'a dark swatch'}), led by ${dominant}.`;
 
   const breakdownSteps: BreakdownStep[] = [
     {
-      label: 'Per-channel base-16',
-      input: `RGB(${r}, ${g}, ${b})`,
+      label: 'Turn each color into a hex pair',
       result: `${rHex} ${gHex} ${bHex}`,
-      detail: `R: ${r} = 16*${rHi} + ${rLo} (${rHex}) | G: ${g} = 16*${gHi} + ${gLo} (${gHex}) | B: ${b} = 16*${bHi} + ${bLo} (${bHex})`,
+      detail: `Computers write colors as three 2-digit base-16 pairs for Red, Green, and Blue. Divide each number (0 to 255) by 16 for its first character and use the remainder for the second: Red ${r} becomes ${rHex}, Green ${g} becomes ${gHex}, and Blue ${b} becomes ${bHex}.`,
     },
     {
-      label: 'Combined hex & channel %',
-      input: `# + ${rHex} + ${gHex} + ${bHex}`,
+      label: 'Join the pairs into a hex code',
       result: hex,
-      detail: `Intensity share of 255: Red ${rPct}%, Green ${gPct}%, Blue ${bPct}%`,
+      detail: `Place a # in front of the three pairs to build ${hex}. Out of full brightness (255), this color uses ${rPct}% Red, ${gPct}% Green, and ${bPct}% Blue.`,
     },
     {
-      label: 'Luminance & dominant channel',
-      input: '0.2126R + 0.7152G + 0.0722B',
-      result: `${luminance}% lum`,
-      detail: `Dominant: ${dominant} (${luminance >= 50 ? 'light' : 'dark'} swatch)`,
+      label: 'Check brightness and main hue',
+      result: `${luminance}% bright`,
+      detail: brightnessDetail,
     },
   ];
 
@@ -85,7 +84,7 @@ export const ColorTheoryTool: React.FC = () => {
       breakdown={
         <CalculationBreakdown
           steps={breakdownSteps}
-          summaryFormula={`rgb(${r}, ${g}, ${b})`}
+          summaryFormula={`Red ${r}, Green ${g}, Blue ${b}`}
           summaryValue={hex}
         />
       }

@@ -12,20 +12,20 @@ import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import { fromRoman, isValidRoman, toRoman } from './logic';
 import styles from './Roman.module.scss';
 
-const TOKEN_TABLE: ReadonlyArray<{ value: number; symbol: string; subtractive: boolean }> = [
-  { value: 1000, symbol: 'M', subtractive: false },
-  { value: 900, symbol: 'CM', subtractive: true },
-  { value: 500, symbol: 'D', subtractive: false },
-  { value: 400, symbol: 'CD', subtractive: true },
-  { value: 100, symbol: 'C', subtractive: false },
-  { value: 90, symbol: 'XC', subtractive: true },
-  { value: 50, symbol: 'L', subtractive: false },
-  { value: 40, symbol: 'XL', subtractive: true },
-  { value: 10, symbol: 'X', subtractive: false },
-  { value: 9, symbol: 'IX', subtractive: true },
-  { value: 5, symbol: 'V', subtractive: false },
-  { value: 4, symbol: 'IV', subtractive: true },
-  { value: 1, symbol: 'I', subtractive: false },
+const TOKEN_TABLE: ReadonlyArray<{ value: number; symbol: string; hint?: string }> = [
+  { value: 1000, symbol: 'M' },
+  { value: 900, symbol: 'CM', hint: '100 before 1000' },
+  { value: 500, symbol: 'D' },
+  { value: 400, symbol: 'CD', hint: '100 before 500' },
+  { value: 100, symbol: 'C' },
+  { value: 90, symbol: 'XC', hint: '10 before 100' },
+  { value: 50, symbol: 'L' },
+  { value: 40, symbol: 'XL', hint: '10 before 50' },
+  { value: 10, symbol: 'X' },
+  { value: 9, symbol: 'IX', hint: '1 before 10' },
+  { value: 5, symbol: 'V' },
+  { value: 4, symbol: 'IV', hint: '1 before 5' },
+  { value: 1, symbol: 'I' },
 ];
 
 const getPlaceValues = (num: number): number[] => {
@@ -55,9 +55,7 @@ const decomposeRomanTokens = (num: number): string[] => {
       const subtotal = entry.value * count;
       const repeated = entry.symbol.repeat(count);
       groups.push(
-        entry.subtractive
-          ? `${subtotal} -> ${repeated} (subtractive)`
-          : `${subtotal} -> ${repeated}`,
+        entry.hint ? `${subtotal} = ${repeated} (${entry.hint})` : `${subtotal} = ${repeated}`,
       );
     }
   }
@@ -126,26 +124,29 @@ export const RomanTool: React.FC = () => {
     const placeValues = getPlaceValues(parsedNum);
     const tokenGroups = decomposeRomanTokens(parsedNum);
     const canonical = toRoman(parsedNum);
-    summaryFormula = `${placeValues.join(' + ')} = ${parsedNum}`;
+    summaryFormula =
+      placeValues.length === 1
+        ? `${parsedNum} translates directly to ${canonical}`
+        : `${placeValues.join(' + ')} translates piece by piece to ${canonical}`;
 
     breakdownSteps.push(
       {
-        label: 'Place-value decomposition',
-        input: String(parsedNum),
+        label: 'Split into place values',
         result: placeValues.join(' + '),
-        detail: 'Break the integer into thousands, hundreds, tens, and ones',
+        detail:
+          placeValues.length === 1
+            ? `${parsedNum} is already a single place value, so it converts directly.`
+            : `Break ${parsedNum} into separate thousands, hundreds, tens, and ones so each piece is easy to translate: ${placeValues.join(' + ')}.`,
       },
       {
-        label: 'Greedy & subtractive tokens',
-        input: `${tokenGroups.length} token group(s)`,
+        label: 'Match each piece to Roman letters',
         result: canonical,
-        detail: tokenGroups.join(', '),
+        detail: `Work from largest symbol to smallest, using shorter pairs like IV (4) or CM (900) when a smaller letter comes before a larger one: ${tokenGroups.join(', ')}.`,
       },
       {
-        label: 'Canonical Roman numeral',
-        input: canonical,
-        result: String(parsedNum),
-        detail: `${canonical} = ${parsedNum} (standard range 1 to 3999)`,
+        label: 'Join the letters together',
+        result: canonical,
+        detail: `Putting every piece side by side gives ${canonical}, which equals ${parsedNum} in standard Roman numerals (1 to 3999).`,
       },
     );
   }
