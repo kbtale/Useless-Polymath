@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -10,34 +10,64 @@ import { calculateAnswer, formatValue, generatePracticeProblem } from './logic';
 import styles from './StorageUnits.module.scss';
 
 export const StorageUnitsPractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('storage_units');
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('storage_units');
   const { t } = useTranslation(['storage_units', 'common']);
   const [problem, setProblem] = useState(generatePracticeProblem);
 
   const [userAnswer, setUserAnswer] = useState('');
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'incorrect'>('idle');
   const [showAnswer, setShowAnswer] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const newProblem = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setProblem(generatePracticeProblem());
     setUserAnswer('');
     setFeedback('idle');
     setShowAnswer(false);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const correctAnswer = calculateAnswer(problem.amount, problem.fromIdx, problem.toIdx);
 
   const handleSubmit = () => {
-    const parsedNumericAnswer = parseFloat(userAnswer);
-    const margin = Math.abs(correctAnswer * 0.01);
+    if (feedback !== 'idle') {
+      if (feedback === 'incorrect') {
+        newProblem();
+      }
+      return;
+    }
 
-    if (Math.abs(parsedNumericAnswer - correctAnswer) <= Math.max(margin, 0.01)) {
+    const trimmed = userAnswer.trim();
+    if (!trimmed) return;
+    const parsedNumericAnswer = Number(trimmed);
+    if (!Number.isFinite(parsedNumericAnswer)) return;
+
+    const relativeMargin = Math.abs(correctAnswer) * 0.02;
+    const isCorrect =
+      correctAnswer === 0
+        ? parsedNumericAnswer === 0
+        : Math.abs(parsedNumericAnswer - correctAnswer) <= relativeMargin;
+
+    if (isCorrect) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(newProblem, 1200);
+      recordCorrect();
+      timerRef.current = window.setTimeout(newProblem, 1200);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
       setShowAnswer(true);
     }
   };
@@ -65,11 +95,15 @@ export const StorageUnitsPractice: React.FC = () => {
 
           <div className={styles.inputWrap}>
             <CoreBaseInput
+              ref={inputRef}
+              aria-label={t('practice_question_convert')}
               value={userAnswer}
               onChangeValue={setUserAnswer}
               onEnter={handleSubmit}
               placeholder="?"
               allowedChars={/^[0-9.eE+-]*$/}
+              disabled={feedback === 'correct'}
+              autoFocus
               className={clsx(
                 styles.practiceInput,
                 feedback === 'correct' && styles.correct,
@@ -78,7 +112,16 @@ export const StorageUnitsPractice: React.FC = () => {
             />
           </div>
 
-          <FUIButton onClick={handleSubmit}>{t('submit', { ns: 'common' })}</FUIButton>
+          {feedback === 'incorrect' ? (
+            <FUIButton onClick={newProblem}>{t('next', { ns: 'common' })}</FUIButton>
+          ) : (
+            <FUIButton
+              onClick={handleSubmit}
+              disabled={!userAnswer.trim() || feedback === 'correct'}
+            >
+              {t('submit', { ns: 'common' })}
+            </FUIButton>
+          )}
 
           {showAnswer && (
             <p className={clsx(styles.label, styles.answerDisplay)}>

@@ -123,6 +123,21 @@ export const ELEMENTS: readonly Element[] = [
   { number: 101, symbol: 'Md', mass: 258, group: 3, period: 9, category: 'actinide' },
   { number: 102, symbol: 'No', mass: 259, group: 3, period: 9, category: 'actinide' },
   { number: 103, symbol: 'Lr', mass: 262, group: 3, period: 9, category: 'actinide' },
+  { number: 104, symbol: 'Rf', mass: 267, group: 4, period: 7, category: 'transition' },
+  { number: 105, symbol: 'Db', mass: 268, group: 5, period: 7, category: 'transition' },
+  { number: 106, symbol: 'Sg', mass: 269, group: 6, period: 7, category: 'transition' },
+  { number: 107, symbol: 'Bh', mass: 270, group: 7, period: 7, category: 'transition' },
+  { number: 108, symbol: 'Hs', mass: 277, group: 8, period: 7, category: 'transition' },
+  { number: 109, symbol: 'Mt', mass: 278, group: 9, period: 7, category: 'transition' },
+  { number: 110, symbol: 'Ds', mass: 281, group: 10, period: 7, category: 'transition' },
+  { number: 111, symbol: 'Rg', mass: 282, group: 11, period: 7, category: 'transition' },
+  { number: 112, symbol: 'Cn', mass: 285, group: 12, period: 7, category: 'transition' },
+  { number: 113, symbol: 'Nh', mass: 286, group: 13, period: 7, category: 'transition' },
+  { number: 114, symbol: 'Fl', mass: 289, group: 14, period: 7, category: 'transition' },
+  { number: 115, symbol: 'Mc', mass: 290, group: 15, period: 7, category: 'transition' },
+  { number: 116, symbol: 'Lv', mass: 293, group: 16, period: 7, category: 'transition' },
+  { number: 117, symbol: 'Ts', mass: 294, group: 17, period: 7, category: 'halogen' },
+  { number: 118, symbol: 'Og', mass: 294, group: 18, period: 7, category: 'noble' },
 ];
 
 export const getElementBySymbol = (sym: string): Element | undefined => {

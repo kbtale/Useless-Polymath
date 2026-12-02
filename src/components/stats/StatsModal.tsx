@@ -84,18 +84,21 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
 
   const telemetry = useMemo(() => {
     void dataVersion;
+    void isOpen;
     return storageService.getAllModuleTelemetry();
-  }, [dataVersion]);
+  }, [dataVersion, isOpen]);
 
   const dailyActivity = useMemo(() => {
     void dataVersion;
+    void isOpen;
     return storageService.getDailyActivity();
-  }, [dataVersion]);
+  }, [dataVersion, isOpen]);
 
   const unlockedAchievements = useMemo(() => {
     void dataVersion;
+    void isOpen;
     return storageService.getUnlockedAchievements();
-  }, [dataVersion]);
+  }, [dataVersion, isOpen]);
 
   const aggregates = useMemo(() => {
     return calculateGlobalAggregates(telemetry, unlockedAchievements, dailyActivity);

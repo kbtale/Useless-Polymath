@@ -24,9 +24,11 @@ export interface ConversionResult {
 }
 
 export const formatValue = (value: number): string => {
+  if (!Number.isFinite(value)) return '0';
   if (value === 0) return '0';
-  if (value >= 1_000_000) return value.toExponential(4);
-  if (value < 0.0001) return value.toExponential(4);
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000) return value.toExponential(4);
+  if (abs < 0.0001) return value.toExponential(4);
   if (Number.isInteger(value)) return value.toLocaleString();
   return value.toLocaleString(undefined, { maximumFractionDigits: 4 });
 };
@@ -35,7 +37,7 @@ export const convertStorageBySymbol = (
   amount: number,
   fromUnitSymbol: StorageUnitSymbol,
 ): ConversionResult[] => {
-  if (Number.isNaN(amount) || amount < 0) return [];
+  if (!Number.isFinite(amount) || amount < 0) return [];
 
   const fromUnit = STORAGE_UNITS.find((unit) => unit.symbol === fromUnitSymbol) ?? STORAGE_UNITS[0];
   const totalBytes = amount * fromUnit.bytes;

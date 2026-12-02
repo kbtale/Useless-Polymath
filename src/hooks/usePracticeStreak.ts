@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { storageService } from '@/services/storage';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { SCORES_RESET_EVENT, storageService } from '@/services/storage';
 
 export function usePracticeStreak(moduleId: string) {
   const [streak, setStreakState] = useState<number>(() => {
@@ -10,8 +10,33 @@ export function usePracticeStreak(moduleId: string) {
     return storageService.getHighScore(moduleId);
   });
 
+  const streakRef = useRef(streak);
+  streakRef.current = streak;
+
+  useEffect(() => {
+    const currentStreak = storageService.getStreak(moduleId);
+    const currentHigh = storageService.getHighScore(moduleId);
+    streakRef.current = currentStreak;
+    setStreakState(currentStreak);
+    setHighScoreState(currentHigh);
+  }, [moduleId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleReset = () => {
+      const nextStreak = storageService.getStreak(moduleId);
+      const nextHigh = storageService.getHighScore(moduleId);
+      streakRef.current = nextStreak;
+      setStreakState(nextStreak);
+      setHighScoreState(nextHigh);
+    };
+    window.addEventListener(SCORES_RESET_EVENT, handleReset);
+    return () => window.removeEventListener(SCORES_RESET_EVENT, handleReset);
+  }, [moduleId]);
+
   const recordCorrect = useCallback(() => {
     const result = storageService.recordPracticeAttempt(moduleId, true);
+    streakRef.current = result.telemetry.currentStreak;
     setStreakState(result.telemetry.currentStreak);
     setHighScoreState(result.telemetry.highScore);
     return result;
@@ -19,6 +44,7 @@ export function usePracticeStreak(moduleId: string) {
 
   const recordIncorrect = useCallback(() => {
     const result = storageService.recordPracticeAttempt(moduleId, false);
+    streakRef.current = result.telemetry.currentStreak;
     setStreakState(result.telemetry.currentStreak);
     setHighScoreState(result.telemetry.highScore);
     return result;
@@ -26,34 +52,36 @@ export function usePracticeStreak(moduleId: string) {
 
   const setStreak = useCallback(
     (newStreakOrUpdater: number | ((prev: number) => number)) => {
-      setStreakState((prevStreak) => {
-        const nextVal =
-          typeof newStreakOrUpdater === 'function'
-            ? newStreakOrUpdater(prevStreak)
-            : newStreakOrUpdater;
+      const prevStreak = streakRef.current;
+      const nextVal =
+        typeof newStreakOrUpdater === 'function'
+          ? newStreakOrUpdater(prevStreak)
+          : newStreakOrUpdater;
 
-        if (nextVal > prevStreak) {
-          storageService.recordPracticeAttempt(moduleId, true);
-          storageService.setStreak(moduleId, nextVal);
-        } else if (nextVal === 0 && prevStreak > 0) {
-          storageService.recordPracticeAttempt(moduleId, false);
-          storageService.setStreak(moduleId, 0);
-        } else {
-          storageService.setStreak(moduleId, nextVal);
-        }
+      if (nextVal > prevStreak) {
+        storageService.recordPracticeAttempt(moduleId, true);
+        storageService.setStreak(moduleId, nextVal);
+      } else if (nextVal === 0 && prevStreak > 0) {
+        storageService.recordPracticeAttempt(moduleId, false);
+        storageService.setStreak(moduleId, 0);
+      } else {
+        storageService.setStreak(moduleId, nextVal);
+      }
 
-        const newHigh = Math.max(storageService.getHighScore(moduleId), nextVal);
-        setHighScoreState(newHigh);
-        storageService.setHighScore(moduleId, newHigh);
-        return nextVal;
-      });
+      const newHigh = Math.max(storageService.getHighScore(moduleId), nextVal);
+      storageService.setHighScore(moduleId, newHigh);
+      streakRef.current = nextVal;
+      setStreakState(nextVal);
+      setHighScoreState(newHigh);
     },
     [moduleId],
   );
 
   const resetStreak = useCallback(() => {
-    setStreak(0);
-  }, [setStreak]);
+    storageService.setStreak(moduleId, 0);
+    streakRef.current = 0;
+    setStreakState(0);
+  }, [moduleId]);
 
   return {
     streak,

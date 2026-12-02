@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -8,39 +8,62 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import { calculateDoublingTime } from './logic';
 import styles from './Rule72.module.scss';
 
+const RATES = [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72];
+const getRandomRate = () => RATES[Math.floor(Math.random() * RATES.length)];
+
 export const Rule72Practice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('rule_72');
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('rule_72');
   const { t } = useTranslation(['rule_72', 'common']);
 
-  const [questionRate, setQuestionRate] = useState<number>(0);
+  const [questionRate, setQuestionRate] = useState<number>(getRandomRate);
   const [userInput, setUserInput] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
   const [score, setScore] = useState(0);
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  if (questionRate === 0) {
-    generateQuestion();
-  }
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
-  function generateQuestion() {
-    const rates = [1, 2, 3, 4, 6, 8, 9, 12, 18, 24, 36, 72];
-    const nextRate = rates[Math.floor(Math.random() * rates.length)];
-    setQuestionRate(nextRate);
+  const generateQuestion = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setQuestionRate(getRandomRate());
     setUserInput('');
     setFeedback(null);
-  }
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  const expected = calculateDoublingTime(questionRate);
 
   const checkAnswer = () => {
-    const expected = calculateDoublingTime(questionRate);
-    const userVal = parseFloat(userInput);
+    if (feedback !== null) {
+      if (feedback === 'incorrect') {
+        generateQuestion();
+      }
+      return;
+    }
+
+    const trimmed = userInput.trim();
+    if (!trimmed) return;
+    const userVal = Number(trimmed);
+    if (!Number.isFinite(userVal)) return;
 
     if (Math.abs(userVal - expected) < 0.1) {
       setFeedback('correct');
       setScore((s) => s + 10 + streak * 2);
-      setStreak((s) => s + 1);
-      setTimeout(generateQuestion, 1500);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateQuestion, 1500);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
@@ -65,12 +88,16 @@ export const Rule72Practice: React.FC = () => {
 
         <div className={styles.inputWrap}>
           <CoreBaseInput
+            ref={inputRef}
+            aria-label={t('interest_rate')}
             value={userInput}
             onChangeValue={setUserInput}
             onEnter={checkAnswer}
-            allowedChars={/[0-9.]/}
-            maxLength={5}
+            allowedChars={/^[0-9]*\.?[0-9]*$/}
+            maxLength={6}
+            disabled={feedback === 'correct'}
             placeholder="?"
+            autoFocus
           />
         </div>
 
@@ -79,11 +106,14 @@ export const Rule72Practice: React.FC = () => {
             {t('correct', { ns: 'common', defaultValue: 'CORRECT' })}
           </div>
         ) : feedback === 'incorrect' ? (
-          <div className={`${styles.feedback} ${styles.incorrect}`}>
-            {t('incorrect', { ns: 'common', defaultValue: 'INCORRECT' })}
-          </div>
+          <>
+            <div className={`${styles.feedback} ${styles.incorrect}`}>
+              {t('incorrect', { ns: 'common', defaultValue: 'INCORRECT' })} -&gt; {expected}
+            </div>
+            <FUIButton onClick={generateQuestion}>{t('next', { ns: 'common' })}</FUIButton>
+          </>
         ) : (
-          <FUIButton onClick={checkAnswer}>
+          <FUIButton onClick={checkAnswer} disabled={!userInput.trim()}>
             {t('check', { ns: 'common', defaultValue: 'CHECK' })}
           </FUIButton>
         )}

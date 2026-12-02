@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -9,16 +9,16 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import { calculateSubnet } from './logic';
 import styles from './Subnetting.module.scss';
 
-export const SubnettingPractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('subnetting');
-  const getRandomProblem = () => {
-    const ip = Array.from({ length: 4 }, () => Math.floor(Math.random() * 256)).join('.');
-    const cidr = Math.floor(Math.random() * (30 - 16 + 1)) + 16;
-    const type = Math.random() > 0.6 ? 'broadcast' : Math.random() > 0.3 ? 'network' : 'hosts';
-    return { ip, cidr, type };
-  };
+const getRandomProblem = () => {
+  const ip = Array.from({ length: 4 }, () => Math.floor(Math.random() * 256)).join('.');
+  const cidr = Math.floor(Math.random() * (30 - 16 + 1)) + 16;
+  const type = Math.random() > 0.6 ? 'broadcast' : Math.random() > 0.3 ? 'network' : 'hosts';
+  return { ip, cidr, type };
+};
 
-  const { t } = useTranslation('subnetting');
+export const SubnettingPractice: React.FC = () => {
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('subnetting');
+  const { t } = useTranslation(['subnetting', 'common']);
   const [problem, setProblem] = useState(getRandomProblem);
   const targetIp = problem.ip;
   const targetCidr = problem.cidr;
@@ -26,29 +26,57 @@ export const SubnettingPractice: React.FC = () => {
 
   const [userAnswer, setUserAnswer] = useState('');
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'incorrect'>('idle');
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateProblem = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setProblem(getRandomProblem());
     setUserAnswer('');
     setFeedback('idle');
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
+  const subnetResult = calculateSubnet(targetIp, targetCidr);
+  const expectedAnswer = !subnetResult
+    ? ''
+    : targetType === 'network'
+      ? subnetResult.network
+      : targetType === 'broadcast'
+        ? subnetResult.broadcast
+        : subnetResult.hosts.toString();
+
   const handleSubmit = () => {
-    const result = calculateSubnet(targetIp, targetCidr);
-    if (!result) return;
+    if (feedback !== 'idle') {
+      if (feedback === 'incorrect') {
+        generateProblem();
+      }
+      return;
+    }
 
-    let correct = '';
-    if (targetType === 'network') correct = result.network;
-    else if (targetType === 'broadcast') correct = result.broadcast;
-    else if (targetType === 'hosts') correct = result.hosts.toString();
+    const trimmed = userAnswer.trim();
+    if (!trimmed || !expectedAnswer) return;
 
-    if (userAnswer.trim() === correct) {
+    const normalizedUser = targetType === 'hosts' ? trimmed.replace(/,/g, '') : trimmed;
+
+    if (normalizedUser === expectedAnswer) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(generateProblem, 1500);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateProblem, 1500);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
@@ -87,10 +115,15 @@ export const SubnettingPractice: React.FC = () => {
 
           <div className={styles.inputGroup}>
             <CoreBaseInput
+              ref={inputRef}
+              aria-label={getQuestionText()}
               value={userAnswer}
               onChangeValue={setUserAnswer}
               onEnter={handleSubmit}
               placeholder={targetType === 'hosts' ? '123' : 'x.x.x.x'}
+              allowedChars={targetType === 'hosts' ? /^[0-9,]*$/ : /^[0-9.]*$/}
+              disabled={feedback === 'correct'}
+              autoFocus
               className={clsx(
                 styles.practiceInput,
                 feedback === 'correct' && styles.correct,
@@ -99,10 +132,21 @@ export const SubnettingPractice: React.FC = () => {
             />
           </div>
 
-          <FUIButton onClick={handleSubmit}>{t('submit', { ns: 'common' })}</FUIButton>
+          {feedback === 'incorrect' ? (
+            <FUIButton onClick={generateProblem}>{t('next', { ns: 'common' })}</FUIButton>
+          ) : (
+            <FUIButton
+              onClick={handleSubmit}
+              disabled={!userAnswer.trim() || feedback === 'correct'}
+            >
+              {t('submit', { ns: 'common' })}
+            </FUIButton>
+          )}
 
           {feedback === 'incorrect' && (
-            <p className={styles.errorText}>{t('incorrect_try_again', { ns: 'common' })}</p>
+            <p className={styles.errorText}>
+              {t('incorrect', { ns: 'common' })} -&gt; {expectedAnswer}
+            </p>
           )}
         </div>
       </FUIGlassPanel>

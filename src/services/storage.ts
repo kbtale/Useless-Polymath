@@ -1,5 +1,13 @@
 export const DATE_FORMAT_CHANGED_EVENT = 'polymath:dateformat_changed';
 export const ACHIEVEMENT_UNLOCKED_EVENT = 'polymath:achievement_unlocked';
+export const SCORES_RESET_EVENT = 'polymath:scores_reset';
+
+export const getLocalDateKey = (date: Date = new Date()): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 export type DateFormat = 'DMY' | 'MDY' | 'YMD';
 
@@ -39,6 +47,9 @@ export interface ExportedBackupData {
     language: string;
     dateFormat: DateFormat;
     sidebarCollapsed: boolean;
+    hiddenModules?: string[];
+    hiddenCategories?: string[];
+    collapsedCategories?: string[];
   };
 }
 
@@ -354,7 +365,7 @@ class StorageService {
     this.setStreak(moduleId, newCurrentStreak);
     this.setHighScore(moduleId, newHighScore);
 
-    const todayDateKey = nowIso.slice(0, 10);
+    const todayDateKey = getLocalDateKey();
     const activity = this.getDailyActivity();
     activity[todayDateKey] = (activity[todayDateKey] || 0) + 1;
     this.setDailyActivity(activity);
@@ -449,6 +460,9 @@ class StorageService {
         language: this.getLanguage(),
         dateFormat: this.getDateFormat(),
         sidebarCollapsed: this.getSidebarCollapsed(),
+        hiddenModules: this.getHiddenModules(),
+        hiddenCategories: this.getHiddenCategories(),
+        collapsedCategories: this.getCollapsedCategories(),
       },
     };
     return JSON.stringify(backup, null, 2);
@@ -488,6 +502,19 @@ class StorageService {
         if (typeof parsed.settings.sidebarCollapsed === 'boolean') {
           this.setSidebarCollapsed(parsed.settings.sidebarCollapsed);
         }
+        if (Array.isArray(parsed.settings.hiddenModules)) {
+          this.setHiddenModules(parsed.settings.hiddenModules);
+        }
+        if (Array.isArray(parsed.settings.hiddenCategories)) {
+          this.setHiddenCategories(parsed.settings.hiddenCategories);
+        }
+        if (Array.isArray(parsed.settings.collapsedCategories)) {
+          this.setCollapsedCategories(parsed.settings.collapsedCategories);
+        }
+      }
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(SCORES_RESET_EVENT));
       }
 
       return true;
@@ -497,25 +524,38 @@ class StorageService {
     }
   }
 
+  private dispatchScoresReset(): void {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(SCORES_RESET_EVENT));
+    }
+  }
+
   resetModuleScores(moduleId: string): void {
     this.removeStreak(moduleId);
     this.removeHighScore(moduleId);
     this.removeItem(STORAGE_KEYS.moduleTelemetry(moduleId));
+    this.dispatchScoresReset();
   }
 
   resetAllScores(moduleIds: readonly { id: string }[] | readonly string[]): void {
     for (const item of moduleIds) {
       const id = typeof item === 'string' ? item : item.id;
-      this.resetModuleScores(id);
+      this.removeStreak(id);
+      this.removeHighScore(id);
+      this.removeItem(STORAGE_KEYS.moduleTelemetry(id));
     }
+    this.dispatchScoresReset();
   }
 
   resetAllAnalytics(): void {
     for (const moduleId of ALL_MODULE_IDS) {
-      this.resetModuleScores(moduleId);
+      this.removeStreak(moduleId);
+      this.removeHighScore(moduleId);
+      this.removeItem(STORAGE_KEYS.moduleTelemetry(moduleId));
     }
     this.removeItem(STORAGE_KEYS.DAILY_ACTIVITY);
     this.removeItem(STORAGE_KEYS.UNLOCKED_ACHIEVEMENTS);
+    this.dispatchScoresReset();
   }
 }
 

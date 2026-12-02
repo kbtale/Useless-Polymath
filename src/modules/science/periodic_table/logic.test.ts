@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ELEMENTS, getElementByNumber, getElementBySymbol } from './logic';
 
 describe('Periodic Table Logic', () => {
-  it('contains 103 elements', () => {
-    expect(ELEMENTS.length).toBe(103);
+  it('contains 118 elements', () => {
+    expect(ELEMENTS.length).toBe(118);
   });
 
   it('retrieves element by symbol case-insensitively', () => {

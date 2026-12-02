@@ -21,6 +21,18 @@ describe('Semaphore Logic', () => {
     expect(getSemaphorePattern('0')).toEqual(SEMAPHORE_MAP.k);
   });
 
+  it('assigns a unique unordered angle pair to every letter a-z', () => {
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz';
+    const seen = new Set<string>();
+    for (const char of alphabet) {
+      const { left, right } = SEMAPHORE_MAP[char];
+      const pairKey = [left, right].sort((a, b) => a - b).join(':');
+      expect(seen.has(pairKey)).toBe(false);
+      seen.add(pairKey);
+    }
+    expect(seen.size).toBe(26);
+  });
+
   it('returns rest position for unknown characters', () => {
     expect(getSemaphorePattern('?')).toEqual(SEMAPHORE_MAP.rest);
   });

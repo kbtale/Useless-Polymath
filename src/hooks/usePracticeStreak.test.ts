@@ -59,4 +59,18 @@ describe('usePracticeStreak', () => {
     expect(localStorage.getItem('polymath_streak_test_module')).toBe('0');
     expect(localStorage.getItem('polymath_high_test_module')).toBe('10');
   });
+
+  it('records incorrect attempts even when streak is already 0', () => {
+    const { result } = renderHook(() => usePracticeStreak('test_module'));
+
+    act(() => {
+      result.current.recordIncorrect();
+    });
+    expect(result.current.streak).toBe(0);
+    const raw = localStorage.getItem('polymath_telemetry_test_module');
+    expect(raw).not.toBeNull();
+    const parsed = JSON.parse(raw ?? '{}');
+    expect(parsed.attempts).toBe(1);
+    expect(parsed.correct).toBe(0);
+  });
 });

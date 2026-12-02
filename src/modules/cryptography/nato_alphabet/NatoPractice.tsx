@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FUIButton } from '@/components/core/FUIButton';
 import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
@@ -7,26 +7,25 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import { NATO_DICTIONARY } from './logic';
 import styles from './Nato.module.scss';
 
+const LETTER_KEYS = Object.keys(NATO_DICTIONARY).filter((k) => /^[A-Z]$/.test(k));
+
+const getRandomQuestion = () => {
+  const char = LETTER_KEYS[Math.floor(Math.random() * LETTER_KEYS.length)];
+  const correct = NATO_DICTIONARY[char];
+
+  const allWords = LETTER_KEYS.filter((k) => k !== char).map((k) => NATO_DICTIONARY[k]);
+  const distractors: string[] = [];
+  while (distractors.length < 3) {
+    const d = allWords[Math.floor(Math.random() * allWords.length)];
+    if (!distractors.includes(d)) distractors.push(d);
+  }
+
+  const nextOptions = [...distractors, correct].sort(() => Math.random() - 0.5);
+  return { char, correct, options: nextOptions };
+};
+
 export const NatoPractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('nato_alphabet');
-  const getRandomQuestion = () => {
-    const keys = Object.keys(NATO_DICTIONARY).filter((k) => Number.isNaN(parseInt(k, 10)));
-    const char = keys[Math.floor(Math.random() * keys.length)];
-    const correct = NATO_DICTIONARY[char];
-
-    const allWords = Object.values(NATO_DICTIONARY).filter(
-      (w) => Number.isNaN(parseInt(w, 10)) && w !== correct,
-    );
-    const distractors: string[] = [];
-    while (distractors.length < 3) {
-      const d = allWords[Math.floor(Math.random() * allWords.length)];
-      if (!distractors.includes(d)) distractors.push(d);
-    }
-
-    const nextOptions = [...distractors, correct].sort(() => Math.random() - 0.5);
-    return { char, correct, options: nextOptions };
-  };
-
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('nato_alphabet');
   const { t } = useTranslation(['nato_alphabet', 'common']);
 
   const [question, setQuestion] = useState(getRandomQuestion);
@@ -36,8 +35,21 @@ export const NatoPractice: React.FC = () => {
 
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
   const [score, setScore] = useState(0);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateQuestion = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setQuestion(getRandomQuestion());
     setFeedback(null);
   };
@@ -48,12 +60,12 @@ export const NatoPractice: React.FC = () => {
     if (selected === correctAnswer) {
       setFeedback('correct');
       setScore((s) => s + 10 + streak * 2);
-      setStreak((s) => s + 1);
-      setTimeout(generateQuestion, 1000);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateQuestion, 1000);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
-      setTimeout(generateQuestion, 1500);
+      recordIncorrect();
+      timerRef.current = window.setTimeout(generateQuestion, 1500);
     }
   };
 
@@ -71,39 +83,27 @@ export const NatoPractice: React.FC = () => {
           </div>
         </div>
 
-        {questionChar && (
-          <>
-            <div className={styles.flashcard}>
-              <span className={styles.flashLabel}>{t('what_is_nato')}</span>
-              <span className={styles.flashContent}>{questionChar}</span>
-            </div>
+        <div className={styles.flashcard}>
+          <span className={styles.flashLabel}>{t('what_is_nato')}</span>
+          <span className={styles.flashContent}>{questionChar}</span>
+        </div>
 
-            <div className={styles.optionsGrid}>
-              {options.map((opt, idx) => (
-                <FUIButton
-                  key={`${opt}-${idx}`}
-                  onClick={() => handleSelect(opt)}
-                  variant="outline"
-                  disabled={feedback !== null}
-                  style={{
-                    borderColor:
-                      feedback === 'correct' && opt === correctAnswer
-                        ? 'var(--text-highlight)'
-                        : feedback === 'incorrect' && opt === correctAnswer
-                          ? 'var(--text-highlight)'
-                          : feedback === 'incorrect' &&
-                              options.includes(opt) &&
-                              opt !== correctAnswer
-                            ? undefined
-                            : undefined,
-                  }}
-                >
-                  {opt}
-                </FUIButton>
-              ))}
-            </div>
-          </>
-        )}
+        <div className={styles.optionsGrid}>
+          {options.map((opt, idx) => (
+            <FUIButton
+              key={`${opt}-${idx}`}
+              onClick={() => handleSelect(opt)}
+              variant="outline"
+              disabled={feedback !== null}
+              style={{
+                borderColor:
+                  feedback !== null && opt === correctAnswer ? 'var(--text-highlight)' : undefined,
+              }}
+            >
+              {opt}
+            </FUIButton>
+          ))}
+        </div>
 
         {feedback === 'correct' && (
           <div className={`${styles.feedback} ${styles.correct}`}>

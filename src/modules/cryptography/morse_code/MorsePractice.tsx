@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -8,36 +8,58 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import { MORSE_CODE } from './logic';
 import styles from './Morse.module.scss';
 
-export const MorsePractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('morse_code');
-  const getRandomQuestion = () => {
-    const keys = Object.keys(MORSE_CODE).filter((k) => k !== ' ');
-    const char = keys[Math.floor(Math.random() * keys.length)];
-    return { char, morse: MORSE_CODE[char] };
-  };
+const getRandomQuestion = () => {
+  const keys = Object.keys(MORSE_CODE).filter((k) => k !== ' ');
+  const char = keys[Math.floor(Math.random() * keys.length)];
+  return { char, morse: MORSE_CODE[char] };
+};
 
+export const MorsePractice: React.FC = () => {
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('morse_code');
   const { t } = useTranslation(['morse_code', 'common']);
 
   const [question, setQuestion] = useState(getRandomQuestion);
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateQuestion = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setQuestion(getRandomQuestion());
     setInput('');
     setFeedback(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const checkAnswer = () => {
-    if (!question) return;
+    if (feedback !== null) {
+      if (feedback === 'incorrect') {
+        generateQuestion();
+      }
+      return;
+    }
+    const trimmed = input.trim();
+    if (!trimmed) return;
 
-    if (input.toUpperCase() === question.char) {
+    if (trimmed.toUpperCase() === question.char) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(generateQuestion, 1000);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateQuestion, 1000);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
@@ -50,21 +72,32 @@ export const MorsePractice: React.FC = () => {
           {t('streak', { ns: 'common' })}: {streak}
         </div>
 
-        {question && <div className={styles.flashcard}>{question.morse}</div>}
+        <div className={styles.flashcard}>{question.morse}</div>
 
         <div className={styles.inputWrap}>
           <CoreBaseInput
+            ref={inputRef}
+            aria-label={t('text_input')}
             value={input}
             onChangeValue={setInput}
             placeholder="?"
             maxLength={1}
+            allowedChars={/^[a-zA-Z0-9]*$/}
             transformToUpper={true}
             onEnter={checkAnswer}
+            disabled={feedback === 'correct'}
             className={styles.answerInput}
+            autoFocus
           />
         </div>
 
-        <FUIButton onClick={checkAnswer}>{t('submit', { ns: 'common' })}</FUIButton>
+        {feedback === 'incorrect' ? (
+          <FUIButton onClick={generateQuestion}>{t('next', { ns: 'common' })}</FUIButton>
+        ) : (
+          <FUIButton onClick={checkAnswer} disabled={!input.trim() || feedback === 'correct'}>
+            {t('submit', { ns: 'common' })}
+          </FUIButton>
+        )}
 
         {feedback === 'correct' && (
           <div className={`${styles.feedback} ${styles.correct}`}>
@@ -74,7 +107,7 @@ export const MorsePractice: React.FC = () => {
 
         {feedback === 'incorrect' && (
           <div className={`${styles.feedback} ${styles.incorrect}`}>
-            {t('incorrect', { ns: 'common' })} -&gt; {question?.char}
+            {t('incorrect', { ns: 'common' })} -&gt; {question.char}
           </div>
         )}
       </div>

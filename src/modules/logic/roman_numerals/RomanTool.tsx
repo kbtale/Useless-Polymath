@@ -26,14 +26,8 @@ export const RomanTool: React.FC = () => {
       const num = fromRoman(val);
       setDecimal(num.toString());
     } else {
-      const num = fromRoman(val);
-      if (!Number.isNaN(num)) {
-        if (toRoman(num) !== val) {
-          setDecimal(num.toString());
-        } else {
-          setDecimal(num.toString());
-        }
-      }
+      setDecimal('');
+      setError(t('invalid_roman', { defaultValue: 'Invalid Roman numeral' }));
     }
   };
 

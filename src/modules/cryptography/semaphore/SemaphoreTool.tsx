@@ -26,7 +26,7 @@ export const SemaphoreTool: React.FC = () => {
 
   const handleCharSelect = (char: string) => {
     setCurrentChar(char.toLowerCase());
-    setInputText(char);
+    setInputText(char === 'rest' ? '' : char);
   };
 
   return (

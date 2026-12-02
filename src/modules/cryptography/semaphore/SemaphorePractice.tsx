@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { CoreSemaphoreFigure } from '@/components/core/CoreSemaphoreFigure';
@@ -10,32 +10,56 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import { getSemaphorePattern } from './logic';
 import styles from './SemaphorePractice.module.scss';
 
-export const SemaphorePractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('semaphore');
-  const getRandomChar = () => {
-    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-    return chars[Math.floor(Math.random() * chars.length)];
-  };
+const getRandomChar = () => {
+  const chars = 'abcdefghijklmnopqrstuvwxyz';
+  return chars[Math.floor(Math.random() * chars.length)];
+};
 
+export const SemaphorePractice: React.FC = () => {
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('semaphore');
   const { t } = useTranslation(['semaphore', 'common']);
   const [targetChar, setTargetChar] = useState(getRandomChar);
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateNew = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setTargetChar(getRandomChar());
     setInput('');
     setFeedback(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const checkAnswer = () => {
-    if (input.toLowerCase() === targetChar.toLowerCase()) {
+    if (feedback !== null) {
+      if (feedback === 'incorrect') {
+        generateNew();
+      }
+      return;
+    }
+    const trimmed = input.trim();
+    if (!trimmed) return;
+
+    if (trimmed.toLowerCase() === targetChar.toLowerCase()) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(generateNew, 1000);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateNew, 1000);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
@@ -58,19 +82,36 @@ export const SemaphorePractice: React.FC = () => {
         </div>
 
         <div className={styles.right}>
-          <div className={styles.inputLabel}>{t('enter_character', 'Enter Character')}</div>
+          <label htmlFor="semaphore-practice-input" className={styles.inputLabel}>
+            {t('enter_character', 'Enter Character')}
+          </label>
           <CoreBaseInput
+            ref={inputRef}
+            id="semaphore-practice-input"
             value={input}
             onChangeValue={setInput}
             onEnter={checkAnswer}
             maxLength={1}
+            allowedChars={/^[a-zA-Z]*$/}
+            disabled={feedback === 'correct'}
             autoFocus
             transformToUpper
           />
           <div className={styles.submitBtn}>
-            <FUIButton onClick={checkAnswer} variant="solid" className={styles.wideButton}>
-              {t('submit', 'SUBMIT')}
-            </FUIButton>
+            {feedback === 'incorrect' ? (
+              <FUIButton onClick={generateNew} variant="solid" className={styles.wideButton}>
+                {t('common:next', 'Next')}
+              </FUIButton>
+            ) : (
+              <FUIButton
+                onClick={checkAnswer}
+                variant="solid"
+                className={styles.wideButton}
+                disabled={!input.trim() || feedback === 'correct'}
+              >
+                {t('common:submit', 'SUBMIT')}
+              </FUIButton>
+            )}
           </div>
         </div>
       </div>

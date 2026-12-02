@@ -71,7 +71,14 @@ export const HexTool: React.FC = () => {
 
         <div className={styles.inputGroup}>
           <div className={styles.label}>BINARY (Base 2)</div>
-          <div className={styles.binGroup}>{bin.match(/.{1,4}/g)?.join(' ') || bin}</div>
+          <div className={styles.binGroup}>
+            {bin
+              ? bin
+                  .padStart(Math.ceil(bin.length / 4) * 4, '0')
+                  .match(/.{1,4}/g)
+                  ?.join(' ')
+              : ''}
+          </div>
         </div>
       </div>
     </FUIGlassPanel>
