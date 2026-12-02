@@ -78,5 +78,13 @@
   "difficulty_easy": "Fácil",
   "difficulty_normal": "Normal",
   "difficulty_hard": "Difícil",
+  "play_audio": "Reproducir Audio",
+  "stop_audio": "Detener",
+  "telegraph_key": "Mantener Tecla Telegráfica",
+  "letter_space": "Espacio",
+  "speak_audio": "Pronunciar",
+  "tactile_sfx": "Efectos de Sonido",
+  "sfx_on": "ACTIVO",
+  "sfx_off": "INACTIVO",
   "confirm_reset_all": "¿Estás seguro de que quieres restablecer todas las rachas y puntuaciones máximas? Esta acción no se puede deshacer."
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { audioService } from '@/services/audio';
 import { SCORES_RESET_EVENT, storageService } from '@/services/storage';
 
 export function usePracticeStreak(moduleId: string) {
@@ -36,6 +37,7 @@ export function usePracticeStreak(moduleId: string) {
 
   const recordCorrect = useCallback(() => {
     const result = storageService.recordPracticeAttempt(moduleId, true);
+    audioService.playSfx(result.newlyUnlocked.length > 0 ? 'achievement' : 'correct');
     streakRef.current = result.telemetry.currentStreak;
     setStreakState(result.telemetry.currentStreak);
     setHighScoreState(result.telemetry.highScore);
@@ -44,6 +46,7 @@ export function usePracticeStreak(moduleId: string) {
 
   const recordIncorrect = useCallback(() => {
     const result = storageService.recordPracticeAttempt(moduleId, false);
+    audioService.playSfx('incorrect');
     streakRef.current = result.telemetry.currentStreak;
     setStreakState(result.telemetry.currentStreak);
     setHighScoreState(result.telemetry.highScore);

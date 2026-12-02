@@ -5,6 +5,7 @@ import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
 import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import { usePracticeStreak } from '@/hooks/usePracticeStreak';
+import { audioService } from '@/services/audio';
 import { MORSE_CODE } from './logic';
 import styles from './Morse.module.scss';
 
@@ -73,6 +74,10 @@ export const MorsePractice: React.FC = () => {
         </div>
 
         <div className={styles.flashcard}>{question.morse}</div>
+
+        <FUIButton variant="outline" onClick={() => audioService.playMorseSequence(question.morse)}>
+          {t('play_audio', { ns: 'common', defaultValue: 'Play Audio' })}
+        </FUIButton>
 
         <div className={styles.inputWrap}>
           <CoreBaseInput

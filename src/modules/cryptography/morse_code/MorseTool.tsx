@@ -1,8 +1,10 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
+import { FUIButton } from '@/components/core/FUIButton';
 import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
+import { audioService } from '@/services/audio';
 import { decodeMorse, encodeMode } from './logic';
 import styles from './Morse.module.scss';
 
@@ -10,6 +12,15 @@ export const MorseTool: React.FC = () => {
   const { t } = useTranslation(['morse_code', 'common']);
   const [textInput, setTextInput] = useState('');
   const [morseInput, setMorseInput] = useState('');
+  const [isKeyDown, setIsKeyDown] = useState(false);
+  const keyDownAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    return () => {
+      audioService.stopMorse();
+      audioService.stopTelegraphTone();
+    };
+  }, []);
 
   const handleTextChange = (val: string) => {
     setTextInput(val);
@@ -19,6 +30,28 @@ export const MorseTool: React.FC = () => {
   const handleMorseChange = (val: string) => {
     setMorseInput(val);
     setTextInput(decodeMorse(val));
+  };
+
+  const handleKeyPressStart = () => {
+    if (isKeyDown) return;
+    setIsKeyDown(true);
+    keyDownAtRef.current = Date.now();
+    audioService.startTelegraphTone();
+  };
+
+  const handleKeyPressEnd = () => {
+    if (!isKeyDown) return;
+    setIsKeyDown(false);
+    audioService.stopTelegraphTone();
+    const heldMs = Date.now() - keyDownAtRef.current;
+    const symbol = heldMs >= 200 ? '-' : '.';
+    const nextMorse = `${morseInput}${symbol}`;
+    handleMorseChange(nextMorse);
+  };
+
+  const appendSpace = () => {
+    if (!morseInput || morseInput.endsWith(' ')) return;
+    handleMorseChange(`${morseInput} `);
   };
 
   return (
@@ -51,6 +84,30 @@ export const MorseTool: React.FC = () => {
             placeholder="... --- ..."
             allowedChars={/^[.\-/\s]*$/}
           />
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center' }}>
+          <FUIButton
+            variant="solid"
+            disabled={!morseInput.trim()}
+            onClick={() => audioService.playMorseSequence(morseInput)}
+          >
+            {t('play_audio', { ns: 'common', defaultValue: 'Play Audio' })}
+          </FUIButton>
+          <FUIButton variant="outline" onClick={() => audioService.stopMorse()}>
+            {t('stop_audio', { ns: 'common', defaultValue: 'Stop' })}
+          </FUIButton>
+          <FUIButton
+            variant={isKeyDown ? 'solid' : 'outline'}
+            onPointerDown={handleKeyPressStart}
+            onPointerUp={handleKeyPressEnd}
+            onPointerLeave={handleKeyPressEnd}
+          >
+            {t('telegraph_key', { ns: 'common', defaultValue: 'Hold Telegraph Key' })}
+          </FUIButton>
+          <FUIButton variant="outline" onClick={appendSpace}>
+            {t('letter_space', { ns: 'common', defaultValue: 'Space' })}
+          </FUIButton>
         </div>
 
         <div className={styles.visualOutput}>
