@@ -1,69 +1,59 @@
+import {
+  Toast,
+  ToastClose,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  toast,
+} from '@ui-sdk/react/toast';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ACHIEVEMENT_UNLOCKED_EVENT, type AchievementUnlockedDetail } from '@/services/storage';
 import styles from './AchievementToast.module.scss';
 
-interface ActiveToast extends AchievementUnlockedDetail {
-  instanceId: string;
-}
-
 export const AchievementToast: React.FC = () => {
   const { t } = useTranslation(['stats', 'common']);
-  const [toasts, setToasts] = useState<ActiveToast[]>([]);
 
   useEffect(() => {
     const handleUnlock = (event: Event) => {
       const customEvent = event as CustomEvent<AchievementUnlockedDetail>;
       if (!customEvent.detail) return;
 
-      const newToast: ActiveToast = {
-        ...customEvent.detail,
-        instanceId: `${customEvent.detail.id}_${Date.now()}`,
-      };
-
-      setToasts((prev) => [...prev, newToast]);
-
-      setTimeout(() => {
-        setToasts((prev) => prev.filter((item) => item.instanceId !== newToast.instanceId));
-      }, 5000);
+      const title = t(customEvent.detail.titleKey, { defaultValue: customEvent.detail.id });
+      const description = t(customEvent.detail.descriptionKey, { defaultValue: '' });
+      toast(title, {
+        description,
+        duration: 5000,
+      });
     };
 
     window.addEventListener(ACHIEVEMENT_UNLOCKED_EVENT, handleUnlock);
     return () => window.removeEventListener(ACHIEVEMENT_UNLOCKED_EVENT, handleUnlock);
-  }, []);
-
-  const dismissToast = (instanceId: string) => {
-    setToasts((prev) => prev.filter((item) => item.instanceId !== instanceId));
-  };
-
-  if (toasts.length === 0) return null;
+  }, [t]);
 
   return (
-    <aside
+    <ToastRegion
       className={styles.toastContainer}
-      aria-label="Achievement notifications"
-      aria-live="polite"
+      aria-label={t('achievement_unlocked_banner', { defaultValue: 'Notifications' })}
     >
-      {toasts.map((toast) => (
-        <div key={toast.instanceId} className={styles.toast} role="alert">
+      {() => (
+        <Toast className={styles.toast}>
           <div className={styles.toastContent}>
             <span className={styles.toastTag}>
               {t('achievement_unlocked_banner', { defaultValue: 'Achievement Unlocked' })}
             </span>
-            <h4 className={styles.toastTitle}>{t(toast.titleKey, { defaultValue: toast.id })}</h4>
-            <p className={styles.toastDesc}>{t(toast.descriptionKey, { defaultValue: '' })}</p>
+            <ToastTitle className={styles.toastTitle} />
+            <ToastDescription className={styles.toastDesc} />
           </div>
-          <button
-            type="button"
+          <ToastClose
             className={styles.closeButton}
-            onClick={() => dismissToast(toast.instanceId)}
             aria-label={t('close', { ns: 'common', defaultValue: 'Close' })}
           >
             ×
-          </button>
-        </div>
-      ))}
-    </aside>
+          </ToastClose>
+        </Toast>
+      )}
+    </ToastRegion>
   );
 };

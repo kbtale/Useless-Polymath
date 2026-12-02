@@ -1,6 +1,13 @@
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from '@ui-sdk/react/dialog';
 import clsx from 'clsx';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type DateFormat, storageService } from '@/services/storage';
 import { formatDefaultTitle, toTitleCase } from '@/utils/text';
@@ -33,9 +40,6 @@ export interface SettingsModalProps {
   scoresVersion: number;
 }
 
-const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
@@ -55,8 +59,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [dateFormat, setDateFormatState] = useState<DateFormat>(() =>
     storageService.getDateFormat(),
   );
-  const modalRef = useRef<HTMLDivElement>(null);
-  const triggerElementRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -64,85 +66,32 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    triggerElementRef.current = document.activeElement as HTMLElement | null;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-
-      if (e.key === 'Tab' && modalRef.current) {
-        const focusableElements = Array.from(
-          modalRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        );
-        if (focusableElements.length === 0) return;
-
-        const firstElement = focusableElements[0];
-        const lastElement = focusableElements[focusableElements.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
-            e.preventDefault();
-            lastElement.focus();
-          }
-        } else {
-          if (document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement.focus();
-          }
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-
-    const initialFocusTimeout = setTimeout(() => {
-      if (modalRef.current) {
-        const focusable = modalRef.current.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-        focusable?.focus();
-      }
-    }, 0);
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      clearTimeout(initialFocusTimeout);
-      triggerElementRef.current?.focus();
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
     storageService.setLanguage(lng);
   };
 
+  const currentLang = (i18n.language || 'en').slice(0, 2);
+
   return (
-    <div className={styles.modalOverlay}>
-      <div
-        ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-dialog-title"
-        className={styles.settingsModal}
-      >
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogBackdrop className={styles.modalOverlay} />
+      <DialogContent aria-labelledby="settings-dialog-title" className={styles.settingsModal}>
         <div className={styles.modalHeader}>
-          <h2 id="settings-dialog-title" className={styles.modalTitle}>
+          <DialogTitle id="settings-dialog-title" className={styles.modalTitle}>
             {t('settings', 'Settings')}
-          </h2>
-          <button
-            type="button"
+          </DialogTitle>
+          <DialogClose
             aria-label={t('close', { ns: 'common', defaultValue: 'Close settings' })}
             className={styles.closeBtn}
-            onClick={onClose}
           >
             ×
-          </button>
+          </DialogClose>
         </div>
 
         <div className={styles.modalBody}>
@@ -176,7 +125,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     key={lng}
                     aria-label={`Switch language to ${lng.toUpperCase()}`}
                     onClick={() => changeLanguage(lng)}
-                    variant={i18n.language === lng ? 'solid' : 'outline'}
+                    variant={currentLang === lng ? 'solid' : 'outline'}
                     style={{
                       padding: '0.25rem 0.75rem',
                       minHeight: '32px',
@@ -204,9 +153,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
                 className={styles.selectInput}
               >
-                <option value="DMY">DD / MM / YYYY (Day - Month - Year)</option>
-                <option value="MDY">MM / DD / YYYY (Month - Day - Year)</option>
-                <option value="YMD">YYYY / MM / DD (Year - Month - Day)</option>
+                <option value="DMY">DD / MM / YYYY</option>
+                <option value="MDY">MM / DD / YYYY</option>
+                <option value="YMD">YYYY / MM / DD</option>
               </select>
             </div>
 
@@ -314,7 +263,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };

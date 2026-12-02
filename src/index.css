@@ -1,3 +1,11 @@
+@layer ui-sdk;
+
+@layer ui-sdk {
+  :where([data-slot][hidden]:not([hidden='until-found'])) {
+    display: none;
+  }
+}
+
 :root {
   font-family: var(--font-primary, system-ui, Avenir, Helvetica, Arial, sans-serif);
   line-height: 1.5;
@@ -10,13 +18,14 @@
   --bg-canvas: #ffffff;
   --line-color: #000000;
   --text-main: #000000;
-  --text-dim: #666666;
+  --text-dim: #595959;
   --text-highlight: #000000;
   --hover-bg: #f0f0f0;
-  --color-error: #ff3333;
+  --color-error: #c81e2b;
+  --heatmap-base: var(--line-color);
 
-  --font-primary: "JetBrains Mono", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-primary: 'JetBrains Mono', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 
   --radius-card: 0px;
   --radius-inner-card: 0px;
@@ -54,18 +63,19 @@
   --crosshair-display: block;
 }
 
-[data-style="mono"] {
+[data-style='mono'] {
   color-scheme: light;
   --bg-canvas: #ffffff;
   --line-color: #292929;
   --text-main: #292929;
-  --text-dim: #737373;
+  --text-dim: #595959;
   --text-highlight: #000000;
   --hover-bg: #f5f5f5;
-  --color-error: #ec2e3a;
+  --color-error: #c81e2b;
+  --heatmap-base: #292929;
 
-  --font-primary: "Helvetica Neue", "Inter", sans-serif;
-  --font-mono: "Space Mono", monospace;
+  --font-primary: 'Helvetica Neue', 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
 
   --radius-card: 0px;
   --radius-inner-card: 0px;
@@ -103,18 +113,19 @@
   --crosshair-display: block;
 }
 
-[data-style="wellfound"] {
+[data-style='wellfound'] {
   color-scheme: light;
   --bg-canvas: #f8f9fa;
-  --line-color: #e9ecef;
+  --line-color: #ced4da;
   --text-main: #051316;
   --text-dim: #495057;
-  --text-highlight: #ec2e3a;
-  --hover-bg: #fff4f6;
-  --color-error: #ec2e3a;
+  --text-highlight: #c81e2b;
+  --hover-bg: #fff0f2;
+  --color-error: #c81e2b;
+  --heatmap-base: #051316;
 
-  --font-primary: "Inter", sans-serif;
-  --font-mono: "Space Mono", monospace;
+  --font-primary: 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
 
   --radius-card: 16px;
   --radius-inner-card: 12px;
@@ -125,8 +136,8 @@
   --shadow-button: rgba(0, 0, 0, 0.02) 0px 2px 4px;
   --shadow-button-hover: rgba(0, 0, 0, 0.06) 0px 9px 20px 0px;
 
-  --panel-border: none;
-  --panel-inner-border: none;
+  --panel-border: 1px solid #e9ecef;
+  --panel-inner-border: 1px solid #e9ecef;
   --panel-padding: 0rem;
   --corner-decorations-display: none;
 
@@ -136,34 +147,35 @@
   --btn-solid-bg: var(--text-main);
   --btn-solid-text: var(--bg-canvas);
 
-  --border-header: none;
+  --border-header: 1px solid #e9ecef;
   --bg-header: #ffffff;
   --color-square: var(--text-main);
   --square-display: none;
-  --border-sidebar: none;
+  --border-sidebar: 1px solid #f1d4d8;
   --bg-sidebar: #fff4f6;
   --border-sidebar-footer: none;
   --bg-content-area: #ffffff;
-  --border-statusbar: none;
+  --border-statusbar: 1px solid #e9ecef;
   --bg-statusbar: #ffffff;
-  --border-tabs: none;
+  --border-tabs: 1px solid #e9ecef;
   --bg-tabs: #ffffff;
   --tab-border-active: var(--text-highlight);
   --crosshair-display: none;
 }
 
-[data-style="ori"] {
+[data-style='ori'] {
   color-scheme: dark;
   --bg-canvas: #0a0a0a;
-  --line-color: #1a1a1a;
+  --line-color: #363636;
   --text-main: #f5f5f5;
-  --text-dim: #bfbfbf;
-  --text-highlight: #ff4f2b;
-  --hover-bg: #111111;
-  --color-error: #ff4f2b;
+  --text-dim: #b8b8b8;
+  --text-highlight: #ff6b4a;
+  --hover-bg: #161616;
+  --color-error: #ff6b4a;
+  --heatmap-base: #ff6b4a;
 
-  --font-primary: "Poppins", "Inter", sans-serif;
-  --font-mono: "Space Mono", monospace;
+  --font-primary: 'Poppins', 'Inter', sans-serif;
+  --font-mono: 'Space Mono', monospace;
 
   --radius-card: 0px;
   --radius-inner-card: 0px;
@@ -175,7 +187,7 @@
   --shadow-button-hover: none;
 
   --panel-border: 1px solid var(--line-color);
-  --panel-inner-border: none;
+  --panel-inner-border: 1px solid #262626;
   --panel-padding: 0.5rem;
   --corner-decorations-display: none;
 
@@ -201,18 +213,19 @@
   --crosshair-display: none;
 }
 
-[data-style="motherduck"] {
+[data-style='motherduck'] {
   color-scheme: light;
   --bg-canvas: #f4efea;
   --line-color: #383838;
-  --text-main: #383838;
-  --text-dim: #818181;
-  --text-highlight: #6fc2ff;
+  --text-main: #262626;
+  --text-dim: #5c5752;
+  --text-highlight: #0066b3;
   --hover-bg: #ffffff;
-  --color-error: #ff7169;
+  --color-error: #c62828;
+  --heatmap-base: #383838;
 
-  --font-primary: "Space Mono", monospace;
-  --font-mono: "Space Mono", monospace;
+  --font-primary: 'Space Mono', monospace;
+  --font-mono: 'Space Mono', monospace;
 
   --radius-card: 0px;
   --radius-inner-card: 0px;
@@ -228,7 +241,7 @@
   --panel-padding: 0.5rem;
   --corner-decorations-display: block;
 
-  --btn-hover-bg: var(--text-highlight);
+  --btn-hover-bg: #6fc2ff;
   --btn-hover-text: #000000;
   --btn-hover-border: var(--line-color);
   --btn-solid-bg: var(--line-color);
@@ -236,7 +249,7 @@
 
   --border-header: 2px solid var(--line-color);
   --bg-header: #f4efea;
-  --color-square: var(--text-highlight);
+  --color-square: #6fc2ff;
   --square-display: block;
   --border-sidebar: 2px solid var(--line-color);
   --bg-sidebar: #f4efea;
@@ -287,8 +300,8 @@ body {
   font-family: var(--font-primary);
   min-width: 320px;
   transition:
-    background-color 0.3s ease,
-    color 0.3s ease;
+    background-color 0.25s ease,
+    color 0.25s ease;
 }
 
 h1 {
@@ -307,15 +320,27 @@ button {
   background-color: var(--hover-bg);
   color: var(--text-main);
   cursor: pointer;
-  transition: border-color 0.25s;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.12s ease;
 }
 
 button:hover {
   border-color: var(--line-color);
 }
 
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--text-highlight);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
 }
 
 ::-webkit-scrollbar {
