@@ -183,24 +183,30 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   const currentModule = MODULES.find((m) => m.id === activeModule);
 
+  const isSpecialRoute = activeModule === 'daily' || activeModule === 'review';
+
   const categoryName =
     activeModule === 'daily'
       ? t('daily_label', { defaultValue: 'Daily' })
-      : currentModule
-        ? toTitleCase(t(currentModule.categoryKey, { ns: 'common' }))
-        : 'UNKNOWN';
+      : activeModule === 'review'
+        ? t('smart_review_tab', { defaultValue: 'Smart Review' })
+        : currentModule
+          ? toTitleCase(t(currentModule.categoryKey, { ns: 'common' }))
+          : 'UNKNOWN';
 
   const moduleName =
     activeModule === 'daily'
       ? t('daily_gauntlet_title', { defaultValue: 'Daily Polymath Gauntlet' })
-      : currentModule
-        ? toTitleCase(
-            t(currentModule.id, {
-              ns: 'navigation',
-              defaultValue: formatDefaultTitle(currentModule.id),
-            }),
-          )
-        : 'UNKNOWN';
+      : activeModule === 'review'
+        ? t('blitz_tab', { defaultValue: 'Smart Review & 60s Blitz' })
+        : currentModule
+          ? toTitleCase(
+              t(currentModule.id, {
+                ns: 'navigation',
+                defaultValue: formatDefaultTitle(currentModule.id),
+              }),
+            )
+          : 'UNKNOWN';
 
   return (
     <div className={styles.appShell}>
@@ -340,6 +346,17 @@ export const AppShell: React.FC<AppShellProps> = ({
               >
                 {t('daily_gauntlet_title', { defaultValue: 'Daily Gauntlet' })}
               </button>
+              <button
+                type="button"
+                aria-current={activeModule === 'review' ? 'page' : undefined}
+                className={clsx(styles.menuItem, activeModule === 'review' && styles.active)}
+                onClick={() => {
+                  onModuleChange('review');
+                  setIsMobileMenuOpen(false);
+                }}
+              >
+                {t('smart_review_tab', { defaultValue: 'Smart Review & Blitz' })}
+              </button>
             </div>
             {categories
               .filter((catKey) => {
@@ -421,7 +438,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             {`${t('home')} > ${categoryName} > ${moduleName}`}
           </div>
 
-          {activeModule !== 'daily' && (
+          {!isSpecialRoute && (
             <div className={styles.tabs} role="tablist" aria-label="Module Views">
               <div className={styles.tabGroup}>
                 <button

@@ -70,5 +70,13 @@
   "daily_share": "Share Score Grid",
   "daily_copied": "Daily score copied to clipboard!",
   "daily_finish": "View Summary",
+  "smart_review_title": "Weakest Skills Review",
+  "smart_review_tab": "Smart Review",
+  "blitz_title": "60s Polymath Blitz",
+  "blitz_tab": "60s Blitz",
+  "blitz_desc": "Answer as many cross-domain questions as you can in 60 seconds.",
+  "difficulty_easy": "Easy",
+  "difficulty_normal": "Normal",
+  "difficulty_hard": "Hard",
   "confirm_reset_all": "Are you sure you want to reset all practice streaks and high scores? This action cannot be undone."
 }

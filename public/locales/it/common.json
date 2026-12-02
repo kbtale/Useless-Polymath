@@ -70,5 +70,13 @@
   "daily_share": "Condividi Risultato",
   "daily_copied": "Risultato giornaliero copiato negli appunti!",
   "daily_finish": "Vedi Riepilogo",
+  "smart_review_title": "Ripasso Abilità Deboli",
+  "smart_review_tab": "Ripasso Intelligente",
+  "blitz_title": "Blitz Polimata 60s",
+  "blitz_tab": "Blitz 60s",
+  "blitz_desc": "Rispondi a quante più domande multidisciplinari riesci in 60 secondi.",
+  "difficulty_easy": "Facile",
+  "difficulty_normal": "Normale",
+  "difficulty_hard": "Difficile",
   "confirm_reset_all": "Sei sicuro di voler reimpostare tutte le serie e i punteggi più alti? Questa azione non può essere annullata."
 }
