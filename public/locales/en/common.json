@@ -78,5 +78,13 @@
   "difficulty_easy": "Easy",
   "difficulty_normal": "Normal",
   "difficulty_hard": "Hard",
+  "play_audio": "Play Audio",
+  "stop_audio": "Stop",
+  "telegraph_key": "Hold Telegraph Key",
+  "letter_space": "Space",
+  "speak_audio": "Speak Aloud",
+  "tactile_sfx": "Tactile Sound Effects",
+  "sfx_on": "ON",
+  "sfx_off": "OFF",
   "confirm_reset_all": "Are you sure you want to reset all practice streaks and high scores? This action cannot be undone."
 }

@@ -9,6 +9,7 @@ import clsx from 'clsx';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { audioService } from '@/services/audio';
 import { type DateFormat, storageService } from '@/services/storage';
 import { formatDefaultTitle, toTitleCase } from '@/utils/text';
 import { FUIButton } from '../core/FUIButton';
@@ -59,10 +60,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [dateFormat, setDateFormatState] = useState<DateFormat>(() =>
     storageService.getDateFormat(),
   );
+  const [sfxEnabled, setSfxEnabledState] = useState<boolean>(() => audioService.isSfxEnabled());
 
   useEffect(() => {
     if (isOpen) {
       setDateFormatState(storageService.getDateFormat());
+      setSfxEnabledState(audioService.isSfxEnabled());
     }
   }, [isOpen]);
 
@@ -157,6 +160,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <option value="MDY">MM / DD / YYYY</option>
                 <option value="YMD">YYYY / MM / DD</option>
               </select>
+            </div>
+
+            <div className={styles.settingsRow}>
+              <span className={styles.rowLabel}>
+                {t('tactile_sfx', { defaultValue: 'Tactile Sound Effects' })}
+              </span>
+              <FUIButton
+                variant={sfxEnabled ? 'solid' : 'outline'}
+                onClick={() => {
+                  const next = !sfxEnabled;
+                  setSfxEnabledState(next);
+                  audioService.setSfxEnabled(next);
+                  if (next) audioService.playSfx('correct');
+                }}
+                style={{ padding: '0.3rem 0.75rem', fontSize: '0.72rem' }}
+              >
+                {sfxEnabled
+                  ? t('sfx_on', { defaultValue: 'ON' })
+                  : t('sfx_off', { defaultValue: 'OFF' })}
+              </FUIButton>
             </div>
 
             <div

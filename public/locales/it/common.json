@@ -78,5 +78,13 @@
   "difficulty_easy": "Facile",
   "difficulty_normal": "Normale",
   "difficulty_hard": "Difficile",
+  "play_audio": "Riproduci Audio",
+  "stop_audio": "Ferma",
+  "telegraph_key": "Tieni Premuto Telegrafo",
+  "letter_space": "Spazio",
+  "speak_audio": "Pronuncia",
+  "tactile_sfx": "Effetti Sonori",
+  "sfx_on": "ATTIVO",
+  "sfx_off": "SPENTO",
   "confirm_reset_all": "Sei sicuro di voler reimpostare tutte le serie e i punteggi più alti? Questa azione non può essere annullata."
 }
