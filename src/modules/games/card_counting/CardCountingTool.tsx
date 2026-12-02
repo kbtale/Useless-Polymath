@@ -38,14 +38,11 @@ export const CardCountingTool: React.FC = () => {
   const [runningCount, setRunningCount] = useState(0);
 
   const handleDeal = () => {
-    setDeck((prevDeck) => {
-      const { card, remainingDeck } = dealCard(prevDeck);
-      if (card) {
-        setCurrentCard(card);
-        setRunningCount((prev) => prev + getHiLoValue(card.rank));
-      }
-      return remainingDeck;
-    });
+    const { card, remainingDeck } = dealCard(deck);
+    if (!card) return;
+    setDeck(remainingDeck);
+    setCurrentCard(card);
+    setRunningCount((prev) => prev + getHiLoValue(card.rank));
   };
 
   const handleReset = () => {

@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { storageService } from '@/services/storage';
+import { type DateFormat, storageService } from '@/services/storage';
 import { formatDefaultTitle, toTitleCase } from '@/utils/text';
 import { FUIButton } from '../core/FUIButton';
 import styles from './AppShell.module.scss';
@@ -52,8 +52,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   scoresVersion,
 }) => {
   const { t, i18n } = useTranslation(['common', 'navigation']);
+  const [dateFormat, setDateFormatState] = useState<DateFormat>(() =>
+    storageService.getDateFormat(),
+  );
   const modalRef = useRef<HTMLDivElement>(null);
   const triggerElementRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setDateFormatState(storageService.getDateFormat());
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -187,10 +196,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <select
                 id="settings-date-format-select"
                 aria-label={t('date_format', 'Date Format')}
-                value={storageService.getDateFormat()}
-                onChange={(e) =>
-                  storageService.setDateFormat(e.target.value as 'DMY' | 'MDY' | 'YMD')
-                }
+                value={dateFormat}
+                onChange={(e) => {
+                  const next = e.target.value as DateFormat;
+                  setDateFormatState(next);
+                  storageService.setDateFormat(next);
+                }}
                 className={styles.selectInput}
               >
                 <option value="DMY">DD / MM / YYYY (Day - Month - Year)</option>

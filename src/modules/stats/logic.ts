@@ -2,6 +2,7 @@ import {
   ACHIEVEMENTS,
   type AchievementDefinition,
   ALL_MODULE_IDS,
+  getLocalDateKey,
   MODULE_CATEGORIES,
   type ModuleTelemetry,
 } from '@/services/storage';
@@ -91,7 +92,6 @@ export const calculateCategoryMasteries = (
 
     const accuracyRate = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
-    // Mastery calculation blends accuracy, practice breadth, and streak
     const coverageFraction = moduleIds.length > 0 ? practicedModulesCount / moduleIds.length : 0;
     const streakBonus = Math.min(30, highestStreak * 3);
     const volumeScore = Math.min(30, totalCorrect);
@@ -136,7 +136,7 @@ export const calculateGlobalAggregates = (
 
   const overallAccuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getLocalDateKey();
   const activeStreakToday = dailyActivity[todayIso] || 0;
 
   return {
@@ -161,7 +161,7 @@ export const generateLast30DaysActivity = (
   for (let i = 29; i >= 0; i--) {
     const targetDate = new Date(now);
     targetDate.setDate(now.getDate() - i);
-    const dateString = targetDate.toISOString().slice(0, 10);
+    const dateString = getLocalDateKey(targetDate);
     const dayLabel = targetDate.toLocaleDateString(undefined, {
       month: 'short',
       day: 'numeric',

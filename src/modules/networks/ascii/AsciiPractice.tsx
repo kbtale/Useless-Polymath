@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -9,17 +9,17 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import styles from './Ascii.module.scss';
 import { codeToChar } from './logic';
 
-export const AsciiPractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('ascii');
-  const getRandomProblem = () => {
-    const code = Math.floor(Math.random() * (126 - 33 + 1)) + 33;
-    return {
-      code,
-      char: codeToChar(code),
-      mode: Math.random() > 0.5 ? 'charToCode' : 'codeToChar',
-    };
+const getRandomProblem = () => {
+  const code = Math.floor(Math.random() * (126 - 33 + 1)) + 33;
+  return {
+    code,
+    char: codeToChar(code),
+    mode: Math.random() > 0.5 ? 'charToCode' : 'codeToChar',
   };
+};
 
+export const AsciiPractice: React.FC = () => {
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('ascii');
   const { t } = useTranslation(['ascii', 'common']);
   const [problem, setProblem] = useState(getRandomProblem);
   const targetCode = problem.code;
@@ -28,28 +28,56 @@ export const AsciiPractice: React.FC = () => {
 
   const [userAnswer, setUserAnswer] = useState('');
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'incorrect'>('idle');
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateProblem = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setProblem(getRandomProblem());
     setUserAnswer('');
     setFeedback('idle');
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
+  const expectedAnswer = mode === 'charToCode' ? String(targetCode) : targetChar;
+
   const handleSubmit = () => {
-    let corrected = false;
-    if (mode === 'charToCode') {
-      if (parseInt(userAnswer, 10) === targetCode) corrected = true;
-    } else {
-      if (userAnswer === targetChar) corrected = true;
+    if (feedback !== 'idle') {
+      if (feedback === 'incorrect') {
+        generateProblem();
+      }
+      return;
     }
 
-    if (corrected) {
+    if (!userAnswer) return;
+
+    let isCorrect = false;
+    if (mode === 'charToCode') {
+      const trimmed = userAnswer.trim();
+      if (!/^\d+$/.test(trimmed)) return;
+      isCorrect = parseInt(trimmed, 10) === targetCode;
+    } else {
+      isCorrect = userAnswer === targetChar;
+    }
+
+    if (isCorrect) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(generateProblem, 1000);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateProblem, 1000);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
@@ -75,11 +103,18 @@ export const AsciiPractice: React.FC = () => {
 
           <div className={styles.inputWrap}>
             <CoreBaseInput
+              ref={inputRef}
+              aria-label={
+                mode === 'charToCode' ? t('label_convert_to_dec') : t('label_convert_to_char')
+              }
               value={userAnswer}
               onChangeValue={setUserAnswer}
               onEnter={handleSubmit}
-              maxLength={3}
+              maxLength={mode === 'charToCode' ? 3 : 1}
+              allowedChars={mode === 'charToCode' ? /^[0-9]*$/ : undefined}
+              disabled={feedback === 'correct'}
               placeholder="?"
+              autoFocus
               className={clsx(
                 styles.practiceInput,
                 feedback === 'correct' && styles.correct,
@@ -88,7 +123,19 @@ export const AsciiPractice: React.FC = () => {
             />
           </div>
 
-          <FUIButton onClick={handleSubmit}>{t('submit', { ns: 'common' })}</FUIButton>
+          {feedback === 'incorrect' ? (
+            <FUIButton onClick={generateProblem}>{t('next', { ns: 'common' })}</FUIButton>
+          ) : (
+            <FUIButton onClick={handleSubmit} disabled={!userAnswer || feedback === 'correct'}>
+              {t('submit', { ns: 'common' })}
+            </FUIButton>
+          )}
+
+          {feedback === 'incorrect' && (
+            <p className={styles.label}>
+              {t('incorrect', { ns: 'common' })} -&gt; {expectedAnswer}
+            </p>
+          )}
         </div>
       </FUIGlassPanel>
     </div>

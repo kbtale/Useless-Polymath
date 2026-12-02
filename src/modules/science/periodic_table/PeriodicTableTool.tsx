@@ -42,8 +42,8 @@ export const PeriodicTableTool: React.FC = () => {
 
             <div className={styles.fBlockGrid}>
               {F_BLOCK_ELEMENTS.map((el) => {
-                const colOffset = 4;
-                const indexInRow = el.number >= 90 ? el.number - 90 : el.number - 58;
+                const colOffset = 3;
+                const indexInRow = el.number >= 89 ? el.number - 89 : el.number - 57;
 
                 return (
                   <button

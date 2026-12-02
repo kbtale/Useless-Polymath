@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -10,12 +10,13 @@ import styles from './Ean13.module.scss';
 import { generateEan13 } from './logic';
 
 export const EanPractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('ean_13');
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('ean_13');
   const { t } = useTranslation(['ean_13', 'common']);
 
   const [targetNumber, setTargetNumber] = useState(() => generateEan13());
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const displayBase = targetNumber.slice(0, -1);
   const correctDigit = targetNumber.slice(-1);
@@ -23,20 +24,27 @@ export const EanPractice: React.FC = () => {
   const g1 = displayBase.slice(1, 7);
   const g2 = displayBase.slice(7, 12);
 
-  const handleCheck = () => {
-    if (input === correctDigit) {
-      setFeedback('correct');
-      setStreak((s) => s + 1);
-    } else {
-      setFeedback('incorrect');
-      setStreak(0);
-    }
-  };
-
   const handleNext = () => {
     setTargetNumber(generateEan13());
     setInput('');
     setFeedback(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
+  const handleCheck = () => {
+    if (feedback !== null) {
+      handleNext();
+      return;
+    }
+    if (!input.trim()) return;
+
+    if (input === correctDigit) {
+      setFeedback('correct');
+      recordCorrect();
+    } else {
+      setFeedback('incorrect');
+      recordIncorrect();
+    }
   };
 
   return (
@@ -61,11 +69,15 @@ export const EanPractice: React.FC = () => {
         </div>
 
         <CoreBaseInput
+          ref={inputRef}
+          aria-label={t('practice_prompt')}
           value={input}
           onChangeValue={(v) => setInput(v.slice(0, 1))}
           onEnter={handleCheck}
           placeholder="?"
           allowedChars={/^[0-9]*$/}
+          disabled={feedback !== null}
+          autoFocus
           className={styles.checkDigitInput}
         />
 

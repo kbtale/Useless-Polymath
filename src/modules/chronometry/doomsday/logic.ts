@@ -36,10 +36,12 @@ export interface DoomsdayLog {
 }
 
 export const getDoomsday = (year: number): WeekdayIndex => {
-  const century = Math.floor(year / 100);
-  const centuryAnchorDay = (5 * (century % 4) + 2) % 7;
+  const safeYear = Number.isFinite(year) ? Math.floor(year) : 2025;
+  const century = Math.floor(safeYear / 100);
+  const centuryMod = ((century % 4) + 4) % 4;
+  const centuryAnchorDay = (5 * centuryMod + 2) % 7;
 
-  const twoDigitYear = year % 100;
+  const twoDigitYear = ((safeYear % 100) + 100) % 100;
   const dozensOfYears = Math.floor(twoDigitYear / 12);
   const remainderYears = twoDigitYear % 12;
   const leapYearsInRemainder = Math.floor(remainderYears / 4);

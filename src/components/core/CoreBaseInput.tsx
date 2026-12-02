@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import type React from 'react';
 import styles from './CoreBaseInput.module.scss';
 
-interface CoreBaseInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface CoreBaseInputProps extends Omit<React.ComponentProps<'input'>, 'onChange'> {
   value: string;
   onChangeValue: (val: string) => void;
   allowedChars?: RegExp;
@@ -11,6 +11,16 @@ interface CoreBaseInputProps extends React.InputHTMLAttributes<HTMLInputElement>
   onEnter?: () => void;
 }
 
+const isAllowedValue = (val: string, allowedChars: RegExp): boolean => {
+  if (val === '') return true;
+  const source = allowedChars.source;
+  const isAnchored = source.startsWith('^') && source.endsWith('$');
+  if (isAnchored) {
+    return allowedChars.test(val);
+  }
+  return Array.from(val).every((ch) => allowedChars.test(ch));
+};
+
 export const CoreBaseInput: React.FC<CoreBaseInputProps> = ({
   value,
   onChangeValue,
@@ -18,6 +28,7 @@ export const CoreBaseInput: React.FC<CoreBaseInputProps> = ({
   transformToUpper,
   maxLength,
   onEnter,
+  onKeyDown,
   className,
   ...props
 }) => {
@@ -28,11 +39,7 @@ export const CoreBaseInput: React.FC<CoreBaseInputProps> = ({
       val = val.toUpperCase();
     }
 
-    if (allowedChars && val && !allowedChars.test(val)) {
-      return;
-    }
-
-    if (allowedChars && !allowedChars.test(val) && val !== '') {
+    if (allowedChars && !isAllowedValue(val, allowedChars)) {
       return;
     }
 
@@ -44,7 +51,8 @@ export const CoreBaseInput: React.FC<CoreBaseInputProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && onEnter) {
+    onKeyDown?.(e);
+    if (!e.defaultPrevented && e.key === 'Enter' && onEnter) {
       onEnter();
     }
   };

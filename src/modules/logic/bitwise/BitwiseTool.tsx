@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBitRow } from '@/components/core/CoreBitRow';
 import { CoreSelect } from '@/components/core/CoreSelect';
@@ -14,14 +14,19 @@ export const BitwiseTool: React.FC = () => {
   const [valA, setValA] = useState(0);
   const [valB, setValB] = useState(0);
   const [op, setOp] = useState<BitwiseOperation>('AND');
-  const [result, setResult] = useState(0);
-
-  useEffect(() => {
-    setResult(calculateBitwise(valA, valB, op));
-  }, [valA, valB, op]);
 
   const isUnary = op === 'NOT';
   const isShift = op === 'LSHIFT' || op === 'RSHIFT';
+  const effectiveB = isShift ? valB & 15 : valB;
+  const result = calculateBitwise(valA, effectiveB, op);
+
+  const handleOpChange = (nextVal: string) => {
+    const nextOp = nextVal as BitwiseOperation;
+    setOp(nextOp);
+    if (nextOp === 'LSHIFT' || nextOp === 'RSHIFT') {
+      setValB((prev) => prev & 15);
+    }
+  };
 
   return (
     <FUIGlassPanel className={styles.panel}>
@@ -34,7 +39,7 @@ export const BitwiseTool: React.FC = () => {
               label={t('operation', { defaultValue: 'OPERATION' })}
               options={OPERATIONS}
               value={op}
-              onChange={(v) => setOp(v as BitwiseOperation)}
+              onChange={handleOpChange}
             />
           </div>
         </div>
@@ -54,10 +59,10 @@ export const BitwiseTool: React.FC = () => {
           {!isUnary && (
             <div className={styles.bitRowWrapper}>
               <div className={styles.sectionTitle}>
-                {isShift ? t('shift_amount') : t('input_b')} ({valB})
+                {isShift ? t('shift_amount') : t('input_b')} ({effectiveB})
               </div>
               <CoreBitRow
-                value={valB}
+                value={effectiveB}
                 onChange={setValB}
                 bits={isShift ? 4 : 8}
                 interactive={true}

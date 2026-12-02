@@ -3,20 +3,22 @@ export const isLeapYear = (year: number): boolean => {
 };
 
 export const getDaysInMonth = (month: number, year: number): number => {
+  const safeMonth = Math.min(Math.max(1, Math.floor(month)), 12);
   const days = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (month === 2 && isLeapYear(year)) return 29;
-  return days[month];
+  if (safeMonth === 2 && isLeapYear(year)) return 29;
+  return days[safeMonth];
 };
 
 export const getOrdinalDate = (day: number, month: number, year: number) => {
-  const daysInMonth = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (isLeapYear(year)) daysInMonth[2] = 29;
+  const safeMonth = Math.min(Math.max(1, Math.floor(month)), 12);
+  const maxDay = getDaysInMonth(safeMonth, year);
+  const safeDay = Math.min(Math.max(1, Math.floor(day)), maxDay);
 
   let ordinal = 0;
-  for (let i = 1; i < month; i++) {
-    ordinal += daysInMonth[i];
+  for (let i = 1; i < safeMonth; i++) {
+    ordinal += getDaysInMonth(i, year);
   }
-  ordinal += day;
+  ordinal += safeDay;
 
   const totalDays = isLeapYear(year) ? 366 : 365;
   const percentage = (ordinal / totalDays) * 100;
@@ -30,14 +32,12 @@ export const getOrdinalDate = (day: number, month: number, year: number) => {
 };
 
 export const getMonthFromOrdinal = (ordinal: number, year: number) => {
-  const daysInMonth = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (isLeapYear(year)) daysInMonth[2] = 29;
-
-  let currentOrdinal = ordinal;
+  const totalDays = isLeapYear(year) ? 366 : 365;
+  let currentOrdinal = Math.min(Math.max(1, Math.floor(ordinal)), totalDays);
   let month = 1;
 
-  while (currentOrdinal > daysInMonth[month]) {
-    currentOrdinal -= daysInMonth[month];
+  while (month < 12 && currentOrdinal > getDaysInMonth(month, year)) {
+    currentOrdinal -= getDaysInMonth(month, year);
     month++;
   }
 

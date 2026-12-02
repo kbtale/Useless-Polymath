@@ -1,13 +1,13 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
 import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import styles from './CardCounting.module.scss';
-import { type Card, createStandardDeck, dealCard, getHiLoValue, shuffleDeck } from './logic';
+import { type Card, createStandardDeck, getHiLoValue, shuffleDeck } from './logic';
 
 const CardDisplay: React.FC<{ card: Card }> = memo(({ card }) => {
   const isRed = card.suit === 'hearts' || card.suit === 'diamonds';
@@ -33,12 +33,22 @@ const CardDisplay: React.FC<{ card: Card }> = memo(({ card }) => {
   );
 });
 
+const createPartialShoe = (): Card[] => {
+  const runLength = 12 + Math.floor(Math.random() * 13);
+  return shuffleDeck(createStandardDeck()).slice(0, runLength);
+};
+
 export const CardCountingPractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('card_counting');
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('card_counting');
   const { t } = useTranslation(['card_counting', 'common']);
 
-  const [, setDeck] = useState<Card[]>(() => shuffleDeck(createStandardDeck()));
+  const shoeRef = useRef<Card[]>([]);
+  const indexRef = useRef(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const [currentCard, setCurrentCard] = useState<Card | null>(null);
+  const [dealtCount, setDealtCount] = useState(0);
+  const [totalCards, setTotalCards] = useState(0);
   const [trueRunningCount, setTrueRunningCount] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
@@ -47,28 +57,34 @@ export const CardCountingPractice: React.FC = () => {
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (isActive && !isFinished) {
-      interval = setInterval(() => {
-        setDeck((prevDeck) => {
-          const { card, remainingDeck } = dealCard(prevDeck);
-          if (card) {
-            setCurrentCard(card);
-            setTrueRunningCount((prev) => prev + getHiLoValue(card.rank));
-          } else {
-            setIsFinished(true);
-            setIsActive(false);
-            setCurrentCard(null);
-          }
-          return remainingDeck;
-        });
-      }, 1500);
-    }
-    return () => clearInterval(interval);
+    if (!isActive || isFinished) return;
+
+    const interval = window.setInterval(() => {
+      const idx = indexRef.current;
+      const shoe = shoeRef.current;
+      if (idx < shoe.length) {
+        const card = shoe[idx];
+        indexRef.current = idx + 1;
+        setCurrentCard(card);
+        setDealtCount(idx + 1);
+        setTrueRunningCount((prev) => prev + getHiLoValue(card.rank));
+      } else {
+        setIsFinished(true);
+        setIsActive(false);
+        setCurrentCard(null);
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
+    }, 1100);
+
+    return () => window.clearInterval(interval);
   }, [isActive, isFinished]);
 
   const startDrill = useCallback(() => {
-    setDeck(shuffleDeck(createStandardDeck()));
+    const nextShoe = createPartialShoe();
+    shoeRef.current = nextShoe;
+    indexRef.current = 0;
+    setTotalCards(nextShoe.length);
+    setDealtCount(0);
     setIsActive(true);
     setIsFinished(false);
     setTrueRunningCount(0);
@@ -78,17 +94,23 @@ export const CardCountingPractice: React.FC = () => {
   }, []);
 
   const checkAnswer = useCallback(() => {
-    const val = parseInt(input, 10);
-    if (Number.isNaN(val)) return;
+    if (feedback !== null) {
+      startDrill();
+      return;
+    }
+
+    const trimmed = input.trim();
+    if (!/^-?\d+$/.test(trimmed)) return;
+    const val = parseInt(trimmed, 10);
 
     if (val === trueRunningCount) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
+      recordCorrect();
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
-  }, [input, setStreak, trueRunningCount]);
+  }, [feedback, input, recordCorrect, recordIncorrect, startDrill, trueRunningCount]);
 
   return (
     <FUIGlassPanel className={styles.panel}>
@@ -110,6 +132,15 @@ export const CardCountingPractice: React.FC = () => {
           )}
         </div>
 
+        {isActive && totalCards > 0 && (
+          <div className={styles.stats}>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>{t('label_cards_left')}</span>
+              <span className={styles.statValue}>{totalCards - dealtCount}</span>
+            </div>
+          </div>
+        )}
+
         {!isActive && !isFinished && (
           <FUIButton onClick={startDrill} variant="solid">
             {t('start', { ns: 'common' })}
@@ -121,6 +152,7 @@ export const CardCountingPractice: React.FC = () => {
             <p className={clsx(styles.label, styles.labelCenter)}>{t('practice_question')}</p>
 
             <CoreBaseInput
+              ref={inputRef}
               id="card-counting-answer-input"
               aria-label={t('practice_question')}
               value={input}
@@ -128,11 +160,18 @@ export const CardCountingPractice: React.FC = () => {
               onEnter={checkAnswer}
               placeholder="0"
               className={styles.countInput}
-              allowedChars={/^[0-9-]*$/}
+              allowedChars={/^-?[0-9]*$/}
+              disabled={feedback !== null}
+              autoFocus
             />
 
             {!feedback && (
-              <FUIButton onClick={checkAnswer} variant="solid" className={styles.wideButton}>
+              <FUIButton
+                onClick={checkAnswer}
+                variant="solid"
+                className={styles.wideButton}
+                disabled={!/^-?\d+$/.test(input.trim())}
+              >
                 {t('submit')}
               </FUIButton>
             )}

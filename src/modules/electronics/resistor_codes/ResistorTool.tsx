@@ -29,6 +29,11 @@ export const ResistorTool: React.FC = () => {
 
   const { value, tolerance } = calculateResistance(bands, mode);
 
+  const bandIds =
+    mode === 4
+      ? ['digit-1', 'digit-2', 'multiplier', 'tolerance']
+      : ['digit-1', 'digit-2', 'digit-3', 'multiplier', 'tolerance'];
+
   const getHex = (name: string) => BAND_COLORS.find((c) => c.name === name)?.hex ?? '#ccc';
 
   return (
@@ -68,7 +73,7 @@ export const ResistorTool: React.FC = () => {
 
                 return (
                   <rect
-                    key={color}
+                    key={bandIds[i]}
                     x={x}
                     y="25"
                     width="15"
@@ -83,8 +88,9 @@ export const ResistorTool: React.FC = () => {
 
           <div className={styles.controls}>
             {bands.map((color, i) => (
-              <div key={color} className={styles.controlGroup}>
+              <div key={bandIds[i]} className={styles.controlGroup}>
                 <CoreSelect
+                  aria-label={bandIds[i]}
                   value={color}
                   onChange={(val) => updateBand(i, val)}
                   options={BAND_COLORS.filter((c) => {

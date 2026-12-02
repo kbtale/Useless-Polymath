@@ -49,7 +49,7 @@ export const MorseTool: React.FC = () => {
             value={morseInput}
             onChangeValue={handleMorseChange}
             placeholder="... --- ..."
-            allowedChars={/[.-/\s]/}
+            allowedChars={/^[.\-/\s]*$/}
           />
         </div>
 

@@ -46,7 +46,8 @@ export const REVERSE_MORSE: Record<string, string> = Object.entries(MORSE_CODE).
   {} as Record<string, string>,
 );
 
-export const encodeMode = (text: string): string => {
+export const encodeMorse = (text: string): string => {
+  if (!text) return '';
   return text
     .toUpperCase()
     .split('')
@@ -54,9 +55,13 @@ export const encodeMode = (text: string): string => {
     .join(' ');
 };
 
+export const encodeMode = encodeMorse;
+
 export const decodeMorse = (morse: string): string => {
-  return morse
-    .split(' ')
+  const trimmed = morse.trim();
+  if (!trimmed) return '';
+  return trimmed
+    .split(/\s+/)
     .map((code) => REVERSE_MORSE[code] || '?')
     .join('');
 };

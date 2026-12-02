@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -9,47 +9,79 @@ import { usePracticeStreak } from '@/hooks/usePracticeStreak';
 import { BAND_COLORS, calculateResistance, formatOhms, getRandomResistor } from './logic';
 import styles from './ResistorCodes.module.scss';
 
+const BAND_SLOTS = ['digit-1', 'digit-2', 'multiplier', 'tolerance'] as const;
+
 export const ResistorPractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('resistor_codes');
-  const { t } = useTranslation('resistor_codes');
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('resistor_codes');
+  const { t } = useTranslation(['resistor_codes', 'common']);
 
   const [bands, setBands] = useState<string[]>(() => getRandomResistor(4));
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
   const [lastValue, setLastValue] = useState<string>('');
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateNew = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setBands(getRandomResistor(4));
     setInput('');
     setFeedback(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const checkAnswer = () => {
+    if (feedback !== null) {
+      if (feedback === 'incorrect') {
+        generateNew();
+      }
+      return;
+    }
+
     let valStr = input
       .trim()
       .toLowerCase()
-      .replace(/[^0-9.km]/g, '');
+      .replace(/[^0-9.kmg]/g, '');
+    if (!valStr) return;
+
     let mult = 1;
     if (valStr.endsWith('k')) {
-      mult = 1000;
+      mult = 1_000;
       valStr = valStr.slice(0, -1);
     } else if (valStr.endsWith('m')) {
-      mult = 1000000;
+      mult = 1_000_000;
+      valStr = valStr.slice(0, -1);
+    } else if (valStr.endsWith('g')) {
+      mult = 1_000_000_000;
       valStr = valStr.slice(0, -1);
     }
 
-    const userVal = parseFloat(valStr) * mult;
+    const numericPart = Number(valStr);
+    if (!valStr || !Number.isFinite(numericPart)) return;
+
+    const userVal = numericPart * mult;
     const { value: correctVal } = calculateResistance(bands, 4);
-    const toleranceMargin = correctVal < 1 ? 0.005 : 0.1;
+    const toleranceMargin = Math.max(correctVal * 0.01, correctVal < 1 ? 0.005 : 0.1);
 
     if (Math.abs(userVal - correctVal) <= toleranceMargin) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(generateNew, 1500);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateNew, 1500);
     } else {
       setFeedback('incorrect');
       setLastValue(formatOhms(correctVal));
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
@@ -65,7 +97,7 @@ export const ResistorPractice: React.FC = () => {
 
       <div className={clsx(styles.resistorDisplay, styles.resistorDisplayFixed)}>
         <svg viewBox="0 0 400 150">
-          <title>Resistor color band diagram</title>
+          <title>{t('title')}</title>
           <path d="M0,75 L50,75 M350,75 L400,75" stroke="#999" strokeWidth="10" />
           <path
             d="M50,40 Q50,25 75,25 L325,25 Q350,25 350,40 L350,110 Q350,125 325,125 L75,125 Q50,125 50,110 Z"
@@ -75,14 +107,10 @@ export const ResistorPractice: React.FC = () => {
           />
 
           {bands.map((color, i) => {
-            let x = 0;
-            if (bands.length === 4) {
-              if (i < 3) x = 100 + i * 40;
-              else x = 300;
-            }
+            const x = i < 3 ? 100 + i * 40 : 300;
             return (
               <rect
-                key={color}
+                key={BAND_SLOTS[i]}
                 x={x}
                 y="25"
                 width="15"
@@ -96,20 +124,37 @@ export const ResistorPractice: React.FC = () => {
       </div>
 
       <div className={styles.practiceContainer}>
-        <p className={styles.label}>{t('practice_prompt')}</p>
+        <label htmlFor="resistor-practice-input" className={styles.label}>
+          {t('practice_prompt')}
+        </label>
 
         <CoreBaseInput
+          ref={inputRef}
+          id="resistor-practice-input"
           value={input}
           onChangeValue={setInput}
           onEnter={checkAnswer}
-          placeholder="e.g. 4700 or 4.7k"
+          placeholder="e.g. 4700, 4.7k, 10M, 1G"
           className={styles.resistanceInput}
-          allowedChars={/^[0-9.kKmM]*$/}
+          allowedChars={/^[0-9.kKmMgG]*$/}
+          disabled={feedback === 'correct'}
+          autoFocus
         />
 
-        <FUIButton onClick={checkAnswer} variant="solid" className={styles.wideButton}>
-          {t('submit')}
-        </FUIButton>
+        {feedback === 'incorrect' ? (
+          <FUIButton onClick={generateNew} variant="solid" className={styles.wideButton}>
+            {t('next', { ns: 'common' })}
+          </FUIButton>
+        ) : (
+          <FUIButton
+            onClick={checkAnswer}
+            variant="solid"
+            className={styles.wideButton}
+            disabled={!input.trim() || feedback === 'correct'}
+          >
+            {t('submit')}
+          </FUIButton>
+        )}
 
         {feedback && (
           <div className={clsx(styles.feedbackBox, styles[feedback])}>

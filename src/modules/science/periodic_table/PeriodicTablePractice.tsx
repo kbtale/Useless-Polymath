@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoreBaseInput } from '@/components/core/CoreBaseInput';
 import { FUIButton } from '@/components/core/FUIButton';
@@ -12,28 +12,51 @@ import styles from './PeriodicTablePractice.module.scss';
 const getRandomElement = () => ELEMENTS[Math.floor(Math.random() * ELEMENTS.length)];
 
 export const PeriodicTablePractice: React.FC = () => {
-  const { streak, setStreak } = usePracticeStreak('periodic_table');
-  const { t } = useTranslation('periodic_table');
-  const [target, setTarget] = useState<Element | null>(() => getRandomElement());
+  const { streak, recordCorrect, recordIncorrect } = usePracticeStreak('periodic_table');
+  const { t } = useTranslation(['periodic_table', 'common']);
+  const [target, setTarget] = useState<Element>(getRandomElement);
   const [input, setInput] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'incorrect' | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const generateNew = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setTarget(getRandomElement());
     setInput('');
     setFeedback(null);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const checkAnswer = () => {
-    if (!target) return;
+    if (feedback !== null) {
+      if (feedback === 'incorrect') {
+        generateNew();
+      }
+      return;
+    }
 
-    if (input.trim().toLowerCase() === target.symbol.toLowerCase()) {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+
+    if (trimmed.toLowerCase() === target.symbol.toLowerCase()) {
       setFeedback('correct');
-      setStreak((s) => s + 1);
-      setTimeout(generateNew, 1200);
+      recordCorrect();
+      timerRef.current = window.setTimeout(generateNew, 1200);
     } else {
       setFeedback('incorrect');
-      setStreak(0);
+      recordIncorrect();
     }
   };
 
@@ -49,7 +72,7 @@ export const PeriodicTablePractice: React.FC = () => {
       <div className={styles.grid}>
         <div className={styles.card}>
           <span className={styles.prompt}>{t('element_name')}</span>
-          <span className={styles.value}>{target ? t(`elements.${target.symbol}`) : '...'}</span>
+          <span className={styles.value}>{t(`elements.${target.symbol}`)}</span>
         </div>
 
         <div className={styles.inputArea}>
@@ -57,25 +80,39 @@ export const PeriodicTablePractice: React.FC = () => {
             {t('enter_symbol')}
           </label>
           <CoreBaseInput
+            ref={inputRef}
             id="periodic-symbol-input"
             value={input}
             onChangeValue={setInput}
             onEnter={checkAnswer}
             maxLength={3}
+            allowedChars={/^[a-zA-Z]*$/}
+            disabled={feedback === 'correct'}
             autoFocus
             transformToUpper
             className={styles.symbolInput}
             placeholder={t('placeholder_example')}
           />
-          <FUIButton onClick={checkAnswer} variant="solid" className={styles.wideButton}>
-            {t('submit')}
-          </FUIButton>
+          {feedback === 'incorrect' ? (
+            <FUIButton onClick={generateNew} variant="solid" className={styles.wideButton}>
+              {t('next', { ns: 'common' })}
+            </FUIButton>
+          ) : (
+            <FUIButton
+              onClick={checkAnswer}
+              variant="solid"
+              className={styles.wideButton}
+              disabled={!input.trim() || feedback === 'correct'}
+            >
+              {t('submit')}
+            </FUIButton>
+          )}
         </div>
       </div>
 
       {feedback && (
         <div className={clsx(styles.feedback, styles[feedback])}>
-          {feedback === 'correct' ? t('confirmed') : `${t('access_denied')}: ${target?.symbol}`}
+          {feedback === 'correct' ? t('confirmed') : `${t('access_denied')}: ${target.symbol}`}
         </div>
       )}
     </FUIGlassPanel>
