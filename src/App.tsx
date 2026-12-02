@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AchievementToast } from '@/components/core/AchievementToast';
 import { CoreMarkdownRenderer } from '@/components/core/CoreMarkdownRenderer';
@@ -9,11 +9,26 @@ import { useModuleNavigation } from '@/hooks/useModuleNavigation';
 import { getModuleDefinition } from '@/registry/moduleRegistry';
 import styles from './App.module.scss';
 
+const DailyGauntlet = lazy(() =>
+  import('@/modules/daily/DailyGauntlet').then((m) => ({ default: m.DailyGauntlet })),
+);
+
 function AppContent() {
-  const { activeModuleId, mode, setActiveModuleId, setMode } = useModuleNavigation('doomsday');
-  const { t } = useTranslation([activeModuleId, 'common']);
+  const { activeModuleId, mode, setActiveModuleId, setMode, navigate } =
+    useModuleNavigation('doomsday');
+  const { t } = useTranslation([activeModuleId === 'daily' ? 'common' : activeModuleId, 'common']);
 
   const renderModule = () => {
+    if (activeModuleId === 'daily') {
+      return (
+        <ErrorBoundary key="daily">
+          <Suspense fallback={<ModuleLoadingFallback />}>
+            <DailyGauntlet onOpenModule={(id, nextMode) => navigate(id, nextMode)} />
+          </Suspense>
+        </ErrorBoundary>
+      );
+    }
+
     if (mode === 'guide') {
       return (
         <div className={styles.guideWrapper}>
@@ -62,6 +77,7 @@ function AppContent() {
         mode={mode}
         onModuleChange={setActiveModuleId}
         onModeChange={setMode}
+        onNavigate={navigate}
       >
         {renderModule()}
       </AppShell>
