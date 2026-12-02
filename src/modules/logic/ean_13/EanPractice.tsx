@@ -48,10 +48,10 @@ export const EanPractice: React.FC = () => {
   };
 
   return (
-    <FUIGlassPanel className={styles.panel}>
+    <FUIGlassPanel className={styles.practicePanel}>
       <div className={styles.headerRow}>
         <h2 className={styles.title}>{t('practice_title')}</h2>
-        <span className={styles.streakValue}>
+        <span className={styles.streakBadge}>
           {t('streak', { ns: 'common' })}: {streak}
         </span>
       </div>

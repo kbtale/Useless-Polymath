@@ -88,58 +88,61 @@ export const ResistorPractice: React.FC = () => {
   const getHex = (name: string) => BAND_COLORS.find((c) => c.name === name)?.hex ?? '#ccc';
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <h2 className={styles.title}>{t('practice_title')}</h2>
-
-      <div className={styles.streakDisplay}>
-        {t('streak')}: {streak}
-      </div>
-
-      <div className={clsx(styles.resistorDisplay, styles.resistorDisplayFixed)}>
-        <svg viewBox="0 0 400 150">
-          <title>{t('title')}</title>
-          <path d="M0,75 L50,75 M350,75 L400,75" stroke="#999" strokeWidth="10" />
-          <path
-            d="M50,40 Q50,25 75,25 L325,25 Q350,25 350,40 L350,110 Q350,125 325,125 L75,125 Q50,125 50,110 Z"
-            fill="#E8D5B5"
-            stroke="#333"
-            strokeWidth="2"
-          />
-
-          {bands.map((color, i) => {
-            const x = i < 3 ? 100 + i * 40 : 300;
-            return (
-              <rect
-                key={BAND_SLOTS[i]}
-                x={x}
-                y="25"
-                width="15"
-                height="100"
-                fill={getHex(color)}
-                stroke="rgba(0,0,0,0.2)"
-              />
-            );
-          })}
-        </svg>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
       </div>
 
       <div className={styles.practiceContainer}>
+        <div className={clsx(styles.resistorDisplay, styles.resistorDisplayFixed)}>
+          <svg viewBox="0 0 400 150">
+            <title>{t('title')}</title>
+            <path d="M0,75 L50,75 M350,75 L400,75" stroke="#999" strokeWidth="10" />
+            <path
+              d="M50,40 Q50,25 75,25 L325,25 Q350,25 350,40 L350,110 Q350,125 325,125 L75,125 Q50,125 50,110 Z"
+              fill="#E8D5B5"
+              stroke="#333"
+              strokeWidth="2"
+            />
+
+            {bands.map((color, i) => {
+              const x = i < 3 ? 100 + i * 40 : 300;
+              return (
+                <rect
+                  key={BAND_SLOTS[i]}
+                  x={x}
+                  y="25"
+                  width="15"
+                  height="100"
+                  fill={getHex(color)}
+                  stroke="rgba(0,0,0,0.2)"
+                />
+              );
+            })}
+          </svg>
+        </div>
+
         <label htmlFor="resistor-practice-input" className={styles.label}>
           {t('practice_prompt')}
         </label>
 
-        <CoreBaseInput
-          ref={inputRef}
-          id="resistor-practice-input"
-          value={input}
-          onChangeValue={setInput}
-          onEnter={checkAnswer}
-          placeholder="e.g. 4700, 4.7k, 10M, 1G"
-          className={styles.resistanceInput}
-          allowedChars={/^[0-9.kKmMgG]*$/}
-          disabled={feedback === 'correct'}
-          autoFocus
-        />
+        <div className={styles.inputWrap}>
+          <CoreBaseInput
+            ref={inputRef}
+            id="resistor-practice-input"
+            value={input}
+            onChangeValue={setInput}
+            onEnter={checkAnswer}
+            placeholder="e.g. 4700, 4.7k, 10M, 1G"
+            className={styles.resistanceInput}
+            allowedChars={/^[0-9.kKmMgG]*$/}
+            disabled={feedback === 'correct'}
+            autoFocus
+          />
+        </div>
 
         {feedback === 'incorrect' ? (
           <FUIButton onClick={generateNew} variant="solid" className={styles.wideButton}>
@@ -157,10 +160,10 @@ export const ResistorPractice: React.FC = () => {
         )}
 
         {feedback && (
-          <div className={clsx(styles.feedbackBox, styles[feedback])}>
+          <div className={clsx(styles.feedbackPanel, styles[feedback])}>
             {feedback === 'correct'
-              ? t('feedback_correct')
-              : t('feedback_incorrect', { value: lastValue })}
+              ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+              : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${lastValue})`}
           </div>
         )}
       </div>

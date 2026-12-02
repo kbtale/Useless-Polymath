@@ -177,8 +177,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 style={{ padding: '0.3rem 0.75rem', fontSize: '0.72rem' }}
               >
                 {sfxEnabled
-                  ? t('sfx_on', { defaultValue: 'ON' })
-                  : t('sfx_off', { defaultValue: 'OFF' })}
+                  ? t('sfx_on', { defaultValue: 'On' })
+                  : t('sfx_off', { defaultValue: 'Off' })}
               </FUIButton>
             </div>
 
@@ -186,12 +186,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               className={styles.settingsRow}
               style={{
                 marginTop: '1.25rem',
-                borderTop: '1px solid var(--line-color)',
+                borderTop: '1px solid var(--border-subtle)',
                 paddingTop: '1.25rem',
               }}
             >
               <span className={styles.rowLabel}>
-                {t('master_stats_control', 'Master Stats Reset')}
+                {t('master_stats_control', 'Reset All Progress')}
               </span>
               <FUIButton
                 onClick={onResetAll}

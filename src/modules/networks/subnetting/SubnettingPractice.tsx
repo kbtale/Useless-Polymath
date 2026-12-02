@@ -94,62 +94,67 @@ export const SubnettingPractice: React.FC = () => {
   };
 
   return (
-    <div className={styles.toolContainer}>
-      <FUIGlassPanel className={styles.panel}>
-        <div className={styles.container}>
-          <div className={styles.headerRow}>
-            <h2 className={styles.title}>{t('practice_title')}</h2>
-            <span className={styles.streakValue}>
-              {t('streak', { ns: 'common' })}: {streak}
-            </span>
-          </div>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
+      </div>
 
-          <div className={styles.questionBlock}>
-            <p className={styles.label}>{t('label_calculate')}</p>
-            <h3 className={styles.questionTitle}>{getQuestionText()}</h3>
-            <p className={styles.label}>{t('label_for')}</p>
-            <div className={styles.ipDisplay}>
-              {targetIp} / {targetCidr}
-            </div>
+      <div className={styles.container}>
+        <div className={styles.questionBlock}>
+          <p className={styles.label}>{t('label_calculate')}</p>
+          <h3 className={styles.questionTitle}>{getQuestionText()}</h3>
+          <p className={styles.label}>{t('label_for')}</p>
+          <div className={styles.ipDisplay}>
+            {targetIp} / {targetCidr}
           </div>
+        </div>
 
-          <div className={styles.inputGroup}>
-            <CoreBaseInput
-              ref={inputRef}
-              aria-label={getQuestionText()}
-              value={userAnswer}
-              onChangeValue={setUserAnswer}
-              onEnter={handleSubmit}
-              placeholder={targetType === 'hosts' ? '123' : 'x.x.x.x'}
-              allowedChars={targetType === 'hosts' ? /^[0-9,]*$/ : /^[0-9.]*$/}
-              disabled={feedback === 'correct'}
-              autoFocus
-              className={clsx(
-                styles.practiceInput,
-                feedback === 'correct' && styles.correct,
-                feedback === 'incorrect' && styles.incorrect,
-              )}
-            />
-          </div>
+        <div className={styles.inputGroup}>
+          <CoreBaseInput
+            ref={inputRef}
+            aria-label={getQuestionText()}
+            value={userAnswer}
+            onChangeValue={setUserAnswer}
+            onEnter={handleSubmit}
+            placeholder={targetType === 'hosts' ? '123' : 'x.x.x.x'}
+            allowedChars={targetType === 'hosts' ? /^[0-9,]*$/ : /^[0-9.]*$/}
+            disabled={feedback === 'correct'}
+            autoFocus
+            className={clsx(
+              styles.practiceInput,
+              feedback === 'correct' && styles.correct,
+              feedback === 'incorrect' && styles.incorrect,
+            )}
+          />
+        </div>
 
+        <div className={styles.actionRow}>
           {feedback === 'incorrect' ? (
-            <FUIButton onClick={generateProblem}>{t('next', { ns: 'common' })}</FUIButton>
+            <FUIButton onClick={generateProblem} variant="solid">
+              {t('next', { ns: 'common' })}
+            </FUIButton>
           ) : (
             <FUIButton
               onClick={handleSubmit}
+              variant="solid"
               disabled={!userAnswer.trim() || feedback === 'correct'}
             >
               {t('submit', { ns: 'common' })}
             </FUIButton>
           )}
-
-          {feedback === 'incorrect' && (
-            <p className={styles.errorText}>
-              {t('incorrect', { ns: 'common' })} -&gt; {expectedAnswer}
-            </p>
-          )}
         </div>
-      </FUIGlassPanel>
-    </div>
+
+        {feedback !== 'idle' && (
+          <div className={clsx(styles.feedbackPanel, styles[feedback])}>
+            {feedback === 'correct'
+              ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+              : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} (${expectedAnswer})`}
+          </div>
+        )}
+      </div>
+    </FUIGlassPanel>
   );
 };

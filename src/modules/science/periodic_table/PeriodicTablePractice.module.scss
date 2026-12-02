@@ -1,72 +1,87 @@
 @use '../../../styles/variables' as *;
 
-.panel {
+.practicePanel {
   width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
 }
 
-.header {
+.headerRow {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: $spacing-md;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
   border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: $spacing-sm;
 }
 
-.practiceTitle {
-  font-family: $font-mono;
-  color: $text-main;
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 1.12rem;
   font-weight: 700;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
 }
 
-.streak {
-  font-family: $font-mono;
-  color: var(--color-success, #4ade80);
-  font-weight: 700;
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+  white-space: nowrap;
 }
 
 .grid {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-lg;
-  padding: $spacing-lg;
+  gap: 1.25rem;
+  width: 100%;
 }
 
 .card {
-  padding: $spacing-xl;
-  border: 2px solid $line-color;
-  background: var(--bg-canvas);
-  min-width: 200px;
-  min-height: 200px;
+  width: 100%;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  background: var(--surface-subtle);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  text-align: center;
+  gap: 0.5rem;
 
   .prompt {
-    font-family: $font-mono;
-    font-size: 0.9rem;
-    color: $text-dim;
-    margin-bottom: $spacing-md;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
   }
 
   .value {
-    font-family: $font-mono;
-    font-size: 4rem;
+    font-family: var(--font-mono);
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
     font-weight: 700;
-    color: $text-main;
+    color: var(--text-main);
+    line-height: 1.15;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 }
 
 .inputArea {
   display: flex;
   flex-direction: column;
-  gap: $spacing-sm;
+  gap: 0.65rem;
   width: 100%;
   max-width: 300px;
   align-items: center;
@@ -74,38 +89,40 @@
 
 .symbolInput {
   text-align: center;
-  font-family: $font-mono;
+  font-family: var(--font-mono);
   font-size: 1.25rem;
 }
 
 .label {
-  font-family: $font-mono;
-  font-size: $text-sm;
-  color: $text-dim;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
-.feedback {
-  margin-top: $spacing-md;
+.feedbackPanel {
+  margin-top: 1.15rem;
   text-align: center;
-  padding: $spacing-md;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-inner-card);
-  font-family: $font-mono;
-  font-weight: 700;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
   width: 100%;
 
   &.correct {
     background: var(--success-soft);
-    color: var(--color-success, #4ade80);
-    border-color: var(--color-success, #4ade80);
+    color: var(--color-success);
+    border-color: var(--color-success);
   }
 
   &.incorrect {
     background: var(--error-soft);
-    color: var(--color-error, #f87171);
-    border-color: var(--color-error, #f87171);
+    color: var(--color-error);
+    border-color: var(--color-error);
   }
 }
 

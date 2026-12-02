@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -65,54 +66,63 @@ export const MorsePractice: React.FC = () => {
   };
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <h2 className={styles.title}>{t('practice_title')}</h2>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_title')}</h2>
+        <span className={styles.streakBadge}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
+      </div>
 
       <div className={styles.practiceContainer}>
-        <div>
-          {t('streak', { ns: 'common' })}: {streak}
-        </div>
-
         <div className={styles.flashcard}>{question.morse}</div>
 
         <FUIButton variant="outline" onClick={() => audioService.playMorseSequence(question.morse)}>
           {t('play_audio', { ns: 'common', defaultValue: 'Play Audio' })}
         </FUIButton>
 
-        <div className={styles.inputWrap}>
-          <CoreBaseInput
-            ref={inputRef}
-            aria-label={t('text_input')}
-            value={input}
-            onChangeValue={setInput}
-            placeholder="?"
-            maxLength={1}
-            allowedChars={/^[a-zA-Z0-9]*$/}
-            transformToUpper={true}
-            onEnter={checkAnswer}
-            disabled={feedback === 'correct'}
-            className={styles.answerInput}
-            autoFocus
-          />
+        <div className={styles.answerRow}>
+          <div className={styles.inputWrap}>
+            <CoreBaseInput
+              ref={inputRef}
+              aria-label={t('text_input')}
+              value={input}
+              onChangeValue={setInput}
+              placeholder="?"
+              maxLength={1}
+              allowedChars={/^[a-zA-Z0-9]*$/}
+              transformToUpper={true}
+              onEnter={checkAnswer}
+              disabled={feedback === 'correct'}
+              className={styles.answerInput}
+              autoFocus
+            />
+          </div>
+
+          {feedback === 'incorrect' ? (
+            <FUIButton onClick={generateQuestion} variant="solid">
+              {t('next', { ns: 'common', defaultValue: 'Next' })}
+            </FUIButton>
+          ) : (
+            <FUIButton
+              onClick={checkAnswer}
+              variant="solid"
+              disabled={!input.trim() || feedback === 'correct'}
+            >
+              {t('submit', { ns: 'common', defaultValue: 'Submit' })}
+            </FUIButton>
+          )}
         </div>
 
-        {feedback === 'incorrect' ? (
-          <FUIButton onClick={generateQuestion}>{t('next', { ns: 'common' })}</FUIButton>
-        ) : (
-          <FUIButton onClick={checkAnswer} disabled={!input.trim() || feedback === 'correct'}>
-            {t('submit', { ns: 'common' })}
-          </FUIButton>
-        )}
-
         {feedback === 'correct' && (
-          <div className={`${styles.feedback} ${styles.correct}`}>
-            {t('correct', { ns: 'common' })}
+          <div className={clsx(styles.feedback, styles.correct)}>
+            {t('correct', { ns: 'common', defaultValue: 'Correct!' })}
           </div>
         )}
 
         {feedback === 'incorrect' && (
-          <div className={`${styles.feedback} ${styles.incorrect}`}>
-            {t('incorrect', { ns: 'common' })} -&gt; {question.char}
+          <div className={clsx(styles.feedback, styles.incorrect)}>
+            {t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} -&gt; {question.char}
           </div>
         )}
       </div>

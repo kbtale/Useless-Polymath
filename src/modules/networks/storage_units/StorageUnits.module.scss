@@ -1,171 +1,226 @@
 @use '../../../styles/variables' as *;
 
-.toolContainer {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-lg;
-}
-
 .panel {
   width: 100%;
-  max-width: 800px;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
+}
+
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+  white-space: nowrap;
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 1.25rem;
   align-items: center;
   width: 100%;
 }
 
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  text-transform: uppercase;
-  font-size: 1.25rem;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: $spacing-sm;
-  width: 100%;
-  text-align: center;
-}
-
 .label {
-  font-family: $font-mono;
-  font-size: 0.8rem;
-  color: $text-dim;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-dim);
   text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
 }
 
 .inputSection {
   display: flex;
-  gap: $spacing-md;
+  gap: 0.85rem;
   align-items: flex-end;
+  flex-wrap: wrap;
   width: 100%;
-  max-width: 500px;
+}
+
+.amountField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.unitField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 0 0 116px;
+
+  @media (max-width: 420px) {
+    flex: 1 1 100%;
+  }
 }
 
 .resultsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: $spacing-md;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 0.75rem;
   width: 100%;
-  margin-top: $spacing-lg;
 }
 
 .resultCard {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-inner-card);
-  padding: $spacing-md;
+  background: var(--surface-subtle);
+  padding: 0.85rem 0.75rem;
   text-align: center;
-  font-family: $font-mono;
-  transition: all 0.2s;
+  font-family: var(--font-mono);
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
+  gap: 0.3rem;
 
   &:hover {
-    background: var(--surface-subtle);
+    border-color: var(--line-color);
   }
 
   &.active {
-    border-color: var(--color-success, #4ade80);
-    background: var(--success-soft);
+    border-color: var(--text-highlight);
+    background: var(--accent-soft);
   }
 
   .resultUnit {
-    font-size: 0.75rem;
-    color: $text-dim;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-dim);
     text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
   .resultValue {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 700;
-    color: $text-main;
-    word-break: break-all;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
   }
+}
+
+.questionBlock {
+  width: 100%;
+  text-align: center;
+  padding: 1.35rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
 }
 
 .problemDisplay {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: $spacing-md;
-  font-family: $font-mono;
-  margin: $spacing-lg 0;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.75rem;
 }
 
 .problemAmount {
-  font-size: 2.5rem;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
   font-weight: 700;
-  color: $text-main;
+  color: var(--text-main);
 }
 
 .problemUnit {
-  font-size: 1.5rem;
-  color: var(--color-success, #4ade80);
-  font-weight: 600;
+  font-size: clamp(1.15rem, 4vw, 1.5rem);
+  color: var(--text-highlight);
+  font-weight: 700;
 }
 
 .problemArrow {
-  font-size: 2rem;
-  color: $text-dim;
-  margin: 0 $spacing-sm;
-}
-
-.streakDisplay {
-  font-family: $font-mono;
-  color: var(--color-success, #4ade80);
+  font-size: 1.5rem;
+  color: var(--text-dim);
 }
 
 .practiceInput {
   text-align: center;
   font-size: 1.25rem;
-  font-family: $font-mono;
+  font-family: var(--font-mono);
 
   &.correct {
-    border-color: var(--color-success, #4ade80);
-    color: var(--color-success, #4ade80);
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   &.incorrect {
-    border-color: var(--color-error, #f87171);
-    color: var(--color-error, #f87171);
+    border-color: var(--color-error);
+    color: var(--color-error);
   }
 }
 
-.answerDisplay {
-  margin-top: $spacing-md;
-  color: var(--color-error, #f87171);
+.inputWrap {
+  max-width: 240px;
+  width: 100%;
+}
+
+.actionRow {
+  display: flex;
+  justify-content: center;
+}
+
+.feedbackPanel {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+
+  &.correct {
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
+  }
+
+  &.incorrect {
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
 }
 
 .hintDisplay {
-  margin-top: $spacing-md;
-  font-size: 0.7rem;
-}
-
-.headerRow {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.questionBlock {
   text-align: center;
-  margin: 2rem 0;
-}
-
-.inputWrap {
-  max-width: 200px;
-  width: 100%;
-}
-
-.amountField {
-  flex: 1;
-}
-
-.unitField {
-  width: 100px;
+  font-size: 0.72rem;
 }

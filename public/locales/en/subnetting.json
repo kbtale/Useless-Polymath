@@ -8,7 +8,7 @@
   "label_mask": "Subnet Mask",
   "label_range": "Usable Range",
   "label_hosts": "Usable Hosts",
-  "label_calculate": "CALCULATE THE",
-  "label_for": "FOR",
-  "label_invalid_ip": "INVALID IP"
+  "label_calculate": "Calculate the",
+  "label_for": "for",
+  "label_invalid_ip": "Invalid IP address"
 }

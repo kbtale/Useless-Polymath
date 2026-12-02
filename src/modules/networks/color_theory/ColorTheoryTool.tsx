@@ -1,10 +1,38 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  type BreakdownStep,
+  CalculationBreakdown,
+  ModuleWorkbench,
+} from '@/components/core/CalculationBreakdown';
 import { CoreSlider } from '@/components/core/CoreSlider';
 import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
 import styles from './ColorTheory.module.scss';
 import { rgbToHex } from './logic';
+
+const getDominantChannel = (r: number, g: number, b: number): string => {
+  if (r === g && g === b) {
+    if (r === 0) return 'Black (all channels off)';
+    if (r === 255) return 'White (all channels full)';
+    return 'Neutral grey (balanced RGB)';
+  }
+  const maxVal = Math.max(r, g, b);
+  const leaders: string[] = [];
+  if (r === maxVal) leaders.push('Red');
+  if (g === maxVal) leaders.push('Green');
+  if (b === maxVal) leaders.push('Blue');
+  if (leaders.length === 2) {
+    const mix =
+      leaders.includes('Red') && leaders.includes('Green')
+        ? 'Yellow'
+        : leaders.includes('Green') && leaders.includes('Blue')
+          ? 'Cyan'
+          : 'Magenta';
+    return `${leaders.join(' + ')} (${mix})`;
+  }
+  return leaders[0];
+};
 
 export const ColorTheoryTool: React.FC = () => {
   const { t } = useTranslation('color_theory');
@@ -13,13 +41,61 @@ export const ColorTheoryTool: React.FC = () => {
   const [b, setB] = useState(237);
 
   const hex = rgbToHex(r, g, b);
+  const rHi = Math.floor(r / 16);
+  const rLo = r % 16;
+  const gHi = Math.floor(g / 16);
+  const gLo = g % 16;
+  const bHi = Math.floor(b / 16);
+  const bLo = b % 16;
+
+  const rHex = r.toString(16).toUpperCase().padStart(2, '0');
+  const gHex = g.toString(16).toUpperCase().padStart(2, '0');
+  const bHex = b.toString(16).toUpperCase().padStart(2, '0');
+
+  const rPct = Math.round((r / 255) * 100);
+  const gPct = Math.round((g / 255) * 100);
+  const bPct = Math.round((b / 255) * 100);
+
+  const luminance = Math.round(((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255) * 100);
+  const dominant = getDominantChannel(r, g, b);
+
+  const breakdownSteps: BreakdownStep[] = [
+    {
+      label: 'Per-channel base-16',
+      input: `RGB(${r}, ${g}, ${b})`,
+      result: `${rHex} ${gHex} ${bHex}`,
+      detail: `R: ${r} = 16*${rHi} + ${rLo} (${rHex}) | G: ${g} = 16*${gHi} + ${gLo} (${gHex}) | B: ${b} = 16*${bHi} + ${bLo} (${bHex})`,
+    },
+    {
+      label: 'Combined hex & channel %',
+      input: `# + ${rHex} + ${gHex} + ${bHex}`,
+      result: hex,
+      detail: `Intensity share of 255: Red ${rPct}%, Green ${gPct}%, Blue ${bPct}%`,
+    },
+    {
+      label: 'Luminance & dominant channel',
+      input: '0.2126R + 0.7152G + 0.0722B',
+      result: `${luminance}% lum`,
+      detail: `Dominant: ${dominant} (${luminance >= 50 ? 'light' : 'dark'} swatch)`,
+    },
+  ];
 
   return (
-    <div className={styles.toolContainer}>
+    <ModuleWorkbench
+      breakdown={
+        <CalculationBreakdown
+          steps={breakdownSteps}
+          summaryFormula={`rgb(${r}, ${g}, ${b})`}
+          summaryValue={hex}
+        />
+      }
+    >
       <FUIGlassPanel className={styles.panel}>
-        <div className={styles.container}>
+        <div className={styles.panelHeader}>
           <h2 className={styles.title}>{t('title')}</h2>
+        </div>
 
+        <div className={styles.container}>
           <div className={styles.flexRow}>
             <div className={styles.colorPreview} style={{ backgroundColor: hex }}>
               <span className={styles.hexDisplay}>{hex}</span>
@@ -48,6 +124,6 @@ export const ColorTheoryTool: React.FC = () => {
           </div>
         </div>
       </FUIGlassPanel>
-    </div>
+    </ModuleWorkbench>
   );
 };

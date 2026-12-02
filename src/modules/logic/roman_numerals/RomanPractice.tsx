@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -74,19 +75,20 @@ export const RomanPractice: React.FC = () => {
   };
 
   return (
-    <FUIGlassPanel className={styles.panel}>
-      <h2 className={styles.title}>{t('practice_mode', { ns: 'common' })}</h2>
+    <FUIGlassPanel className={styles.practicePanel}>
+      <div className={styles.headerRow}>
+        <h2 className={styles.title}>{t('practice_mode', { ns: 'common' })}</h2>
+        <div className={styles.badgeGroup}>
+          <span className={styles.scoreBadge}>
+            {t('score', { ns: 'common' })}: {score}
+          </span>
+          <span className={styles.streakBadge}>
+            {t('streak', { ns: 'common' })}: {streak}
+          </span>
+        </div>
+      </div>
 
       <div className={styles.practiceContainer}>
-        <div className={styles.scoreBoard}>
-          <div>
-            {t('score', { ns: 'common' })}: <span>{score}</span>
-          </div>
-          <div>
-            {t('streak', { ns: 'common' })}: <span>{streak}</span>
-          </div>
-        </div>
-
         <div className={styles.question}>
           <div className={styles.questionLabel}>
             {direction === 'to_roman'
@@ -98,7 +100,7 @@ export const RomanPractice: React.FC = () => {
           </div>
         </div>
 
-        <div className={styles.inputWrap}>
+        <div className={styles.inputRow}>
           <CoreBaseInput
             ref={inputRef}
             aria-label={
@@ -114,25 +116,31 @@ export const RomanPractice: React.FC = () => {
             maxLength={direction === 'to_roman' ? 15 : 4}
             disabled={feedback === 'correct'}
             placeholder="?"
+            className={styles.practiceInput}
             autoFocus
           />
+          {feedback === null && (
+            <FUIButton onClick={checkAnswer} disabled={!userInput.trim()} variant="solid">
+              {t('check', { ns: 'common' })}
+            </FUIButton>
+          )}
         </div>
 
-        {feedback === 'correct' ? (
-          <div className={`${styles.feedback} ${styles.correct}`}>
-            {t('correct', { ns: 'common' })}
+        {feedback === 'correct' && (
+          <div className={clsx(styles.feedback, styles.correct)}>
+            {t('correct', { ns: 'common', defaultValue: 'Correct!' })}
           </div>
-        ) : feedback === 'incorrect' ? (
-          <>
-            <div className={`${styles.feedback} ${styles.incorrect}`}>
-              {t('incorrect', { ns: 'common' })} -&gt; {expectedAnswer}
+        )}
+
+        {feedback === 'incorrect' && (
+          <div className={styles.feedbackActions}>
+            <div className={clsx(styles.feedback, styles.incorrect)}>
+              {t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} ({expectedAnswer})
             </div>
-            <FUIButton onClick={generateQuestion}>{t('next', { ns: 'common' })}</FUIButton>
-          </>
-        ) : (
-          <FUIButton onClick={checkAnswer} disabled={!userInput.trim()}>
-            {t('check', { ns: 'common' })}
-          </FUIButton>
+            <FUIButton onClick={generateQuestion} variant="outline">
+              {t('next', { ns: 'common' })}
+            </FUIButton>
+          </div>
         )}
       </div>
     </FUIGlassPanel>

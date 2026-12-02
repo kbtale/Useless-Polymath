@@ -1,6 +1,11 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  type BreakdownStep,
+  CalculationBreakdown,
+  ModuleWorkbench,
+} from '@/components/core/CalculationBreakdown';
 import { CoreSelect } from '@/components/core/CoreSelect';
 import { FUIButton } from '@/components/core/FUIButton';
 import { FUIGlassPanel } from '@/components/core/FUIGlassPanel';
@@ -10,9 +15,7 @@ import styles from './ResistorCodes.module.scss';
 export const ResistorTool: React.FC = () => {
   const { t } = useTranslation('resistor_codes');
   const [mode, setMode] = useState<4 | 5>(4);
-  const [bands, setBands] = useState<string[]>(
-    mode === 4 ? ['brown', 'black', 'red', 'gold'] : ['brown', 'black', 'black', 'brown', 'brown'],
-  );
+  const [bands, setBands] = useState<string[]>(['brown', 'black', 'red', 'gold']);
 
   const resetBands = (m: 4 | 5) => {
     setMode(m);
@@ -27,21 +30,77 @@ export const ResistorTool: React.FC = () => {
     setBands(newBands);
   };
 
-  const { value, tolerance } = calculateResistance(bands, mode);
+  const { value, tolerance, multiplier } = calculateResistance(bands, mode);
 
-  const bandIds =
+  const bandMeta =
     mode === 4
-      ? ['digit-1', 'digit-2', 'multiplier', 'tolerance']
-      : ['digit-1', 'digit-2', 'digit-3', 'multiplier', 'tolerance'];
+      ? [
+          { id: 'digit-1', label: 'Band 1' },
+          { id: 'digit-2', label: 'Band 2' },
+          { id: 'multiplier', label: 'Multiplier' },
+          { id: 'tolerance', label: 'Tolerance' },
+        ]
+      : [
+          { id: 'digit-1', label: 'Band 1' },
+          { id: 'digit-2', label: 'Band 2' },
+          { id: 'digit-3', label: 'Band 3' },
+          { id: 'multiplier', label: 'Multiplier' },
+          { id: 'tolerance', label: 'Tolerance' },
+        ];
 
-  const getHex = (name: string) => BAND_COLORS.find((c) => c.name === name)?.hex ?? '#ccc';
+  const getBand = (name: string) => BAND_COLORS.find((c) => c.name === name);
+  const getHex = (name: string) => getBand(name)?.hex ?? '#ccc';
+
+  const digitCount = mode === 4 ? 2 : 3;
+  const digitBands = bands.slice(0, digitCount);
+  const digitValues = digitBands.map((c) => getBand(c)?.value ?? 0);
+  const significantDigits =
+    mode === 4
+      ? digitValues[0] * 10 + digitValues[1]
+      : digitValues[0] * 100 + digitValues[1] * 10 + digitValues[2];
+  const multiplierColor = bands[digitCount];
+  const toleranceColor = bands[digitCount + 1];
+  const exponent = Math.round(Math.log10(multiplier));
+  const minOhms = value * (1 - tolerance / 100);
+  const maxOhms = value * (1 + tolerance / 100);
+
+  const breakdownSteps: BreakdownStep[] = [
+    {
+      label: `Significant digits (${digitCount} bands)`,
+      input: digitBands.map((c, idx) => `${t(`color_${c}`)} (${digitValues[idx]})`).join(' + '),
+      result: String(significantDigits),
+      detail: `Combine the first ${digitCount} color digits into the base value: ${digitValues.join('')} = ${significantDigits}`,
+    },
+    {
+      label: 'Multiplier band',
+      input: `${t(`color_${multiplierColor}`)} (x10^${exponent})`,
+      result: formatOhms(value),
+      detail: `${significantDigits} * ${multiplier >= 1 ? multiplier.toLocaleString() : multiplier} = ${formatOhms(value)}`,
+    },
+    {
+      label: 'Tolerance band',
+      input: `${t(`color_${toleranceColor}`)} (±${tolerance}%)`,
+      result: `±${tolerance}%`,
+      detail: `Allowed range: ${formatOhms(minOhms)} to ${formatOhms(maxOhms)}`,
+    },
+  ];
 
   return (
-    <div className={styles.toolContainer}>
+    <ModuleWorkbench
+      breakdown={
+        <CalculationBreakdown
+          steps={breakdownSteps}
+          summaryFormula={`${significantDigits} * 10^${exponent} Ω ±${tolerance}%`}
+          summaryValue={`${formatOhms(value)} ±${tolerance}%`}
+        />
+      }
+    >
       <FUIGlassPanel className={styles.panel}>
-        <div className={styles.container}>
+        <div className={styles.panelHeader}>
           <h2 className={styles.title}>{t('title')}</h2>
+        </div>
 
+        <div className={styles.container}>
           <div className={styles.modeToggle}>
             <FUIButton onClick={() => resetBands(4)} variant={mode === 4 ? 'solid' : 'outline'}>
               {t('label_bands_4')}
@@ -73,7 +132,7 @@ export const ResistorTool: React.FC = () => {
 
                 return (
                   <rect
-                    key={bandIds[i]}
+                    key={bandMeta[i].id}
                     x={x}
                     y="25"
                     width="15"
@@ -87,34 +146,33 @@ export const ResistorTool: React.FC = () => {
           </div>
 
           <div className={styles.controls}>
-            {bands.map((color, i) => (
-              <div key={bandIds[i]} className={styles.controlGroup}>
-                <CoreSelect
-                  aria-label={bandIds[i]}
-                  value={color}
-                  onChange={(val) => updateBand(i, val)}
-                  options={BAND_COLORS.filter((c) => {
-                    if (i < (mode === 4 ? 2 : 3)) return c.value !== null;
-                    if (i === (mode === 4 ? 2 : 3)) return c.multipliers[mode] !== undefined;
-                    if (i === (mode === 4 ? 3 : 4)) return c.tolerance !== null;
-                    return true;
-                  }).map((c) => ({
-                    value: c.name,
-                    label: t(`color_${c.name}`),
-                  }))}
-                  className={styles.colorSelect}
-                />
-                <div
-                  style={{
-                    height: '4px',
-                    width: '100%',
-                    background: getHex(color),
-                    borderRadius: '2px',
-                    marginTop: '4px',
-                  }}
-                />
-              </div>
-            ))}
+            {bands.map((color, i) => {
+              const selectId = `resistor-band-${bandMeta[i].id}`;
+              return (
+                <div key={bandMeta[i].id} className={styles.controlGroup}>
+                  <label htmlFor={selectId} className={styles.bandLabel}>
+                    {bandMeta[i].label}
+                  </label>
+                  <CoreSelect
+                    id={selectId}
+                    aria-label={bandMeta[i].label}
+                    value={color}
+                    onChange={(val) => updateBand(i, val)}
+                    options={BAND_COLORS.filter((c) => {
+                      if (i < digitCount) return c.value !== null;
+                      if (i === digitCount) return c.multipliers[mode] !== undefined;
+                      if (i === digitCount + 1) return c.tolerance !== null;
+                      return true;
+                    }).map((c) => ({
+                      value: c.name,
+                      label: t(`color_${c.name}`),
+                    }))}
+                    className={styles.colorSelect}
+                  />
+                  <div className={styles.bandSwatch} style={{ background: getHex(color) }} />
+                </div>
+              );
+            })}
           </div>
 
           <div className={styles.result}>
@@ -123,6 +181,6 @@ export const ResistorTool: React.FC = () => {
           </div>
         </div>
       </FUIGlassPanel>
-    </div>
+    </ModuleWorkbench>
   );
 };

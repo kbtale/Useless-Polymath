@@ -1,173 +1,194 @@
 @use '../../../styles/variables' as *;
 
-.toolContainer {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-lg;
-  align-items: center;
+.panel {
   width: 100%;
 }
 
-.panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  max-width: 800px;
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
+}
+
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+  white-space: nowrap;
 }
 
 .container {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  gap: 1.25rem;
   width: 100%;
 }
 
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  text-transform: uppercase;
-  margin-bottom: $spacing-lg;
-  font-size: 1.25rem;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: $spacing-sm;
-  width: 100%;
-  text-align: center;
+.modeToggle {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 .resistorDisplay {
   width: 100%;
-  max-width: 500px;
+  max-width: 440px;
   aspect-ratio: 8 / 3;
-  margin: $spacing-lg auto;
+  margin: 0 auto;
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 0.75rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
 
   svg {
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.14));
   }
 }
 
+.resistorDisplayFixed {
+  max-width: 360px;
+}
+
 .controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-md;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 0.75rem;
   width: 100%;
-  margin-bottom: $spacing-lg;
 }
 
 .controlGroup {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: $spacing-xs;
-  flex: 1 1 auto;
-  min-width: 80px;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.bandLabel,
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
 }
 
 .colorSelect {
-  font-family: $font-mono;
-  padding: $spacing-xs $spacing-sm;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-inner-card);
-  background: white;
-  cursor: pointer;
-  text-transform: uppercase;
   width: 100%;
-  text-align: center;
-  border-radius: 4px;
+}
 
-  &:focus {
-    outline: 2px solid $line-color;
-  }
+.bandSwatch {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
 }
 
 .result {
-  margin-top: $spacing-lg;
-  text-align: center;
   width: 100%;
+  padding: 1rem 1.2rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  text-align: center;
 
   .value {
-    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    font-size: clamp(1.65rem, 5vw, 2.35rem);
     font-weight: 700;
-    font-family: $font-mono;
-    color: $text-main;
-    word-break: break-word;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-main);
+    overflow-wrap: anywhere;
   }
 
   .tol {
-    font-size: 1rem;
-    color: $text-dim;
-    font-family: $font-mono;
-    margin-top: $spacing-xs;
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.25rem;
   }
-}
-
-.modeToggle {
-  display: flex;
-  gap: $spacing-md;
-  margin-bottom: $spacing-lg;
-  justify-content: center;
-  flex-wrap: wrap;
 }
 
 .practiceContainer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-lg;
+  gap: 1.15rem;
   width: 100%;
-  max-width: 500px;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
-.streakDisplay {
-  margin-bottom: $spacing-md;
-  font-family: $font-mono;
-  color: var(--color-success, #4ade80);
+.inputWrap {
+  width: 100%;
+  max-width: 320px;
 }
 
 .resistanceInput {
   text-align: center;
-  font-family: $font-mono;
-  font-size: 1.25rem;
-}
-
-.feedbackBox {
-  margin-top: $spacing-md;
-  padding: $spacing-sm;
-  font-family: $font-mono;
-  text-align: center;
-  border-width: 1px;
-  border-style: solid;
-  width: 100%;
-
-  &.correct {
-    color: var(--color-success, #4ade80);
-    border-color: var(--color-success, #4ade80);
-    background: var(--success-soft);
-  }
-
-  &.incorrect {
-    color: var(--color-error, #f87171);
-    border-color: var(--color-error, #f87171);
-    background: var(--error-soft);
-  }
-}
-
-.resistorDisplayFixed {
-  width: 300px;
-  height: 100px;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
 }
 
 .wideButton {
   width: 100%;
+  max-width: 320px;
+}
+
+.feedbackPanel {
+  padding: 0.85rem 1rem;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  width: 100%;
+
+  &.correct {
+    color: var(--color-success);
+    border-color: var(--color-success);
+    background: var(--success-soft);
+  }
+
+  &.incorrect {
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background: var(--error-soft);
+  }
 }

@@ -1,70 +1,85 @@
 @use '../../../styles/variables' as *;
 
-.toolCont {
-  max-width: 800px;
+.panel {
+  width: 100%;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
+}
+
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+  white-space: nowrap;
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 1.25rem;
   align-items: center;
   width: 100%;
-}
-
-.panel {
-  width: 100%;
-}
-
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  text-transform: uppercase;
-  margin-bottom: $spacing-lg;
-  font-size: 1.25rem;
-  letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: $spacing-sm;
-  width: 100%;
-  text-align: center;
 }
 
 .thermometerWrapper {
   display: flex;
   justify-content: center;
-  gap: 4rem;
+  gap: clamp(2rem, 8vw, 4.5rem);
   width: 100%;
-  padding: $spacing-xl 0;
-  position: relative;
+  padding: 0.5rem 0;
 }
 
 .scale {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-md;
+  gap: 0.65rem;
 }
 
 .track {
-  width: 20px;
-  height: 300px;
+  width: 22px;
+  height: 190px;
   background: var(--surface-subtle);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-inner-card);
-  border-radius: 10px;
+  border-radius: 999px;
   position: relative;
   overflow: hidden;
 
   &::before {
     content: '';
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    inset: 0;
     background: linear-gradient(to top, #3b82f6 0%, #a855f7 50%, #ef4444 100%);
-    opacity: 0.5;
-    height: 100%;
+    opacity: 0.32;
   }
 }
 
@@ -73,144 +88,156 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: $text-main;
-  border-top: 2px solid $text-main;
-  transition: height 0.1s ease-out;
-  opacity: 0.8;
+  background: linear-gradient(to top, #3b82f6 0%, #a855f7 55%, #ef4444 100%);
+  border-top: 2px solid var(--text-main);
+  transition: height 120ms var(--ease-out);
 }
 
-.sliderInput {
-  position: absolute;
-  top: 0;
-  left: 0;
+.slidersGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: ns-resize;
-  z-index: 10;
 }
 
 .valueDisplay {
-  font-family: $font-mono;
-  font-size: 1.5rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
   font-weight: 700;
-  color: $text-main;
+  color: var(--text-main);
 }
 
 .label {
-  font-family: $font-mono;
-  color: $text-dim;
-  font-size: 0.875rem;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
-}
-
-.benchmarks {
-  display: flex;
-  gap: $spacing-md;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: $spacing-lg;
+  letter-spacing: 0.06em;
 }
 
 .comparison {
-  margin-top: $spacing-lg;
-  padding: $spacing-md;
+  padding: 0.9rem 1rem;
   background: var(--surface-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-inner-card);
   width: 100%;
-  display: flex;
-  justify-content: space-around;
-  font-family: $font-mono;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+
+  @media (max-width: 440px) {
+    grid-template-columns: 1fr;
+  }
 
   .compItem {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: $spacing-xs;
+    gap: 0.25rem;
 
     .compLabel {
-      font-size: 0.75rem;
-      color: $text-dim;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-dim);
       text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .compValue {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
 
       &.mental {
-        color: $text-main;
+        color: var(--text-highlight);
       }
+
       &.exact {
-        color: $text-dim;
+        color: var(--text-main);
       }
+
       &.deviation {
-        color: $text-main;
+        color: var(--text-dim);
       }
     }
   }
+}
+
+.benchmarks {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
 }
 
 .practiceLayout {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-md;
+  gap: 1.1rem;
   width: 100%;
-  max-width: 300px;
-  margin: 0 auto;
+}
+
+.questionBlock {
+  width: 100%;
+  text-align: center;
+  padding: 1.35rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .targetTemp {
-  font-size: 2rem;
-  font-weight: bold;
-  font-family: $font-mono;
-  color: $text-main;
-}
-
-.streakDisplay {
-  margin-bottom: $spacing-md;
-  font-family: $font-mono;
-  color: var(--color-success, #4ade80);
-}
-
-.practiceInput {
-  text-align: center;
-  font-family: $font-mono;
-  font-size: 1.25rem;
-}
-
-.feedbackBox {
-  margin-top: $spacing-md;
-  padding: $spacing-sm;
-  font-family: $font-mono;
-  text-align: center;
-  border-width: 1px;
-  border-style: solid;
-  width: 100%;
-
-  &.correct {
-    color: var(--color-success, #4ade80);
-    border-color: var(--color-success, #4ade80);
-    background: var(--success-soft);
-  }
-
-  &.incorrect {
-    color: var(--color-error, #f87171);
-    border-color: var(--color-error, #f87171);
-    background: var(--error-soft);
-  }
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
 }
 
 .section {
   width: 100%;
+  max-width: 300px;
 }
 
-.sectionLabel {
-  margin-bottom: 0.5rem;
+.practiceInput {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
 }
 
 .wideButton {
   width: 100%;
+  max-width: 300px;
+}
+
+.feedbackPanel {
+  padding: 0.85rem 1rem;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  width: 100%;
+
+  &.correct {
+    color: var(--color-success);
+    border-color: var(--color-success);
+    background: var(--success-soft);
+  }
+
+  &.incorrect {
+    color: var(--color-error);
+    border-color: var(--color-error);
+    background: var(--error-soft);
+  }
 }

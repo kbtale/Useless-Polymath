@@ -2,88 +2,166 @@
 
 .panel {
   width: 100%;
-  max-width: $container-md;
+}
+
+.practicePanel {
+  width: 100%;
+  max-width: 680px;
   margin: 0 auto;
+}
+
+.panelHeader,
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.title {
+  font-family: var(--font-primary);
+  color: var(--text-main);
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.badgeGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.scoreBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-dim);
+}
+
+.streakBadge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.24rem 0.7rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
 }
 
 .container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
-}
-
-.title {
-  font-family: $font-mono;
-  color: $text-main;
-  margin-top: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: $spacing-sm;
-  text-align: center;
+  gap: 1rem;
 }
 
 .inputGroup {
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
+  gap: 0.45rem;
 }
 
 .label {
-  font-family: $font-mono;
-  color: $text-dim;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .controls {
   display: flex;
   justify-content: flex-end;
-  gap: $spacing-sm;
-  margin-top: $spacing-sm;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
 }
 
 .error {
-  color: $color-error;
-  font-family: $font-mono;
+  color: var(--color-error);
+  font-family: var(--font-mono);
   font-size: 0.8rem;
-  margin-top: $spacing-xs;
+  margin-top: 0.2rem;
 }
 
 .practiceContainer {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
-  align-items: center;
-  margin-top: $spacing-lg;
+  gap: 1.15rem;
+  align-items: stretch;
 }
 
 .question {
   text-align: center;
+  padding: 1.35rem 1rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
 }
 
 .questionLabel {
-  font-family: $font-mono;
-  color: $text-dim;
-  font-size: 0.9rem;
-  margin-bottom: $spacing-xs;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.45rem;
 }
 
 .questionValue {
-  font-family: $font-mono;
-  color: $text-main;
-  font-size: 2rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+  font-size: clamp(1.85rem, 5vw, 2.5rem);
   font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.inputRow {
+  display: flex;
+  gap: 0.65rem;
+  align-items: stretch;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+  }
+}
+
+.practiceInput {
+  flex: 1;
+  text-align: center;
+}
+
+.feedbackActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
 }
 
 .feedback {
-  margin-top: $spacing-md;
+  width: 100%;
   text-align: center;
-  padding: $spacing-md;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-inner-card);
-  font-family: $font-mono;
-  font-weight: 700;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.92rem;
 
   &.correct {
     background: var(--success-soft);
@@ -96,20 +174,4 @@
     border-color: var(--color-error);
     color: var(--color-error);
   }
-}
-
-.scoreBoard {
-  display: flex;
-  gap: $spacing-lg;
-  font-size: 0.9rem;
-  color: $text-dim;
-  
-  span {
-    color: $text-main;
-    font-weight: 700;
-  }
-}
-
-.inputWrap {
-  width: 200px;
 }

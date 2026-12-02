@@ -68,22 +68,27 @@ export const SemaphorePractice: React.FC = () => {
   return (
     <FUIGlassPanel className={styles.panel}>
       <div className={styles.header}>
-        <h2 className={styles.practiceTitle}>{t('common:practice_mode', 'Practice Mode')}</h2>
-        <div className={styles.streak}>
-          {t('common:streak', 'Streak')}: {streak}
-        </div>
+        <h2 className={styles.practiceTitle}>{t('practice_mode', { ns: 'common' })}</h2>
+        <span className={styles.streak}>
+          {t('streak', { ns: 'common' })}: {streak}
+        </span>
       </div>
 
       <div className={styles.practiceArea}>
         <div className={styles.left}>
           <div className={styles.semaphoreBox}>
-            <CoreSemaphoreFigure leftAngle={pattern.left} rightAngle={pattern.right} size={150} />
+            <CoreSemaphoreFigure
+              leftAngle={pattern.left}
+              rightAngle={pattern.right}
+              size={180}
+              className={styles.figureIcon}
+            />
           </div>
         </div>
 
         <div className={styles.right}>
           <label htmlFor="semaphore-practice-input" className={styles.inputLabel}>
-            {t('enter_character', 'Enter Character')}
+            {t('identify_label', { defaultValue: 'Identify Character' })}
           </label>
           <CoreBaseInput
             ref={inputRef}
@@ -91,16 +96,18 @@ export const SemaphorePractice: React.FC = () => {
             value={input}
             onChangeValue={setInput}
             onEnter={checkAnswer}
+            placeholder="?"
             maxLength={1}
             allowedChars={/^[a-zA-Z]*$/}
             disabled={feedback === 'correct'}
+            className={styles.answerInput}
             autoFocus
             transformToUpper
           />
           <div className={styles.submitBtn}>
             {feedback === 'incorrect' ? (
               <FUIButton onClick={generateNew} variant="solid" className={styles.wideButton}>
-                {t('common:next', 'Next')}
+                {t('next', { ns: 'common', defaultValue: 'Next' })}
               </FUIButton>
             ) : (
               <FUIButton
@@ -109,7 +116,7 @@ export const SemaphorePractice: React.FC = () => {
                 className={styles.wideButton}
                 disabled={!input.trim() || feedback === 'correct'}
               >
-                {t('common:submit', 'SUBMIT')}
+                {t('submit', { ns: 'common', defaultValue: 'Submit' })}
               </FUIButton>
             )}
           </div>
@@ -119,11 +126,8 @@ export const SemaphorePractice: React.FC = () => {
       {feedback && (
         <div className={clsx(styles.feedback, styles[feedback])}>
           {feedback === 'correct'
-            ? t('common:correct', 'Correct!')
-            : t('common:correct_answer', {
-                answer: targetChar.toUpperCase(),
-                defaultValue: 'Correct answer: {{answer}}',
-              })}
+            ? t('correct', { ns: 'common', defaultValue: 'Correct!' })
+            : `${t('incorrect', { ns: 'common', defaultValue: 'Incorrect' })} -> ${targetChar.toUpperCase()}`}
         </div>
       )}
     </FUIGlassPanel>
