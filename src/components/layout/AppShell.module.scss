@@ -54,8 +54,13 @@
         height: 1.5rem;
         display: block;
         width: auto;
+        transition: filter 0.2s ease;
       }
     }
+  }
+
+  :global([data-style='ori']) & .logo {
+    filter: invert(1);
   }
 
   .headerRight {
