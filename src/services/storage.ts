@@ -107,6 +107,8 @@ export const MODULE_CATEGORIES: Record<string, string> = {
   roman_numerals: 'logic',
   bitwise: 'logic',
   rule_72: 'logic',
+  luhn_algorithm: 'logic',
+  ean_13: 'logic',
   subnetting: 'networks',
   color_theory: 'networks',
   ascii: 'networks',
@@ -118,10 +120,8 @@ export const MODULE_CATEGORIES: Record<string, string> = {
   semaphore: 'cryptography',
   periodic_table: 'science',
   thermodynamics: 'science',
-  resistor_codes: 'science',
-  luhn_algorithm: 'science',
-  ean_13: 'science',
-  card_counting: 'science',
+  resistor_codes: 'electronics',
+  card_counting: 'games',
 };
 
 export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
@@ -167,6 +167,30 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
     titleKey: 'achievement_logic_master_title',
     descriptionKey: 'achievement_logic_master_desc',
     category: 'logic',
+  },
+  {
+    id: 'netrunner',
+    titleKey: 'achievement_netrunner_title',
+    descriptionKey: 'achievement_netrunner_desc',
+    category: 'networks',
+  },
+  {
+    id: 'scientist',
+    titleKey: 'achievement_scientist_title',
+    descriptionKey: 'achievement_scientist_desc',
+    category: 'science',
+  },
+  {
+    id: 'circuit_smith',
+    titleKey: 'achievement_circuit_smith_title',
+    descriptionKey: 'achievement_circuit_smith_desc',
+    category: 'electronics',
+  },
+  {
+    id: 'card_sharp',
+    titleKey: 'achievement_card_sharp_title',
+    descriptionKey: 'achievement_card_sharp_desc',
+    category: 'games',
   },
 ] as const;
 

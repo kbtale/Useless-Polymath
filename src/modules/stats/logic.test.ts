@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { getLocalDateKey } from '@/services/storage';
 import {
+  CATEGORY_KEYS,
   calculateAchievementProgressList,
   calculateCategoryMasteries,
   calculateGlobalAggregates,
@@ -37,7 +39,7 @@ describe('Stats Domain Logic', () => {
       doomsday: { attempts: 10, correct: 10, currentStreak: 10, highScore: 10 },
     };
     const dailyActivity = {
-      [new Date().toISOString().slice(0, 10)]: 30,
+      [getLocalDateKey()]: 30,
     };
 
     const aggregates = calculateGlobalAggregates(telemetry, ['first_step'], dailyActivity);
@@ -51,9 +53,10 @@ describe('Stats Domain Logic', () => {
   });
 
   it('generates 30 days of activity cells with correct levels', () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getLocalDateKey();
     const cells = generateLast30DaysActivity({ [today]: 25 });
     expect(cells).toHaveLength(30);
+    expect(CATEGORY_KEYS).toHaveLength(7);
 
     const todayCell = cells[cells.length - 1];
     expect(todayCell.date).toBe(today);
