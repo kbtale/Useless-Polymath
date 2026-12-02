@@ -8,7 +8,7 @@ import {
 } from '@ui-sdk/react/alert-dialog';
 import clsx from 'clsx';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { storageService } from '@/services/storage';
 import { formatDefaultTitle, toTitleCase } from '@/utils/text';
@@ -96,6 +96,22 @@ export const AppShell: React.FC<AppShellProps> = ({
   });
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 768 : false,
+  );
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobileViewport(window.innerWidth <= 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (isMobileMenuOpen && scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = 0;
+    }
+  }, [isMobileMenuOpen]);
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed((prev) => {
@@ -159,10 +175,10 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   const STYLES = [
-    { id: 'mono', label: 'MONO' },
-    { id: 'wellfound', label: 'WELLFOUND' },
-    { id: 'ori', label: 'ORI' },
-    { id: 'motherduck', label: 'MOTHERDUCK' },
+    { id: 'mono', label: 'Mono' },
+    { id: 'wellfound', label: 'Wellfound' },
+    { id: 'ori', label: 'Ori' },
+    { id: 'motherduck', label: 'Motherduck' },
   ];
 
   const [activeStyle, setActiveStyle] = useState(() => {
@@ -180,9 +196,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   const categories = Array.from(new Set(MODULES.map((m) => m.categoryKey)));
-
   const currentModule = MODULES.find((m) => m.id === activeModule);
-
   const isSpecialRoute = activeModule === 'daily' || activeModule === 'review';
 
   const categoryName =
@@ -192,7 +206,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         ? t('smart_review_tab', { defaultValue: 'Smart Review' })
         : currentModule
           ? toTitleCase(t(currentModule.categoryKey, { ns: 'common' }))
-          : 'UNKNOWN';
+          : t('home');
 
   const moduleName =
     activeModule === 'daily'
@@ -206,7 +220,9 @@ export const AppShell: React.FC<AppShellProps> = ({
                 defaultValue: formatDefaultTitle(currentModule.id),
               }),
             )
-          : 'UNKNOWN';
+          : formatDefaultTitle(activeModule);
+
+  const currentLang = (i18n.language || 'en').slice(0, 2);
 
   return (
     <div className={styles.appShell}>
@@ -223,27 +239,70 @@ export const AppShell: React.FC<AppShellProps> = ({
               }
             }}
             aria-label="Toggle Navigation Sidebar"
-            aria-expanded={!isSidebarCollapsed}
+            aria-expanded={isMobileViewport ? isMobileMenuOpen : !isSidebarCollapsed}
             aria-controls="main-sidebar"
           >
-            ☰
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
           </button>
-          <div className={styles.title}>
+
+          <button
+            type="button"
+            className={styles.brandButton}
+            onClick={() => onModuleChange('daily')}
+          >
             <img src="/Logo.svg" alt="Useless Polymath" className={styles.logo} />
-          </div>
+            <span className={styles.brandWordmark}>Useless Polymath</span>
+          </button>
         </div>
 
         <div className={styles.headerRight}>
-          <div className={styles.styleControl}>
-            <label htmlFor="theme-style-select" className={styles.styleLabel}>
-              {t('style_label')}:
-            </label>
+          <button
+            id="command-open-btn"
+            type="button"
+            className={styles.commandTrigger}
+            aria-label={t('command_palette', { defaultValue: 'Command Palette' })}
+            onClick={() => setShowCommandPalette(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span className={styles.commandLabel}>
+              {t('command_palette', { defaultValue: 'Search' })}
+            </span>
+            <kbd className={styles.commandKbd}>⌘K</kbd>
+          </button>
+
+          <div className={styles.selectPill}>
             <select
               id="theme-style-select"
               aria-label="Theme Style"
               value={activeStyle}
               onChange={(e) => setActiveStyle(e.target.value)}
-              className={styles.styleSelect}
+              className={styles.headerSelect}
             >
               {STYLES.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -253,38 +312,13 @@ export const AppShell: React.FC<AppShellProps> = ({
             </select>
           </div>
 
-          <div className={styles.langControl}>
-            <label
-              htmlFor="header-language-select"
-              className={styles.langLabel}
-              title={t('language', { ns: 'common', defaultValue: 'Language' })}
-            >
-              <svg
-                className={styles.langIcon}
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                stroke="currentColor"
-                strokeWidth="2"
-                fill="none"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m5 8 6 6" />
-                <path d="m4 14 6-6 2-3" />
-                <path d="M2 5h12" />
-                <path d="M7 2h1" />
-                <path d="m22 22-5-10-5 10" />
-                <path d="M14 18h6" />
-              </svg>
-            </label>
+          <div className={styles.selectPill}>
             <select
               id="header-language-select"
-              aria-label={t('language', 'Language')}
-              value={i18n.language}
+              aria-label={t('language', { defaultValue: 'Language' })}
+              value={currentLang}
               onChange={(e) => changeLanguage(e.target.value)}
-              className={styles.langSelect}
+              className={styles.headerSelect}
             >
               <option value="en">EN</option>
               <option value="es">ES</option>
@@ -292,34 +326,57 @@ export const AppShell: React.FC<AppShellProps> = ({
             </select>
           </div>
 
-          <FUIButton
-            id="command-open-btn"
-            aria-label={t('command_palette', { defaultValue: 'Command Palette' })}
-            onClick={() => setShowCommandPalette(true)}
-            variant="outline"
-          >
-            ⌘K
-          </FUIButton>
-
-          <FUIButton
+          <button
             id="stats-open-btn"
+            type="button"
+            className={styles.headerActionBtn}
             aria-haspopup="dialog"
             aria-expanded={showStats}
             onClick={() => setShowStats(true)}
           >
-            {t('stats', { ns: 'common', defaultValue: 'Stats' })}
-          </FUIButton>
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            <span>{t('stats', { ns: 'common', defaultValue: 'Stats' })}</span>
+          </button>
 
-          <FUIButton
+          <button
             id="settings-open-btn"
+            type="button"
+            className={styles.headerActionBtn}
             aria-haspopup="dialog"
             aria-expanded={showSettings}
             onClick={() => setShowSettings(true)}
           >
-            {t('settings')}
-          </FUIButton>
+            <svg
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>{t('settings')}</span>
+          </button>
         </div>
-        <div className={styles.cornerDeco} />
       </header>
 
       <div className={styles.mainLayout}>
@@ -333,31 +390,63 @@ export const AppShell: React.FC<AppShellProps> = ({
             isMobileMenuOpen && styles.mobileOpen,
           )}
         >
-          <div className={styles.scrollArea}>
-            <div className={styles.categorySection}>
+          <div ref={scrollAreaRef} className={styles.scrollArea}>
+            <div className={styles.featuredSection}>
               <button
                 type="button"
                 aria-current={activeModule === 'daily' ? 'page' : undefined}
-                className={clsx(styles.menuItem, activeModule === 'daily' && styles.active)}
+                className={clsx(styles.featuredItem, activeModule === 'daily' && styles.active)}
                 onClick={() => {
                   onModuleChange('daily');
                   setIsMobileMenuOpen(false);
                 }}
               >
-                {t('daily_gauntlet_title', { defaultValue: 'Daily Gauntlet' })}
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="4" />
+                  <line x1="12" y1="2" x2="12" y2="5" />
+                </svg>
+                <span>{t('daily_gauntlet_title', { defaultValue: 'Daily Gauntlet' })}</span>
               </button>
+
               <button
                 type="button"
                 aria-current={activeModule === 'review' ? 'page' : undefined}
-                className={clsx(styles.menuItem, activeModule === 'review' && styles.active)}
+                className={clsx(styles.featuredItem, activeModule === 'review' && styles.active)}
                 onClick={() => {
                   onModuleChange('review');
                   setIsMobileMenuOpen(false);
                 }}
               >
-                {t('smart_review_tab', { defaultValue: 'Smart Review & Blitz' })}
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <span>{t('smart_review_tab', { defaultValue: 'Smart Review' })}</span>
               </button>
             </div>
+
+            <div className={styles.sidebarDivider} />
+
             {categories
               .filter((catKey) => {
                 if (hiddenCategories.includes(catKey)) return false;
@@ -383,8 +472,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                       <span className={styles.sectionTitle}>
                         {t(catKey, { ns: 'common', defaultValue: catKey })}
                       </span>
-                      <span className={styles.collapseIcon} aria-hidden="true">
-                        {isCollapsed ? '+' : '−'}
+                      <span className={styles.sectionMeta}>
+                        <span className={styles.sectionCount}>{visibleCatModules.length}</span>
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="13"
+                          height="13"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          fill="none"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className={clsx(styles.chevron, isCollapsed && styles.chevronCollapsed)}
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
                       </span>
                     </button>
 
@@ -419,9 +522,6 @@ export const AppShell: React.FC<AppShellProps> = ({
                 );
               })}
           </div>
-
-          <div className={`${styles.crosshair} ${styles['ch-tl']}`} />
-          <div className={`${styles.crosshair} ${styles['ch-br']}`} />
         </aside>
 
         {isMobileMenuOpen && (
@@ -434,13 +534,17 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
 
         <main className={styles.contentArea}>
-          <div className={styles.statusBar} role="status">
-            {`${t('home')} > ${categoryName} > ${moduleName}`}
-          </div>
+          <div className={styles.workspaceBar}>
+            <div className={styles.breadcrumb} role="status">
+              <span className={styles.breadcrumbDim}>{categoryName}</span>
+              <span className={styles.breadcrumbSep} aria-hidden="true">
+                /
+              </span>
+              <span className={styles.breadcrumbCurrent}>{moduleName}</span>
+            </div>
 
-          {!isSpecialRoute && (
-            <div className={styles.tabs} role="tablist" aria-label="Module Views">
-              <div className={styles.tabGroup}>
+            {!isSpecialRoute && (
+              <div className={styles.segmentedTabs} role="tablist" aria-label="Module Views">
                 <button
                   type="button"
                   role="tab"
@@ -461,22 +565,22 @@ export const AppShell: React.FC<AppShellProps> = ({
                 >
                   {t('practice')}
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'guide'}
+                  aria-controls="tab-content-panel"
+                  className={clsx(styles.tabBtn, mode === 'guide' && styles.active)}
+                  onClick={() => onModeChange('guide')}
+                >
+                  {t('guide')}
+                </button>
               </div>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === 'guide'}
-                aria-controls="tab-content-panel"
-                className={clsx(styles.tabBtn, mode === 'guide' && styles.active, styles.helpTab)}
-                onClick={() => onModeChange('guide')}
-              >
-                {t('guide')}
-              </button>
-            </div>
-          )}
+            )}
+          </div>
 
           <div id="tab-content-panel" role="tabpanel" className={styles.workspace}>
-            {children}
+            <div className={styles.workspaceInner}>{children}</div>
           </div>
         </main>
       </div>

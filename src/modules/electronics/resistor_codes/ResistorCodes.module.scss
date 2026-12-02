@@ -34,7 +34,7 @@
   margin-bottom: $spacing-lg;
   font-size: 1.25rem;
   letter-spacing: 0.05em;
-  border-bottom: 2px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-sm;
   width: 100%;
   text-align: center;
@@ -77,7 +77,8 @@
 .colorSelect {
   font-family: $font-mono;
   padding: $spacing-xs $spacing-sm;
-  border: 1px solid $line-color;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   background: white;
   cursor: pointer;
   text-transform: uppercase;
@@ -152,13 +153,13 @@
   &.correct {
     color: var(--color-success, #4ade80);
     border-color: var(--color-success, #4ade80);
-    background: rgba(74, 222, 128, 0.1);
+    background: var(--success-soft);
   }
 
   &.incorrect {
     color: var(--color-error, #f87171);
     border-color: var(--color-error, #f87171);
-    background: rgba(248, 113, 113, 0.1);
+    background: var(--error-soft);
   }
 }
 

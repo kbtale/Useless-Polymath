@@ -10,8 +10,8 @@ import styles from './Morse.module.scss';
 
 export const MorseTool: React.FC = () => {
   const { t } = useTranslation(['morse_code', 'common']);
-  const [textInput, setTextInput] = useState('');
-  const [morseInput, setMorseInput] = useState('');
+  const [textInput, setTextInput] = useState('SOS');
+  const [morseInput, setMorseInput] = useState(() => encodeMode('SOS'));
   const [isKeyDown, setIsKeyDown] = useState(false);
   const keyDownAtRef = useRef<number>(0);
 
@@ -110,15 +110,17 @@ export const MorseTool: React.FC = () => {
           </FUIButton>
         </div>
 
-        <div className={styles.visualOutput}>
-          {morseInput.split('').map((char, idx) => {
-            if (char === '.') return <div key={`${char}-${idx}`} className={styles.dot} />;
-            if (char === '-') return <div key={`${char}-${idx}`} className={styles.dash} />;
-            if (char === ' ' || char === '/')
-              return <div key={`${char}-${idx}`} className={styles.space} />;
-            return null;
-          })}
-        </div>
+        {morseInput.trim().length > 0 && (
+          <div className={styles.visualOutput}>
+            {morseInput.split('').map((char, idx) => {
+              if (char === '.') return <div key={`${char}-${idx}`} className={styles.dot} />;
+              if (char === '-') return <div key={`${char}-${idx}`} className={styles.dash} />;
+              if (char === ' ' || char === '/')
+                return <div key={`${char}-${idx}`} className={styles.space} />;
+              return null;
+            })}
+          </div>
+        )}
       </div>
     </FUIGlassPanel>
   );

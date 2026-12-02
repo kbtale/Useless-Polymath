@@ -18,7 +18,7 @@
   margin-top: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  border-bottom: $border-thin;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-sm;
   text-align: center;
 }
@@ -51,8 +51,9 @@
   flex-direction: column;
   gap: $spacing-xs;
   padding: $spacing-md;
-  border: $border-thin;
-  background: rgba($line-color, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  background: var(--surface-subtle);
 }
 
 .operatorDisplay {
@@ -104,19 +105,21 @@
   margin-top: $spacing-md;
   text-align: center;
   padding: $spacing-md;
-  border: $border-thin;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   font-family: $font-mono;
   font-weight: 700;
 
   &.correct {
-    background: rgba(0, 0, 0, 0.05);
-    color: $text-main;
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   &.incorrect {
-    background: rgba($color-error, 0.1);
-    color: $color-error;
-    text-decoration: line-through;
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
   }
 }
 

@@ -20,7 +20,8 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    border: 1px solid $line-color;
+    border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
     background: transparent;
     transition: all 0.2s ease;
     position: relative;

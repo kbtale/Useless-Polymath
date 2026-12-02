@@ -1,44 +1,15 @@
 @use '../../styles/variables' as *;
 
 .glassPanel {
-  background: var(--surface-elevated, $bg-canvas);
-  border: var(--panel-border, 1px solid $line-color);
-  border-radius: var(--radius-card, 0px);
-  padding: var(--panel-padding, $spacing-sm);
+  background: var(--surface-elevated);
+  border: var(--panel-border);
+  border-radius: var(--radius-card);
+  padding: clamp(1.25rem, 2.5vw, 2rem);
   position: relative;
-  box-shadow: var(--shadow-card, 8px 8px 0px rgba(0, 0, 0, 0.05));
-
-  .innerBorder {
-    border: var(--panel-inner-border, 1px solid $line-color);
-    border-radius: var(--radius-inner-card, 0px);
-    padding: clamp(1.25rem, 2.5vw, 2.25rem);
-    position: relative;
-  }
-
-  .corner {
-    display: var(--corner-decorations-display, block);
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    background: var(--surface-elevated, $bg-canvas);
-    border: var(--panel-border, 1px solid $line-color);
-    z-index: 1;
-  }
-
-  .tl {
-    top: -4px;
-    left: -4px;
-  }
-  .tr {
-    top: -4px;
-    right: -4px;
-  }
-  .bl {
-    bottom: -4px;
-    left: -4px;
-  }
-  .br {
-    bottom: -4px;
-    right: -4px;
-  }
+  box-shadow: var(--shadow-card);
+  width: 100%;
+  box-sizing: border-box;
+  transition:
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }

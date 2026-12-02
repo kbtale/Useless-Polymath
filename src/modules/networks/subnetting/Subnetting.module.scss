@@ -19,7 +19,7 @@
   color: $text-main;
   text-transform: uppercase;
   font-size: 1.25rem;
-  border-bottom: 2px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-sm;
   width: 100%;
   text-align: center;
@@ -53,8 +53,9 @@
   flex-direction: column;
   gap: $spacing-xs;
   padding: $spacing-md;
-  border: 1px solid $line-color;
-  background: rgba($bg-canvas, 0.5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  background: var(--surface-subtle);
 
   .resLabel {
     font-size: 0.75rem;

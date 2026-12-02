@@ -17,7 +17,7 @@
   margin-top: 0;
   font-size: 1.5rem;
   font-weight: 700;
-  border-bottom: 2px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-md;
   margin-bottom: $spacing-xl;
   text-align: center;
@@ -54,7 +54,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px dashed $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-sm;
   font-family: $font-mono;
   

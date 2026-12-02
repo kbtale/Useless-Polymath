@@ -14,14 +14,7 @@ export const FUIGlassPanel: React.FC<FUIGlassPanelProps> = ({
 }) => {
   return (
     <div className={clsx(styles.glassPanel, className)} style={style} {...props}>
-      <div className={styles.innerBorder}>
-        <div className={`${styles.corner} ${styles.tl}`} />
-        <div className={`${styles.corner} ${styles.tr}`} />
-        <div className={`${styles.corner} ${styles.bl}`} />
-        <div className={`${styles.corner} ${styles.br}`} />
-
-        {children}
-      </div>
+      {children}
     </div>
   );
 };

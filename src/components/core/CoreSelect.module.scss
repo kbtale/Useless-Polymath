@@ -3,33 +3,34 @@
 .selectContainer {
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
+  gap: 0.35rem;
   width: 100%;
 }
 
 .label {
-  font-family: $font-mono;
-  color: $text-dim;
-  font-size: $text-sm;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .wrapper {
   position: relative;
   width: 100%;
-  
-  &:after {
+
+  &::after {
     content: '';
     position: absolute;
-    right: $spacing-md;
+    right: 0.85rem;
     top: 50%;
     transform: translateY(-50%);
     width: 0;
     height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid $text-main;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--text-dim);
     pointer-events: none;
   }
 }
@@ -39,23 +40,33 @@
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  
-  background: transparent;
-  border: $border-thin;
-  border-radius: $radius-input;
-  color: $text-main;
-  font-family: $font-mono;
-  font-size: $text-base;
-  padding: $spacing-sm $spacing-md;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  min-height: 42px;
+  padding: 0.5rem 2.25rem 0.5rem 0.85rem;
   outline: none;
   cursor: pointer;
-  
-  &:focus {
-    box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
-    background: rgba($line-color, 0.02);
-  }
+  transition:
+    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
 
   &:hover {
-    background: $hover-bg;
+    border-color: var(--line-color);
+    background: var(--hover-bg);
+  }
+
+  &:focus {
+    border-color: var(--text-highlight);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  option {
+    background: var(--surface-elevated);
+    color: var(--text-main);
   }
 }

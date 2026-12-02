@@ -17,7 +17,7 @@
   margin-top: 0;
   font-size: 1.5rem;
   font-weight: 700;
-  border-bottom: 2px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-md;
   margin-bottom: $spacing-md;
   text-align: center;
@@ -38,9 +38,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px dashed $line-color;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   padding: $spacing-xl;
-  background: rgba(0, 0, 0, 0.02);
+  background: var(--surface-subtle);
   width: 100%;
   max-width: 500px;
 }

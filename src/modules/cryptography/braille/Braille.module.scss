@@ -55,8 +55,9 @@
   gap: $spacing-md;
   min-height: 100px;
   padding: $spacing-md;
-  background: rgba(0, 0, 0, 0.02);
-  border: $border-thin;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   align-content: flex-start;
 }
 
@@ -67,7 +68,8 @@
   gap: $spacing-xs;
   padding: $spacing-xs;
   background: $bg-canvas;
-  border: 1px dashed $text-dim;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   border-radius: 4px;
 }
 
@@ -126,18 +128,19 @@
   font-weight: bold;
   font-size: 1.2rem;
   padding: $spacing-sm $spacing-md;
-  border: $border-thin;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
 
   &.correct {
     color: var(--color-success, #2ecc71);
     border-color: var(--color-success, #2ecc71);
-    background: rgba(46, 204, 113, 0.1);
+    background: var(--success-soft);
   }
 
   &.incorrect {
     color: var(--color-error, #f87171);
     border-color: var(--color-error, #f87171);
-    background: rgba(255, 51, 51, 0.1);
+    background: var(--error-soft);
   }
 }
 

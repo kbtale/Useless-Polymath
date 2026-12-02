@@ -9,7 +9,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: $spacing-md;
-  border-bottom: 1px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-sm;
 }
 
@@ -43,11 +43,11 @@
   
   &.correct {
     border-color: #10b981;
-    background: rgba(16, 185, 129, 0.1);
+    background: var(--success-soft);
   }
   &.wrong {
     border-color: #ef4444; 
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--error-soft);
   }
 }
 
@@ -77,20 +77,22 @@
   margin-top: $spacing-md;
   text-align: center;
   padding: $spacing-md;
-  border: 1px solid $line-color;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   font-family: $font-mono;
   font-weight: 700;
   width: 100%;
 
   &.correct {
-    background: rgba(0, 0, 0, 0.05);
-    color: $text-main;
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   &.incorrect {
-    background: rgba(0, 0, 0, 0.1);
-    color: $text-main;
-    text-decoration: line-through;
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
   }
 }
 

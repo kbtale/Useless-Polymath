@@ -2,81 +2,95 @@
 
 .coreDateInput {
   position: relative;
-  background: $bg-canvas;
-  border: 1px solid $line-color;
-  border-radius: $radius-input;
-  padding: 4px;
-  box-shadow: 4px 4px 0px rgba(0,0,0,0.05);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-button);
   width: auto;
   max-width: 100%;
-  display: inline-block;
-
+  display: inline-flex;
+  overflow: hidden;
+  transition:
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
 
   .innerGrid {
     display: flex;
-    border: 1px solid $line-color;
-    border-radius: $radius-inner-card;
-    background: $bg-canvas;
-    overflow: hidden;
+    align-items: stretch;
+    background: transparent;
   }
 
   .cellIcon {
-    width: 4rem;
-    height: 4rem;
+    width: 3rem;
+    height: 3rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-right: 1px solid $line-color;
+    border-right: 1px solid var(--border-subtle);
+    background: var(--surface-subtle);
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition:
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
 
     &:hover {
-      background: rgba(0,0,0,0.05);
+      background: var(--hover-bg);
     }
 
     svg {
-      width: 1.5rem;
-      height: 1.5rem;
-      fill: $text-main;
+      width: 1.15rem;
+      height: 1.15rem;
+      fill: var(--text-dim);
+      transition: fill 150ms var(--ease-out);
+    }
+
+    &:hover svg {
+      fill: var(--text-main);
     }
   }
 
   .cellInput {
     border: none;
-    border-right: 1px solid $line-color;
+    border-right: 1px solid var(--border-subtle);
     border-radius: 0;
     background: transparent;
-    font-family: $font-mono;
-    font-weight: 700;
-    font-size: 1.25rem;
-    color: $text-main;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--text-main);
     text-align: center;
-    width: 4rem;
-    height: 4rem;
+    width: 3.35rem;
+    height: 3rem;
     padding: 0;
     outline: none;
+    transition: background-color 150ms var(--ease-out);
 
     &::placeholder {
-      color: rgba(0,0,0,0.2);
+      color: var(--text-dim);
+      opacity: 0.45;
     }
 
-    
     &:last-child {
       border-right: none;
     }
 
     &.year {
-      width: 6rem;
+      width: 4.85rem;
     }
 
     &:focus {
-      background: rgba(0,0,0,0.02);
+      background: var(--accent-soft);
     }
   }
 
+  &:hover {
+    border-color: var(--line-color);
+  }
+
   &:focus-within {
-    border-color: $text-main;
-    .innerGrid { border-color: $text-main; }
+    border-color: var(--text-highlight);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 }
 

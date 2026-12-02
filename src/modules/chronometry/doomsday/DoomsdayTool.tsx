@@ -35,10 +35,17 @@ export const DoomsdayTool: React.FC = () => {
     setLog(null);
   };
 
+  const weekdayLabel =
+    log?.finalDayIndex !== undefined
+      ? t(`days.${DAY_KEYS[log.finalDayIndex]}`, { ns: 'doomsday' })
+      : null;
+
   return (
     <div className={styles.toolLayout}>
-      <FUIGlassPanel className={styles.panel}>
-        <h2 className={styles.title}>{t('title')}</h2>
+      <FUIGlassPanel className={styles.inputPanel}>
+        <div className={styles.panelHeader}>
+          <h2 className={styles.title}>{t('title')}</h2>
+        </div>
 
         <label htmlFor="doomsday-date-input" className={styles.label}>
           {t('target_date', { ns: 'common' })}
@@ -65,46 +72,64 @@ export const DoomsdayTool: React.FC = () => {
           </FUIButton>
         </div>
 
-        {log?.finalDayIndex !== undefined && (
+        {log && weekdayLabel && (
           <div className={styles.resultDisplay}>
-            <div className={styles.resultLabel}>{t('calculated_day', { ns: 'common' })}</div>
-            <div className={styles.resultValue}>
-              {t(`days.${DAY_KEYS[log.finalDayIndex]}`, { ns: 'doomsday' })}
+            <div className={styles.resultTopRow}>
+              <span className={styles.resultLabel}>{t('calculated_day', { ns: 'common' })}</span>
+              <span className={styles.modBadge}>MOD 7 = {log.finalNumber}</span>
             </div>
+            <div className={styles.resultValue}>{weekdayLabel}</div>
             <div className={styles.helperText}>{t('see_full_calculations', { ns: 'common' })}</div>
           </div>
         )}
       </FUIGlassPanel>
 
-      {log && (
-        <FUIGlassPanel className={styles.panel}>
-          <h2 className={styles.title}>{t('log_title')}</h2>
+      {log && weekdayLabel && (
+        <FUIGlassPanel className={styles.logPanel}>
+          <div className={styles.panelHeader}>
+            <h2 className={styles.title}>{t('log_title')}</h2>
+            <span className={styles.stepCountBadge}>{log.steps.length}</span>
+          </div>
 
           <div className={styles.logContainer}>
             {log.steps.map((step, idx) => (
               <div key={step.titleKey} className={styles.logStep}>
-                <div className={styles.stepHeader}>
-                  <span>
-                    {t('step', { ns: 'common' })} {idx + 1}: {t(step.titleKey, { ns: 'doomsday' })}
-                  </span>
+                <div className={styles.stepIndex} aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
                 </div>
-                <div className={styles.stepContent}>
-                  <div>
-                    {t('input_label', { ns: 'common' })}: {step.input}
+                <div className={styles.stepBody}>
+                  <div className={styles.stepHeader}>
+                    <span className={styles.stepTitle}>
+                      <span className={styles.stepPrefix}>
+                        {t('step', { ns: 'common' })} {idx + 1}:
+                      </span>{' '}
+                      {t(step.titleKey, { ns: 'doomsday' })}
+                    </span>
+                    <span className={styles.stepResultPill}>
+                      {t('result_label', { ns: 'common' })}: {step.result}
+                    </span>
                   </div>
-                  <div>
-                    {t('result_label', { ns: 'common' })}: {step.result}
+                  <div className={styles.stepContent}>
+                    <div className={styles.stepInputRow}>
+                      <span className={styles.stepMetaKey}>
+                        {t('input_label', { ns: 'common' })}
+                      </span>
+                      <span className={styles.stepMetaVal}>{step.input}</span>
+                    </div>
+                    {step.details && <div className={styles.stepDetails}>{step.details}</div>}
                   </div>
-                  {step.details && <div className={styles.stepDetails}>{step.details}</div>}
                 </div>
               </div>
             ))}
 
             <div className={styles.finalResult}>
-              <div className={styles.resultContent}>
-                {t('final_result')}: {t('total')} ({log.finalNumber}) MOD 7 = {log.finalNumber} (
-                {t(`days.${DAY_KEYS[log.finalDayIndex]}`, { ns: 'doomsday' })})
+              <div className={styles.finalResultMeta}>
+                <span className={styles.finalResultLabel}>{t('final_result')}</span>
+                <span className={styles.finalResultFormula}>
+                  {t('total')} ({log.finalNumber}) MOD 7 = {log.finalNumber}
+                </span>
               </div>
+              <div className={styles.finalResultDay}>{weekdayLabel}</div>
             </div>
           </div>
         </FUIGlassPanel>

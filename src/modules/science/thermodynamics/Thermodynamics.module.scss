@@ -24,7 +24,7 @@
   margin-bottom: $spacing-lg;
   font-size: 1.25rem;
   letter-spacing: 0.05em;
-  border-bottom: 2px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-sm;
   width: 100%;
   text-align: center;
@@ -49,8 +49,9 @@
 .track {
   width: 20px;
   height: 300px;
-  background: rgba($line-color, 0.2);
-  border: 1px solid $line-color;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   border-radius: 10px;
   position: relative;
   overflow: hidden;
@@ -114,8 +115,9 @@
 .comparison {
   margin-top: $spacing-lg;
   padding: $spacing-md;
-  background: rgba($line-color, 0.1);
-  border: 1px dashed $line-color;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   width: 100%;
   display: flex;
   justify-content: space-around;
@@ -191,13 +193,13 @@
   &.correct {
     color: var(--color-success, #4ade80);
     border-color: var(--color-success, #4ade80);
-    background: rgba(74, 222, 128, 0.1);
+    background: var(--success-soft);
   }
 
   &.incorrect {
     color: var(--color-error, #f87171);
     border-color: var(--color-error, #f87171);
-    background: rgba(248, 113, 113, 0.1);
+    background: var(--error-soft);
   }
 }
 

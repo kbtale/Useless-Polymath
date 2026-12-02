@@ -17,7 +17,7 @@
   margin-top: 0;
   font-size: 1.5rem;
   font-weight: 700;
-  border-bottom: 2px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-md;
   margin-bottom: $spacing-md;
   text-align: center;
@@ -57,7 +57,7 @@
 
 .elementCell {
   aspect-ratio: 1;
-  border: 1px solid rgba($line-color, 0.5);
+  border: 1px solid var(--border-subtle);
   background: none;
   color: inherit;
   display: flex;
@@ -106,12 +106,13 @@
 .detailPanel {
   margin-top: $spacing-md;
   padding: $spacing-md;
-  border: 1px solid $line-color;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   display: flex;
   gap: $spacing-lg;
   align-items: center;
   min-height: 100px;
-  background: rgba(0,0,0,0.02);
+  background: var(--surface-subtle);
 
   .largeSymbol {
     font-size: 3rem;
@@ -119,7 +120,7 @@
     font-family: $font-mono;
     width: 80px;
     text-align: center;
-    border-right: 1px dashed $line-color;
+    border-right: 1px solid var(--border-subtle);
     padding-right: $spacing-md;
   }
 

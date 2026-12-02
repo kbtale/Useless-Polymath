@@ -19,14 +19,15 @@
   margin-top: 0;
   font-size: 1.1rem;
   font-weight: 700;
-  border-bottom: 1px solid $line-color;
+  border-bottom: 1px solid var(--border-subtle);
   padding-bottom: $spacing-sm;
   text-align: center;
 }
 
 .input {
   background: transparent;
-  border: 1px solid $line-color;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   color: $text-main;
   padding: $spacing-sm;
   font-family: $font-mono;
@@ -36,10 +37,11 @@
   text-align: center;
   margin: 0;
   appearance: none;
-  border-radius: 0;
+  border-radius: var(--radius-input);
 
   &:focus {
-    box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+    border-color: var(--text-highlight);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 }
 
@@ -105,18 +107,20 @@
   margin-top: $spacing-lg;
   text-align: center;
   padding: $spacing-md;
-  border: 1px solid $line-color;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
   font-family: $font-mono;
   font-weight: 700;
 
   &.correct {
-    background: rgba(0, 0, 0, 0.05);
-    color: $text-main;
+    background: var(--success-soft);
+    border-color: var(--color-success);
+    color: var(--color-success);
   }
 
   &.incorrect {
-    background: rgba(0, 0, 0, 0.1);
-    color: $text-main;
-    text-decoration: line-through;
+    background: var(--error-soft);
+    border-color: var(--color-error);
+    color: var(--color-error);
   }
 }
