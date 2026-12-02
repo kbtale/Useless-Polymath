@@ -35,7 +35,6 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "framer-motion": "^14.3.0",
     "i18next": "^26.4.7",
     "i18next-http-backend": "^4.0.3",
     "react": "^19.3.1",
