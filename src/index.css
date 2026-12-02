@@ -23,6 +23,10 @@
   --hover-bg: #f0f0f0;
   --color-error: #c81e2b;
   --heatmap-base: var(--line-color);
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f7f7f7;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --font-primary: 'JetBrains Mono', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
@@ -73,6 +77,8 @@
   --hover-bg: #f5f5f5;
   --color-error: #c81e2b;
   --heatmap-base: #292929;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f7f7f7;
 
   --font-primary: 'Helvetica Neue', 'Inter', sans-serif;
   --font-mono: 'Space Mono', monospace;
@@ -123,6 +129,8 @@
   --hover-bg: #fff0f2;
   --color-error: #c81e2b;
   --heatmap-base: #051316;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #f8f9fa;
 
   --font-primary: 'Inter', sans-serif;
   --font-mono: 'Space Mono', monospace;
@@ -173,6 +181,8 @@
   --hover-bg: #161616;
   --color-error: #ff6b4a;
   --heatmap-base: #ff6b4a;
+  --surface-elevated: #111111;
+  --surface-subtle: #161616;
 
   --font-primary: 'Poppins', 'Inter', sans-serif;
   --font-mono: 'Space Mono', monospace;
@@ -223,6 +233,8 @@
   --hover-bg: #ffffff;
   --color-error: #c62828;
   --heatmap-base: #383838;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #ebe4dc;
 
   --font-primary: 'Space Mono', monospace;
   --font-mono: 'Space Mono', monospace;

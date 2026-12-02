@@ -1,17 +1,17 @@
 @use '../../styles/variables' as *;
 
 .glassPanel {
-  background: $bg-canvas;
+  background: var(--surface-elevated, $bg-canvas);
   border: var(--panel-border, 1px solid $line-color);
   border-radius: var(--radius-card, 0px);
   padding: var(--panel-padding, $spacing-sm);
   position: relative;
-  box-shadow: var(--shadow-card, 8px 8px 0px rgba(0,0,0,0.05));
-  
+  box-shadow: var(--shadow-card, 8px 8px 0px rgba(0, 0, 0, 0.05));
+
   .innerBorder {
     border: var(--panel-inner-border, 1px solid $line-color);
     border-radius: var(--radius-inner-card, 0px);
-    padding: $spacing-lg;
+    padding: clamp(1.25rem, 2.5vw, 2.25rem);
     position: relative;
   }
 
@@ -20,13 +20,25 @@
     position: absolute;
     width: 8px;
     height: 8px;
-    background: $bg-canvas;
+    background: var(--surface-elevated, $bg-canvas);
     border: var(--panel-border, 1px solid $line-color);
     z-index: 1;
   }
 
-  .tl { top: -4px; left: -4px; }
-  .tr { top: -4px; right: -4px; }
-  .bl { bottom: -4px; left: -4px; }
-  .br { bottom: -4px; right: -4px; }
+  .tl {
+    top: -4px;
+    left: -4px;
+  }
+  .tr {
+    top: -4px;
+    right: -4px;
+  }
+  .bl {
+    bottom: -4px;
+    left: -4px;
+  }
+  .br {
+    bottom: -4px;
+    right: -4px;
+  }
 }
