@@ -12,5 +12,6 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     pool: 'vmThreads',
+    setupFiles: ['./src/testSetup.ts'],
   },
 });

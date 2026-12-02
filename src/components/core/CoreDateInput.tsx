@@ -54,8 +54,10 @@ export const CoreDateInput: React.FC<CoreDateInputProps> = ({
   }, [propFormat]);
 
   const handleIconClick = () => {
-    if (dateInputRef.current) {
-      dateInputRef.current.showPicker?.();
+    try {
+      dateInputRef.current?.showPicker?.();
+    } catch {
+      dateInputRef.current?.focus();
     }
   };
 
@@ -69,50 +71,66 @@ export const CoreDateInput: React.FC<CoreDateInputProps> = ({
     }
   };
 
-  const dayInput = showDay && (
-    <input
-      key="day"
-      className={styles.cellInput}
-      aria-label="Day"
-      placeholder="DD"
-      value={day}
-      onChange={(e) => setDay(e.target.value)}
-      maxLength={2}
-    />
-  );
+  const order: Array<'day' | 'month' | 'year'> =
+    dateFormat === 'MDY'
+      ? ['month', 'day', 'year']
+      : dateFormat === 'YMD'
+        ? ['year', 'month', 'day']
+        : ['day', 'month', 'year'];
 
-  const monthInput = showMonth && (
-    <input
-      key="month"
-      className={styles.cellInput}
-      aria-label="Month"
-      placeholder="MM"
-      value={month}
-      onChange={(e) => setMonth(e.target.value)}
-      maxLength={2}
-    />
-  );
+  const visibleFields = order.filter((field) => {
+    if (field === 'day') return showDay;
+    if (field === 'month') return showMonth;
+    return showYear;
+  });
 
-  const yearInput = showYear && (
-    <input
-      key="year"
-      className={clsx(styles.cellInput, styles.year)}
-      aria-label="Year"
-      placeholder="YYYY"
-      value={year}
-      onChange={(e) => setYear(e.target.value)}
-      maxLength={4}
-    />
-  );
+  const firstField = visibleFields[0];
 
-  const renderInputs = () => {
-    if (dateFormat === 'MDY') {
-      return [monthInput, dayInput, yearInput];
+  const renderField = (field: 'day' | 'month' | 'year') => {
+    const fieldId = field === firstField ? id : undefined;
+    if (field === 'day') {
+      return (
+        <input
+          key="day"
+          id={fieldId}
+          inputMode="numeric"
+          className={styles.cellInput}
+          aria-label="Day"
+          placeholder="DD"
+          value={day}
+          onChange={(e) => setDay(e.target.value.replace(/\D/g, ''))}
+          maxLength={2}
+        />
+      );
     }
-    if (dateFormat === 'YMD') {
-      return [yearInput, monthInput, dayInput];
+    if (field === 'month') {
+      return (
+        <input
+          key="month"
+          id={fieldId}
+          inputMode="numeric"
+          className={styles.cellInput}
+          aria-label="Month"
+          placeholder="MM"
+          value={month}
+          onChange={(e) => setMonth(e.target.value.replace(/\D/g, ''))}
+          maxLength={2}
+        />
+      );
     }
-    return [dayInput, monthInput, yearInput];
+    return (
+      <input
+        key="year"
+        id={fieldId}
+        inputMode="numeric"
+        className={clsx(styles.cellInput, styles.year)}
+        aria-label="Year"
+        placeholder="YYYY"
+        value={year}
+        onChange={(e) => setYear(e.target.value.replace(/\D/g, ''))}
+        maxLength={4}
+      />
+    );
   };
 
   return (
@@ -134,14 +152,13 @@ export const CoreDateInput: React.FC<CoreDateInputProps> = ({
         <input
           type="date"
           ref={dateInputRef}
-          id={id}
           aria-label="Calendar date picker"
           className={styles.hiddenDateInput}
           onChange={handleDateChange}
           tabIndex={-1}
         />
 
-        {renderInputs()}
+        {visibleFields.map(renderField)}
       </div>
     </div>
   );

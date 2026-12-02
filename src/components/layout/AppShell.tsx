@@ -1,3 +1,11 @@
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@ui-sdk/react/alert-dialog';
 import clsx from 'clsx';
 import type React from 'react';
 import { useEffect, useState } from 'react';
@@ -65,6 +73,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const { t, i18n } = useTranslation(['common', 'navigation']);
   const [showSettings, setShowSettings] = useState(false);
   const [showStats, setShowStats] = useState(false);
+  const [showMasterResetConfirm, setShowMasterResetConfirm] = useState(false);
   const [scoresVersion, setScoresVersion] = useState(0);
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
@@ -125,10 +134,13 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   const handleMasterReset = () => {
-    if (window.confirm(t('confirm_reset_all'))) {
-      storageService.resetAllScores(MODULES);
-      setScoresVersion((v) => v + 1);
-    }
+    setShowMasterResetConfirm(true);
+  };
+
+  const confirmMasterReset = () => {
+    storageService.resetAllScores(MODULES);
+    setScoresVersion((v) => v + 1);
+    setShowMasterResetConfirm(false);
   };
 
   const STYLES = [
@@ -424,6 +436,30 @@ export const AppShell: React.FC<AppShellProps> = ({
       />
 
       <StatsModal isOpen={showStats} onClose={() => setShowStats(false)} />
+
+      <AlertDialog open={showMasterResetConfirm} onOpenChange={setShowMasterResetConfirm}>
+        <AlertDialogBackdrop className={styles.modalOverlay} />
+        <AlertDialogContent className={styles.confirmDialog}>
+          <AlertDialogTitle className={styles.confirmTitle}>
+            {t('master_stats_control', { defaultValue: 'Master Stats Reset' })}
+          </AlertDialogTitle>
+          <AlertDialogDescription className={styles.confirmDesc}>
+            {t('confirm_reset_all')}
+          </AlertDialogDescription>
+          <div className={styles.confirmActions}>
+            <AlertDialogClose className={styles.confirmCancelBtn}>
+              {t('cancel', { defaultValue: 'Cancel' })}
+            </AlertDialogClose>
+            <FUIButton
+              onClick={confirmMasterReset}
+              variant="outline"
+              style={{ color: 'var(--color-error)', borderColor: 'var(--color-error)' }}
+            >
+              {t('confirm', { defaultValue: 'Confirm' })}
+            </FUIButton>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
