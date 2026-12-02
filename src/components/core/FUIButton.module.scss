@@ -4,40 +4,51 @@
   border: 1px solid $line-color;
   background: transparent;
   color: $text-main;
-  transition: all 0.2s ease;
+  transition:
+    background-color 160ms var(--ease-out, ease-out),
+    color 160ms var(--ease-out, ease-out),
+    border-color 160ms var(--ease-out, ease-out),
+    box-shadow 160ms var(--ease-out, ease-out),
+    transform 120ms var(--ease-out, ease-out);
   position: relative;
   text-transform: uppercase;
   font-family: $font-mono;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  padding: $spacing-sm $spacing-md;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.55rem 1.05rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: $spacing-sm;
-
-  min-height: 44px;
+  min-height: 40px;
   border-radius: var(--radius-button, 0px);
   box-shadow: var(--shadow-button, none);
+  user-select: none;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--btn-hover-bg, $line-color);
     color: var(--btn-hover-text, $bg-canvas);
     border-color: var(--btn-hover-border, $line-color);
     box-shadow: var(--shadow-button-hover, none);
   }
 
-  &:active {
-    transform: translateY(1px);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
+  &:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
 
   &.solid {
     background: var(--btn-solid-bg, $line-color);
     color: var(--btn-solid-text, $bg-canvas);
+    border-color: var(--btn-solid-bg, $line-color);
 
-    &:hover {
+    &:hover:not(:disabled) {
       background: transparent;
       color: $text-main;
       border-color: $text-main;
