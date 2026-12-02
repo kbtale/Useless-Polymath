@@ -25,11 +25,8 @@ const MODULES: Module[] = [
   { id: 'roman_numerals', categoryKey: 'modules.logic' },
   { id: 'bitwise', categoryKey: 'modules.logic' },
   { id: 'rule_72', categoryKey: 'modules.logic' },
-
-  { id: 'subnetting', categoryKey: 'modules.networks' },
-  { id: 'color_theory', categoryKey: 'modules.networks' },
-  { id: 'ascii', categoryKey: 'modules.networks' },
-  { id: 'storage_units', categoryKey: 'modules.networks' },
+  { id: 'luhn_algorithm', categoryKey: 'modules.logic' },
+  { id: 'ean_13', categoryKey: 'modules.logic' },
 
   { id: 'morse_code', categoryKey: 'modules.cryptography' },
   { id: 'nato_alphabet', categoryKey: 'modules.cryptography' },
@@ -37,12 +34,17 @@ const MODULES: Module[] = [
   { id: 'braille', categoryKey: 'modules.cryptography' },
   { id: 'semaphore', categoryKey: 'modules.cryptography' },
 
+  { id: 'subnetting', categoryKey: 'modules.networks' },
+  { id: 'color_theory', categoryKey: 'modules.networks' },
+  { id: 'ascii', categoryKey: 'modules.networks' },
+  { id: 'storage_units', categoryKey: 'modules.networks' },
+
   { id: 'periodic_table', categoryKey: 'modules.science' },
   { id: 'thermodynamics', categoryKey: 'modules.science' },
-  { id: 'resistor_codes', categoryKey: 'modules.science' },
-  { id: 'luhn_algorithm', categoryKey: 'modules.science' },
-  { id: 'ean_13', categoryKey: 'modules.science' },
-  { id: 'card_counting', categoryKey: 'modules.science' },
+
+  { id: 'resistor_codes', categoryKey: 'modules.electronics' },
+
+  { id: 'card_counting', categoryKey: 'modules.games' },
 ];
 
 interface AppShellProps {

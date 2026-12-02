@@ -49,9 +49,11 @@ export interface AchievementProgress {
 export const CATEGORY_KEYS = [
   'chronometry',
   'logic',
-  'networks',
   'cryptography',
+  'networks',
   'science',
+  'electronics',
+  'games',
 ] as const;
 
 export const calculateMasteryLevel = (

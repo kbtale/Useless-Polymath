@@ -1,6 +1,5 @@
-// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { STORAGE_KEYS, storageService } from './storage';
+import { getLocalDateKey, STORAGE_KEYS, storageService } from './storage';
 
 describe('StorageService', () => {
   beforeEach(() => {
@@ -73,7 +72,7 @@ describe('StorageService', () => {
     expect(attempt3.telemetry.highScore).toBe(2);
 
     const daily = storageService.getDailyActivity();
-    const todayKey = new Date().toISOString().slice(0, 10);
+    const todayKey = getLocalDateKey();
     expect(daily[todayKey]).toBe(3);
   });
 

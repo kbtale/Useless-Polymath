@@ -318,10 +318,14 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
                       <div className={styles.masteryMeta}>
                         <span>
                           {cat.practicedModulesCount}/{cat.modulesCount}{' '}
-                          {t('tab_modules', { defaultValue: 'tools' })}
+                          {t('tools_label', { defaultValue: 'tools' })}
                         </span>
-                        <span>{cat.accuracyRate}% acc</span>
-                        <span>streak: {cat.highestStreak}</span>
+                        <span>
+                          {cat.accuracyRate}% {t('acc_short', { defaultValue: 'acc' })}
+                        </span>
+                        <span>
+                          {t('streak_short', { defaultValue: 'streak' })}: {cat.highestStreak}
+                        </span>
                       </div>
                     </div>
                   ))}

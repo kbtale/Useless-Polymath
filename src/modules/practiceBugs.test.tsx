@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { decodeMorse } from './cryptography/morse_code/logic';
 import { MorseTool } from './cryptography/morse_code/MorseTool';
 import { getDoomsday } from './chronometry/doomsday/logic';
@@ -18,6 +18,9 @@ vi.mock('react-i18next', () => ({
 }));
 
 describe('Module regression tests', () => {
+  afterEach(() => {
+    cleanup();
+  });
   it('allows typing dashes in MorseTool and returns empty string for empty decodeMorse', () => {
     expect(decodeMorse('')).toBe('');
     expect(decodeMorse('.-   -...')).toBe('AB');
@@ -50,16 +53,21 @@ describe('Module regression tests', () => {
   });
 
   it('provides a Next button after incorrect answer in BitwisePractice and Rule72Practice', () => {
-    const { unmount } = render(<BitwisePractice />);
-    const checkBtn = screen.getByRole('button', { name: 'check' });
-    fireEvent.click(checkBtn);
-    expect(screen.getByRole('button', { name: 'next' })).toBeTruthy();
-    unmount();
+    const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const { unmount } = render(<BitwisePractice />);
+      const checkBtn = screen.getByRole('button', { name: 'check' });
+      fireEvent.click(checkBtn);
+      expect(screen.getByRole('button', { name: 'next' })).toBeTruthy();
+      unmount();
 
-    render(<Rule72Practice />);
-    const input = screen.getByPlaceholderText('?');
-    fireEvent.change(input, { target: { value: '999' } });
-    fireEvent.click(screen.getByRole('button', { name: 'CHECK' }));
-    expect(screen.getByRole('button', { name: 'next' })).toBeTruthy();
+      render(<Rule72Practice />);
+      const input = screen.getByPlaceholderText('?');
+      fireEvent.change(input, { target: { value: '999' } });
+      fireEvent.click(screen.getByRole('button', { name: 'CHECK' }));
+      expect(screen.getByRole('button', { name: 'next' })).toBeTruthy();
+    } finally {
+      randomSpy.mockRestore();
+    }
   });
 });
