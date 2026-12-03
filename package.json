@@ -37,14 +37,14 @@
     "@ui-sdk/core": "^0.1.0-beta.23",
     "@ui-sdk/react": "^0.1.0-beta.23",
     "clsx": "^2.1.1",
-    "i18next": "^26.4.7",
-    "i18next-http-backend": "^4.0.3",
+    "i18next": "^27.2.10",
+    "i18next-http-backend": "^4.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^17.0.19",
+    "react-i18next": "^18.0.3",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
-    "sass": "^1.105.2"
+    "sass": "^1.108.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
