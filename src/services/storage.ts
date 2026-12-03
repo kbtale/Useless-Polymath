@@ -279,10 +279,16 @@ class StorageService {
     this.setItem(STORAGE_KEYS.APP_STYLE, style);
   }
 
-  getLanguage(defaultLang: string = 'en'): string {
+  getSavedLanguage(): string | null {
     const primary = this.getItem<string | null>(STORAGE_KEYS.LANGUAGE, null);
-    if (primary !== null && primary !== undefined) return primary;
-    return this.getItem<string>(STORAGE_KEYS.LANGUAGE_LEGACY, defaultLang);
+    if (primary !== null && primary !== undefined && primary !== '') return primary;
+    const legacy = this.getItem<string | null>(STORAGE_KEYS.LANGUAGE_LEGACY, null);
+    if (legacy !== null && legacy !== undefined && legacy !== '') return legacy;
+    return null;
+  }
+
+  getLanguage(defaultLang: string = 'en'): string {
+    return this.getSavedLanguage() ?? defaultLang;
   }
 
   setLanguage(language: string): void {
