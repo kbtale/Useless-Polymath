@@ -107,6 +107,22 @@ describe('StorageService', () => {
     expect(storageService.getLanguage()).toBe('it');
   });
 
+  it('tracks first-visit guide state per module and includes it in backups', () => {
+    expect(storageService.hasSeenGuide('doomsday')).toBe(false);
+    expect(storageService.hasSeenGuide('morse_code')).toBe(false);
+
+    storageService.markGuideSeen('doomsday');
+    expect(storageService.hasSeenGuide('doomsday')).toBe(true);
+    expect(storageService.hasSeenGuide('morse_code')).toBe(false);
+
+    const backup = storageService.exportBackupJson();
+    localStorage.clear();
+    expect(storageService.hasSeenGuide('doomsday')).toBe(false);
+
+    storageService.importBackupJson(backup);
+    expect(storageService.hasSeenGuide('doomsday')).toBe(true);
+  });
+
   it('resets all module scores in bulk', () => {
     storageService.setStreak('doomsday', 3);
     storageService.setStreak('moon', 5);

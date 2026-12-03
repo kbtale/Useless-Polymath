@@ -42,6 +42,7 @@ export interface ExportedBackupData {
   telemetry: Record<string, ModuleTelemetry>;
   dailyActivity: Record<string, number>;
   unlockedAchievements: string[];
+  seenGuides?: string[];
   settings: {
     appStyle: string;
     language: string;
@@ -65,6 +66,7 @@ export const STORAGE_KEYS = {
   DATE_FORMAT: 'polymath_date_format',
   DAILY_ACTIVITY: 'polymath_daily_activity',
   UNLOCKED_ACHIEVEMENTS: 'polymath_unlocked_achievements',
+  SEEN_GUIDES: 'polymath_seen_guides',
   moduleTelemetry: (id: string) => `polymath_telemetry_${id}`,
   streak: (id: string) => `polymath_streak_${id}`,
   highScore: (id: string) => `polymath_high_${id}`,
@@ -366,6 +368,26 @@ class StorageService {
     this.setItem(STORAGE_KEYS.UNLOCKED_ACHIEVEMENTS, achievements);
   }
 
+  getSeenGuides(): string[] {
+    const raw = this.getItem<unknown>(STORAGE_KEYS.SEEN_GUIDES, []);
+    return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : [];
+  }
+
+  setSeenGuides(moduleIds: string[]): void {
+    this.setItem(STORAGE_KEYS.SEEN_GUIDES, Array.from(new Set(moduleIds)));
+  }
+
+  hasSeenGuide(moduleId: string): boolean {
+    return this.getSeenGuides().includes(moduleId);
+  }
+
+  markGuideSeen(moduleId: string): void {
+    const seen = this.getSeenGuides();
+    if (!seen.includes(moduleId)) {
+      this.setSeenGuides([...seen, moduleId]);
+    }
+  }
+
   recordPracticeAttempt(
     moduleId: string,
     isCorrect: boolean,
@@ -479,6 +501,7 @@ class StorageService {
       telemetry: this.getAllModuleTelemetry(),
       dailyActivity: this.getDailyActivity(),
       unlockedAchievements: this.getUnlockedAchievements(),
+      seenGuides: this.getSeenGuides(),
       settings: {
         appStyle: this.getAppStyle(),
         language: this.getLanguage(),
@@ -517,6 +540,10 @@ class StorageService {
 
       if (Array.isArray(parsed.unlockedAchievements)) {
         this.setUnlockedAchievements(parsed.unlockedAchievements);
+      }
+
+      if (Array.isArray(parsed.seenGuides)) {
+        this.setSeenGuides(parsed.seenGuides);
       }
 
       if (parsed.settings && typeof parsed.settings === 'object') {
@@ -579,6 +606,7 @@ class StorageService {
     }
     this.removeItem(STORAGE_KEYS.DAILY_ACTIVITY);
     this.removeItem(STORAGE_KEYS.UNLOCKED_ACHIEVEMENTS);
+    this.removeItem(STORAGE_KEYS.SEEN_GUIDES);
     this.dispatchScoresReset();
   }
 }

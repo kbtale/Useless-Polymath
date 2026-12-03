@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AchievementToast } from '@/components/core/AchievementToast';
-import { CoreMarkdownRenderer } from '@/components/core/CoreMarkdownRenderer';
 import { ErrorBoundary } from '@/components/core/ErrorBoundary';
+import { InteractiveGuide } from '@/components/core/InteractiveGuide';
 import { ModuleLoadingFallback } from '@/components/core/ModuleLoadingFallback';
 import { AppShell } from '@/components/layout/AppShell';
 import { useModuleNavigation } from '@/hooks/useModuleNavigation';
@@ -46,16 +46,14 @@ function AppContent() {
 
     if (mode === 'guide') {
       return (
-        <div className={styles.guideWrapper}>
-          <div className={styles.guideContainer}>
-            <CoreMarkdownRenderer
-              content={t('guide', {
-                ns: activeModuleId,
-                defaultValue: t('documentation_coming_soon', { ns: 'common' }),
-              })}
-            />
-          </div>
-        </div>
+        <InteractiveGuide
+          moduleId={activeModuleId}
+          content={t('guide', {
+            ns: activeModuleId,
+            defaultValue: t('documentation_coming_soon', { ns: 'common' }),
+          })}
+          onStartPractice={() => setMode('practice')}
+        />
       );
     }
 
