@@ -1,6 +1,6 @@
 # Useless Polymath
 
-https://github.com/user-attachments/assets/08d9f525-e185-4c3d-8a02-507535352181
+https://github.com/user-attachments/assets/950afc6f-f4c7-4c48-a742-06f53e7eeb08
 
 🔗 **[useless-polymath.carlosblog.com](https://useless-polymath.carlosblog.com)**
 
