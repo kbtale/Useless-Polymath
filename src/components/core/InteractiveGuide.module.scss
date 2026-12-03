@@ -1,0 +1,489 @@
+@use '../../styles/variables' as *;
+
+.guideShell {
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.guideCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.guideHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.headerMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stepPill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+}
+
+.sectionEyebrow {
+  font-family: var(--font-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.referenceTitle {
+  font-family: var(--font-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
+}
+
+.modeSwitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: calc(var(--radius-button) + 2px);
+}
+
+.modeBtn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 0.34rem 0.85rem;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius-button);
+  transition:
+    color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+
+  &:hover:not(.modeBtnActive) {
+    color: var(--text-main);
+  }
+}
+
+.modeBtnActive {
+  background: var(--surface-elevated);
+  color: var(--text-main);
+  border-color: var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.fullTextBody {
+  padding-top: 0.25rem;
+}
+
+.interactiveBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--text-highlight);
+  transition: width 240ms var(--ease-out);
+}
+
+.lessonPane {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.lessonTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.lessonTitle {
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.recallToggle {
+  font-family: var(--font-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+
+  &:hover {
+    border-color: var(--text-highlight);
+    color: var(--text-highlight);
+  }
+}
+
+.recallToggleActive {
+  background: var(--accent-soft);
+  border-color: var(--text-highlight);
+  color: var(--text-highlight);
+}
+
+.recallHint {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-inner-card);
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.lessonMarkdown {
+  max-width: 100%;
+}
+
+.recallMode {
+  :global(tbody td:not(:first-child)) {
+    color: transparent;
+    text-shadow: 0 0 10px var(--text-dim);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      color 140ms var(--ease-out),
+      text-shadow 140ms var(--ease-out),
+      background-color 140ms var(--ease-out);
+
+    :global(*) {
+      color: inherit;
+      text-shadow: inherit;
+    }
+
+    &:hover {
+      background: var(--hover-bg);
+    }
+  }
+
+  :global(tbody td:not(:first-child)).revealedCell {
+    color: var(--text-main);
+    text-shadow: none;
+    background: var(--success-soft);
+
+    :global(*) {
+      color: var(--text-main);
+      text-shadow: none;
+    }
+  }
+}
+
+.checkpointPane {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+}
+
+.checkpointTag {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-highlight);
+}
+
+.checkpointPrompt {
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+  color: var(--text-main);
+}
+
+.optionsList {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+
+  @media (max-width: 580px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.choiceBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.8rem 0.95rem;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-card);
+  color: var(--text-main);
+  font-family: var(--font-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    transform 100ms var(--ease-out);
+
+  &:hover:not(:disabled) {
+    border-color: var(--line-color);
+    background: var(--hover-bg);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.choiceKey {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.choiceText {
+  flex: 1;
+}
+
+.choiceCorrect {
+  background: var(--success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success);
+  font-weight: 600;
+
+  .choiceKey {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    color: #ffffff;
+  }
+}
+
+.choiceWrong {
+  background: var(--error-soft);
+  border-color: var(--color-error);
+  color: var(--color-error);
+
+  .choiceKey {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: #ffffff;
+  }
+}
+
+.checkpointFeedback {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-inner-card);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.feedbackPass {
+  background: var(--success-soft);
+  border-color: var(--color-success);
+}
+
+.feedbackRetry {
+  background: var(--error-soft);
+  border-color: var(--color-error);
+}
+
+.feedbackTitle {
+  font-family: var(--font-primary);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-success);
+}
+
+.feedbackText {
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 0.88rem;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+.retryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--color-error);
+}
+
+.revealLink {
+  background: transparent;
+  border: none;
+  padding: 0.2rem 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-highlight);
+  }
+}
+
+.stepFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.stepDots {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stepDot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background: var(--border-subtle);
+  cursor: pointer;
+  transition:
+    width 180ms var(--ease-out),
+    background-color 180ms var(--ease-out);
+}
+
+.stepDotCheck {
+  border-radius: 2px;
+}
+
+.stepDotDone {
+  background: var(--text-dim);
+}
+
+.stepDotCurrent {
+  width: 22px;
+  background: var(--text-highlight);
+}
+
+.completeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  padding: 2rem 1rem 1.25rem;
+}
+
+.completeBadge {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  border: 2px solid var(--color-success);
+  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.completeTitle {
+  margin: 0;
+  font-family: var(--font-primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.completeDesc {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.completeActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.4rem;
+}
