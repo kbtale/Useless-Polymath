@@ -78,7 +78,17 @@ describe('SettingsModal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByText('Reset All Practice Scores'));
+    expect(onResetAll).not.toHaveBeenCalled();
+    expect(screen.getByText('confirm_reset_all')).toBeDefined();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel', hidden: true }));
+    expect(onResetAll).not.toHaveBeenCalled();
+    expect(screen.queryByText('confirm_reset_all')).toBeNull();
+
+    fireEvent.click(screen.getByText('Reset All Practice Scores'));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm', hidden: true }));
     expect(onResetAll).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('confirm_reset_all')).toBeNull();
   });
 
   it('dismisses modal when Escape key is pressed', () => {

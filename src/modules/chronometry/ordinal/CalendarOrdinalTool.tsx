@@ -149,7 +149,10 @@ export const CalendarOrdinalTool: React.FC = () => {
             </div>
 
             <div className={styles.progressBar}>
-              <div className={styles.fill} style={{ width: `${result.percentage}%` }} />
+              <div
+                className={styles.fill}
+                style={{ transform: `scaleX(${Number(result.percentage) / 100})` }}
+              />
               <div className={styles.text}>
                 {result.percentage}% {t('complete')}
               </div>

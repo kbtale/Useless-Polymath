@@ -107,5 +107,6 @@
   "guide_show_answer": "Show answer",
   "guide_recall_on": "Quiz Me on This Table",
   "guide_recall_off": "Show All Table Cells",
-  "guide_recall_hint": "Tap or click any hidden cell to check your memory."
+  "guide_recall_hint": "Tap or click any hidden cell to check your memory.",
+  "skip_to_content": "Skip to main content"
 }

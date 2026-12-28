@@ -44,12 +44,11 @@
 .label {
   display: block;
   color: var(--text-dim);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
   margin-bottom: 0.55rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 
 .dateInputContainer {
@@ -113,10 +112,12 @@
   margin-top: 0.25rem;
 
   .fill {
+    width: 100%;
     height: 100%;
     background: var(--text-highlight);
     opacity: 0.22;
-    transition: width 260ms var(--ease-out);
+    transform-origin: left center;
+    transition: transform 260ms var(--ease-out);
   }
 
   .text {
@@ -143,10 +144,10 @@
 }
 
 .targetLabel {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--text-dim);
   margin-bottom: 0.45rem;
 }

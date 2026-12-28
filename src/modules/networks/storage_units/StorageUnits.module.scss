@@ -51,12 +51,11 @@
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0;
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   margin: 0;
 }
 
@@ -118,11 +117,11 @@
   }
 
   .resultUnit {
-    font-size: 0.72rem;
+    font-family: var(--font-primary);
+    font-size: 0.78rem;
     font-weight: 600;
+    letter-spacing: 0;
     color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   .resultValue {

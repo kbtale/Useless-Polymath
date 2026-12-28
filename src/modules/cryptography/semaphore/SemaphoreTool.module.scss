@@ -79,11 +79,10 @@
 .label {
   display: block;
   color: var(--text-dim);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0;
   text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   width: 100%;
 }

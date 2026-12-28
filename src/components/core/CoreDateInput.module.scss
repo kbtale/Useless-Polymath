@@ -63,8 +63,11 @@
     width: 3.35rem;
     height: 3rem;
     padding: 0;
-    outline: none;
     transition: background-color 150ms var(--ease-out);
+
+    @media (max-width: 768px) {
+      font-size: 1rem;
+    }
 
     &::placeholder {
       color: var(--text-dim);
@@ -79,8 +82,10 @@
       width: 4.85rem;
     }
 
-    &:focus {
+    &:focus-visible {
       background: var(--accent-soft);
+      outline: 2px solid var(--text-highlight);
+      outline-offset: -2px;
     }
   }
 

@@ -1,18 +1,9 @@
-import {
-  AlertDialog,
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from '@ui-sdk/react/alert-dialog';
 import clsx from 'clsx';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { storageService } from '@/services/storage';
 import { formatDefaultTitle, toTitleCase } from '@/utils/text';
-import { FUIButton } from '../core/FUIButton';
 import { StatsModal } from '../stats/StatsModal';
 import styles from './AppShell.module.scss';
 import { CommandPalette } from './CommandPalette';
@@ -77,7 +68,6 @@ export const AppShell: React.FC<AppShellProps> = ({
   const [showSettings, setShowSettings] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
-  const [showMasterResetConfirm, setShowMasterResetConfirm] = useState(false);
   const [scoresVersion, setScoresVersion] = useState(0);
 
   useEffect(() => {
@@ -165,13 +155,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   };
 
   const handleMasterReset = () => {
-    setShowMasterResetConfirm(true);
-  };
-
-  const confirmMasterReset = () => {
     storageService.resetAllScores(MODULES);
     setScoresVersion((v) => v + 1);
-    setShowMasterResetConfirm(false);
   };
 
   const STYLES = [
@@ -186,8 +171,18 @@ export const AppShell: React.FC<AppShellProps> = ({
   });
 
   useEffect(() => {
+    const themeColors: Record<string, string> = {
+      mono: '#f5f5f3',
+      wellfound: '#f6f7f9',
+      ori: '#09090b',
+      motherduck: '#f4efea',
+    };
     document.documentElement.setAttribute('data-style', activeStyle);
     storageService.setAppStyle(activeStyle);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && themeColors[activeStyle]) {
+      meta.setAttribute('content', themeColors[activeStyle]);
+    }
   }, [activeStyle]);
 
   const changeLanguage = (lng: string) => {
@@ -226,6 +221,9 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   return (
     <div className={styles.appShell}>
+      <a href="#main-content" className={styles.skipLink}>
+        {t('skip_to_content', { defaultValue: 'Skip to main content' })}
+      </a>
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <button
@@ -263,7 +261,13 @@ export const AppShell: React.FC<AppShellProps> = ({
             className={styles.brandButton}
             onClick={() => onModuleChange('daily')}
           >
-            <img src="/Logo.svg" alt="Useless Polymath" className={styles.logo} />
+            <img
+              src="/Logo.svg"
+              alt="Useless Polymath"
+              width={23}
+              height={23}
+              className={styles.logo}
+            />
             <span className={styles.brandWordmark}>Useless Polymath</span>
           </button>
         </div>
@@ -533,7 +537,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           />
         )}
 
-        <main className={styles.contentArea}>
+        <main id="main-content" tabIndex={-1} className={styles.contentArea}>
           <div className={styles.workspaceBar}>
             <div className={styles.breadcrumb} role="status">
               <span className={styles.breadcrumbDim}>{categoryName}</span>
@@ -621,30 +625,6 @@ export const AppShell: React.FC<AppShellProps> = ({
         onOpenStats={() => setShowStats(true)}
         onOpenSettings={() => setShowSettings(true)}
       />
-
-      <AlertDialog open={showMasterResetConfirm} onOpenChange={setShowMasterResetConfirm}>
-        <AlertDialogBackdrop className={styles.modalOverlay} />
-        <AlertDialogContent className={styles.confirmDialog}>
-          <AlertDialogTitle className={styles.confirmTitle}>
-            {t('master_stats_control', { defaultValue: 'Master Stats Reset' })}
-          </AlertDialogTitle>
-          <AlertDialogDescription className={styles.confirmDesc}>
-            {t('confirm_reset_all')}
-          </AlertDialogDescription>
-          <div className={styles.confirmActions}>
-            <AlertDialogClose className={styles.confirmCancelBtn}>
-              {t('cancel', { defaultValue: 'Cancel' })}
-            </AlertDialogClose>
-            <FUIButton
-              onClick={confirmMasterReset}
-              variant="outline"
-              style={{ color: 'var(--color-error)', borderColor: 'var(--color-error)' }}
-            >
-              {t('confirm', { defaultValue: 'Confirm' })}
-            </FUIButton>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 };

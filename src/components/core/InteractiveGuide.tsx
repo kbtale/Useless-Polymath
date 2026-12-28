@@ -286,7 +286,10 @@ export const InteractiveGuide: React.FC<InteractiveGuideProps> = ({
         ) : (
           <div className={styles.interactiveBody}>
             <div className={styles.progressTrack} aria-hidden="true">
-              <div className={styles.progressFill} style={{ width: `${progressPercent}%` }} />
+              <div
+                className={styles.progressFill}
+                style={{ transform: `scaleX(${progressPercent / 100})` }}
+              />
             </div>
 
             {isCompleted ? (

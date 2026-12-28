@@ -78,19 +78,17 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, #3b82f6 0%, #a855f7 50%, #ef4444 100%);
+    background: linear-gradient(to top, #2563eb 0%, #0ea5e9 35%, #f59e0b 70%, #dc2626 100%);
     opacity: 0.32;
   }
 }
 
 .fill {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(to top, #3b82f6 0%, #a855f7 55%, #ef4444 100%);
-  border-top: 2px solid var(--text-main);
-  transition: height 120ms var(--ease-out);
+  inset: 0;
+  background: linear-gradient(to top, #2563eb 0%, #0ea5e9 35%, #f59e0b 70%, #dc2626 100%);
+  transform-origin: bottom center;
+  transition: transform 120ms var(--ease-out);
 }
 
 .slidersGroup {
@@ -109,12 +107,11 @@
 }
 
 .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-primary);
   color: var(--text-dim);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 
 .comparison {
