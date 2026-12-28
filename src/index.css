@@ -296,6 +296,16 @@ body {
     color 0.22s var(--ease-out);
 }
 
+button,
+a,
+input,
+select,
+textarea,
+[role='button'],
+[role='tab'] {
+  touch-action: manipulation;
+}
+
 button {
   border-radius: var(--radius-button);
   border: 1px solid transparent;
@@ -303,6 +313,22 @@ button {
   background-color: transparent;
   color: var(--text-main);
   cursor: pointer;
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--text-main);
+}
+
+input,
+textarea {
+  caret-color: var(--text-highlight);
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--text-highlight);
 }
 
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {

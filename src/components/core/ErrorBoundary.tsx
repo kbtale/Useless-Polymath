@@ -32,13 +32,15 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         <div className={styles.errorContainer}>
-          <div className={styles.errorContent}>
+          <div className={styles.errorContent} role="alert">
             <h3 className={styles.errorTitle}>
-              {this.props.fallbackMessage || 'Something went wrong'}
+              {this.props.fallbackMessage || 'This module could not be loaded'}
             </h3>
-            <p className={styles.errorDescription}>An error occurred while loading this module.</p>
+            <p className={styles.errorDescription}>
+              Reload the module to reset its view and try again.
+            </p>
             <button type="button" className={styles.retryButton} onClick={this.handleRetry}>
-              Try Again
+              Reload module
             </button>
           </div>
         </div>

@@ -1,25 +1,29 @@
+import clsx from 'clsx';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
+import styles from './ModuleLoadingFallback.module.scss';
 
 export const ModuleLoadingFallback: React.FC = () => {
   const { t } = useTranslation('common');
 
   return (
     <div
-      style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '320px',
-        width: '100%',
-        color: 'var(--text-dim, var(--text-main))',
-        fontFamily: 'var(--font-mono)',
-        fontSize: '0.95rem',
-        letterSpacing: '0.08em',
-        opacity: 0.85,
-      }}
+      className={styles.skeletonWorkbench}
+      role="status"
+      aria-busy="true"
+      aria-label={t('loading_system', { defaultValue: 'Loading module' })}
     >
-      <span>{t('loading_system', { defaultValue: 'Loading...' })}</span>
+      <div className={styles.skeletonCard}>
+        <div className={clsx(styles.skeletonLine, styles.titleLine)} />
+        <div className={clsx(styles.skeletonLine, styles.shortLine)} />
+        <div className={clsx(styles.skeletonLine, styles.blockLine)} />
+        <div className={clsx(styles.skeletonLine, styles.tallBlock)} />
+      </div>
+      <div className={styles.skeletonCard}>
+        <div className={clsx(styles.skeletonLine, styles.mediumLine)} />
+        <div className={clsx(styles.skeletonLine, styles.tallBlock)} />
+        <div className={clsx(styles.skeletonLine, styles.mediumLine)} />
+      </div>
     </div>
   );
 };

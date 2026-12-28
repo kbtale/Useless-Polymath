@@ -59,11 +59,10 @@
   gap: 0.5rem;
 
   .prompt {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-family: var(--font-primary);
+    font-size: 0.78rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
     color: var(--text-dim);
   }
 
@@ -94,12 +93,11 @@
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
   color: var(--text-dim);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
 }
 
 .feedbackPanel {

@@ -87,14 +87,13 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-mono);
+  font-family: var(--font-primary);
   font-variant-numeric: tabular-nums;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: var(--text-dim);
   font-weight: 600;
+  letter-spacing: 0;
   margin-bottom: 0.35rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .bitRowWrapper {

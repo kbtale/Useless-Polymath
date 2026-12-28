@@ -89,7 +89,10 @@ export const ThermodynamicsTool: React.FC = () => {
             <div className={styles.scale}>
               <span className={styles.label}>{t('label_celsius')}</span>
               <div className={styles.track} aria-hidden="true">
-                <div className={styles.fill} style={{ height: `${percentC}%` }} />
+                <div
+                  className={styles.fill}
+                  style={{ transform: `scaleY(${percentC / 100})` }}
+                />
               </div>
               <span className={styles.valueDisplay}>{Math.round(celsius)}°C</span>
             </div>
@@ -97,7 +100,10 @@ export const ThermodynamicsTool: React.FC = () => {
             <div className={styles.scale}>
               <span className={styles.label}>{t('label_fahrenheit')}</span>
               <div className={styles.track} aria-hidden="true">
-                <div className={styles.fill} style={{ height: `${percentF}%` }} />
+                <div
+                  className={styles.fill}
+                  style={{ transform: `scaleY(${percentF / 100})` }}
+                />
               </div>
               <span className={styles.valueDisplay}>{Math.round(fExact)}°F</span>
             </div>

@@ -61,11 +61,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     storageService.getDateFormat(),
   );
   const [sfxEnabled, setSfxEnabledState] = useState<boolean>(() => audioService.isSfxEnabled());
+  const [confirmingResetAll, setConfirmingResetAll] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setDateFormatState(storageService.getDateFormat());
       setSfxEnabledState(audioService.isSfxEnabled());
+    } else {
+      setConfirmingResetAll(false);
     }
   }, [isOpen]);
 
@@ -193,13 +196,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <span className={styles.rowLabel}>
                 {t('master_stats_control', 'Reset All Progress')}
               </span>
-              <FUIButton
-                onClick={onResetAll}
-                variant="outline"
-                style={{ color: 'var(--color-error)', borderColor: 'var(--color-error)' }}
-              >
-                {t('reset_all_scores', 'Reset All Practice Scores')}
-              </FUIButton>
+              {confirmingResetAll ? (
+                <div className={styles.inlineConfirmBox} role="alert">
+                  <p className={styles.inlineConfirmText}>{t('confirm_reset_all')}</p>
+                  <div className={styles.inlineConfirmActions}>
+                    <FUIButton onClick={() => setConfirmingResetAll(false)} variant="outline">
+                      {t('cancel', 'Cancel')}
+                    </FUIButton>
+                    <FUIButton
+                      onClick={() => {
+                        setConfirmingResetAll(false);
+                        onResetAll();
+                      }}
+                      variant="outline"
+                      style={{ color: 'var(--color-error)', borderColor: 'var(--color-error)' }}
+                    >
+                      {t('confirm', 'Confirm')}
+                    </FUIButton>
+                  </div>
+                </div>
+              ) : (
+                <FUIButton
+                  onClick={() => setConfirmingResetAll(true)}
+                  variant="outline"
+                  style={{ color: 'var(--color-error)', borderColor: 'var(--color-error)' }}
+                >
+                  {t('reset_all_scores', 'Reset All Practice Scores')}
+                </FUIButton>
+              )}
             </div>
           </div>
 

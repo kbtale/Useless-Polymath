@@ -107,5 +107,6 @@
   "guide_show_answer": "Mostra risposta",
   "guide_recall_on": "Mettiti alla prova sulla tabella",
   "guide_recall_off": "Mostra tutte le celle",
-  "guide_recall_hint": "Tocca o clicca una cella nascosta per verificare la tua memoria."
+  "guide_recall_hint": "Tocca o clicca una cella nascosta per verificare la tua memoria.",
+  "skip_to_content": "Vai al contenuto principale"
 }

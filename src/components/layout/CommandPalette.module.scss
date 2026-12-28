@@ -45,12 +45,18 @@
   font-size: 0.95rem;
   padding: 0.25rem 0;
 
+  @media (max-width: 768px) {
+    font-size: 1rem;
+  }
+
   &::placeholder {
     color: var(--text-dim);
   }
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--text-highlight);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
 }
 
@@ -66,6 +72,7 @@
 
 .resultsList {
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.5rem;
   display: flex;
   flex-direction: column;
@@ -100,11 +107,10 @@
 }
 
 .itemGroup {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-primary);
+  font-size: 0.78rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
   color: var(--text-dim);
 }
 

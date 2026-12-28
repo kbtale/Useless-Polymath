@@ -28,7 +28,8 @@
   user-select: none;
   white-space: nowrap;
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
     background: var(--hover-bg);
     color: var(--text-main);
     border-color: var(--line-color);

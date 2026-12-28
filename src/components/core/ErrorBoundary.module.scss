@@ -34,11 +34,21 @@
   color: $text-main;
   cursor: pointer;
   border-radius: var(--radius-button);
-  transition: all 0.2s ease;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     background: var(--btn-hover-bg);
     color: var(--btn-hover-text);
     border-color: var(--btn-hover-border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retryButton {
+    transition: none;
   }
 }

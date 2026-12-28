@@ -1,12 +1,4 @@
 import {
-  AlertDialog,
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from '@ui-sdk/react/alert-dialog';
-import {
   Dialog,
   DialogBackdrop,
   DialogClose,
@@ -41,7 +33,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
   const { t } = useTranslation(['stats', 'navigation', 'common']);
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [dataVersion, setDataVersion] = useState(0);
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const telemetry = useMemo(() => {
@@ -117,17 +109,19 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
   const confirmResetAnalytics = () => {
     storageService.resetAllAnalytics();
     setDataVersion((v) => v + 1);
-    setConfirmResetOpen(false);
+    setConfirmingReset(false);
   };
 
   return (
-    <>
-      <Dialog
-        open={isOpen}
-        onOpenChange={(open) => {
-          if (!open) onClose();
-        }}
-      >
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) {
+          setConfirmingReset(false);
+          onClose();
+        }
+      }}
+    >
         <DialogBackdrop className={styles.modalOverlay} />
         <DialogContent aria-labelledby="stats-dialog-title" className={styles.statsModal}>
           <div className={styles.modalHeader}>
@@ -256,7 +250,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
                         <div className={styles.progressBarTrack}>
                           <div
                             className={styles.progressBarFill}
-                            style={{ width: `${cat.masteryPercentage}%` }}
+                            style={{ transform: `scaleX(${cat.masteryPercentage / 100})` }}
                           />
                         </div>
                         <div className={styles.masteryMeta}>
@@ -359,7 +353,7 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
                           <div className={styles.progressBarTrack} style={{ marginTop: '0.25rem' }}>
                             <div
                               className={styles.progressBarFill}
-                              style={{ width: `${item.progressPercentage}%` }}
+                              style={{ transform: `scaleX(${item.progressPercentage / 100})` }}
                             />
                           </div>
                         )}
@@ -410,13 +404,39 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
                       })}
                     </p>
                     <div style={{ marginTop: '0.5rem' }}>
-                      <FUIButton
-                        onClick={() => setConfirmResetOpen(true)}
-                        variant="outline"
-                        className={styles.dangerBtn}
-                      >
-                        {t('btn_reset_analytics', { defaultValue: 'Reset All Analytics' })}
-                      </FUIButton>
+                      {confirmingReset ? (
+                        <div className={styles.inlineConfirmBox} role="alert">
+                          <p className={styles.inlineConfirmText}>
+                            {t('confirm_reset_analytics', {
+                              defaultValue:
+                                'Are you sure you want to permanently reset all practice stats, streaks, and achievements? This cannot be undone.',
+                            })}
+                          </p>
+                          <div className={styles.inlineConfirmActions}>
+                            <FUIButton
+                              onClick={() => setConfirmingReset(false)}
+                              variant="outline"
+                            >
+                              {t('cancel', { ns: 'common', defaultValue: 'Cancel' })}
+                            </FUIButton>
+                            <FUIButton
+                              onClick={confirmResetAnalytics}
+                              variant="outline"
+                              className={styles.dangerBtn}
+                            >
+                              {t('confirm', { ns: 'common', defaultValue: 'Confirm' })}
+                            </FUIButton>
+                          </div>
+                        </div>
+                      ) : (
+                        <FUIButton
+                          onClick={() => setConfirmingReset(true)}
+                          variant="outline"
+                          className={styles.dangerBtn}
+                        >
+                          {t('btn_reset_analytics', { defaultValue: 'Reset All Analytics' })}
+                        </FUIButton>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -425,29 +445,5 @@ export const StatsModal: React.FC<StatsModalProps> = ({ isOpen, onClose }) => {
           </Tabs>
         </DialogContent>
       </Dialog>
-
-      <AlertDialog open={confirmResetOpen} onOpenChange={setConfirmResetOpen}>
-        <AlertDialogBackdrop className={styles.modalOverlay} />
-        <AlertDialogContent className={styles.confirmDialog}>
-          <AlertDialogTitle className={styles.confirmTitle}>
-            {t('danger_zone_title', { defaultValue: 'Danger Zone' })}
-          </AlertDialogTitle>
-          <AlertDialogDescription className={styles.confirmDesc}>
-            {t('confirm_reset_analytics', {
-              defaultValue:
-                'Are you sure you want to permanently reset all practice stats, streaks, and achievements? This cannot be undone.',
-            })}
-          </AlertDialogDescription>
-          <div className={styles.confirmActions}>
-            <AlertDialogClose className={styles.confirmCancelBtn}>
-              {t('cancel', { ns: 'common', defaultValue: 'Cancel' })}
-            </AlertDialogClose>
-            <FUIButton onClick={confirmResetAnalytics} variant="outline" className={styles.dangerBtn}>
-              {t('confirm', { ns: 'common', defaultValue: 'Confirm' })}
-            </FUIButton>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
   );
 };
